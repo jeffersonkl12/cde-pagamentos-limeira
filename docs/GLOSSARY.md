@@ -155,3 +155,42 @@ The specification (`docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md`) is written in p
 | S3 / A2 | `S3` / `A2` | Sheet set under analysis / released for the works |
 | Ciência | `acknowledge` | The client records it knows the new delivery date |
 | Responder / atender / encerrar | `replies` / `address` / `close` | Note commands |
+
+## Files and documents (confirmed in Phase 4)
+
+| pt-BR (spec) | Identifier | Meaning |
+| --- | --- | --- |
+| Arquivo | `file` | Stored content with SHA-256, size and scan status; `pending` until linked, then immutable |
+| Quarentena | `quarantine` | A client upload waiting for the ClamAV verdict (`scan_status = pending`) |
+| Documento | `document` | A deliverable with an ISO 19650 code and one or more file versions |
+| Documentos preliminares / complementares | `preliminary` / `complementary` | Document groups; the preliminary group closes when the study is published |
+| Conferir | `confer` | Limeira's review of a client document: `approved` or `returned` (2 business days) |
+| Briefing | `briefing` | The first preliminary document, `...-BR-CRD-0001` |
+| Prancha | `sheet` | A drawing sheet; its file name follows RN-DOC-05 |
+| Conjunto (zip) | `set` | `GET /projects/{id}/set?disc=&rev=`: the sheets of one discipline and revision |
+| Pasta do projeto (zip) | `folder` | `GET /projects/{id}/folder`: `01 Modelos`, `02 Pranchas`, `03 Documentos`, `04 Registro`, README and manifest |
+| Entrega completa | `full_delivery_at` | Server-recorded date when every final file has been delivered |
+| Download confirmado | `downloaded` | The browser confirmed size and SHA-256 of a whole download |
+
+## Finance and conclusion (confirmed in Phase 5)
+
+| pt-BR (spec) | Identifier | Meaning |
+| --- | --- | --- |
+| Marcos de pagamento | `milestones` | The installments seen as payment milestones: `contract_signed`, `basic_approved`, `executive_approved` |
+| Situação da parcela | `status` | `planned`, `charged`, `overdue`, `receipt_sent`, `receipt_returned`, `paid` |
+| Nova cobrança | `reissueCharge` | Replaces an overdue charge; the old one is kept, cancelled |
+| Faixa de atraso | `aging` | Calendar days late: `1-7`, `8-30`, `31+` |
+| Painel / relatório financeiro | `finance/milestones`, `finance/report` | Dashboard list and totals by status, ageing, month and company |
+
+
+## Notifications, jobs and pendings (confirmed in Phase 6)
+
+| pt-BR (spec) | Identifier | Meaning |
+| --- | --- | --- |
+| Fila de saída | `outbox` | Messages (e-mail, webhook) written in the same transaction as the change that caused them |
+| Mensagem morta | `dead_at` | An outbox message that used its 20 attempts and waits for an operator |
+| Sininho / aviso | `notices` | Company notices addressed by profile or person, with `notices_read` per person |
+| Lembrete de aprovação | `approval_reminder_*` | `ahead` (2 business days before), `due`, `overdue` (every 3 business days) |
+| Pendências | `pendings` | Whose turn it is on a project: `client` and `limeira` lists |
+| Worker | `worker` | The container that runs the scheduled jobs and delivers the outbox |
+| Adaptador de pagamento | `PaymentGateway` | Port with `manual` and `simulated` implementations (RN-CTR-11) |
