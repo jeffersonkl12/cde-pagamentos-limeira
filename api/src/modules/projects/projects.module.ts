@@ -5,6 +5,7 @@ import { WaitingService } from './services/waiting.service';
 import { ReplanningsController } from './replannings.controller';
 import { ReplanningsService } from './services/replannings.service';
 import { ProjectsController } from './projects.controller';
+import { DeliveryService } from './services/delivery.service';
 import { PaymentStateService } from './services/payment-state.service';
 import { ProjectAccessService } from './services/project-access.service';
 import { ProjectNotifierService } from './services/project-notifier.service';
@@ -26,6 +27,7 @@ import { ProjectsService } from './services/projects.service';
     ProjectNotifierService,
     ReplanningsService,
     WaitingService,
+    DeliveryService,
   ],
   exports: [
     ProjectsService,
@@ -34,6 +36,7 @@ import { ProjectsService } from './services/projects.service';
     ProjectNotifierService,
     PaymentStateService,
     WaitingService,
+    DeliveryService,
     TypeOrmModule,
   ],
 })

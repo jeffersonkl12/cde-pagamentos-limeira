@@ -16,6 +16,7 @@ import {
   CancelContractingDto,
   RequestContractChangeDto,
   ResendContractDto,
+  SendContractDto,
   ReturnReceiptDto,
   SubmitReceiptDto,
 } from './dto/contracting-actions.dto';
@@ -61,8 +62,9 @@ export class ContractingController {
   send(
     @CurrentActor() actor: Actor,
     @Param('id') id: string,
+    @Body() body: SendContractDto,
   ): Promise<ContractResponse> {
-    return this.contracts.send(actor, id);
+    return this.contracts.send(actor, id, body.fileId);
   }
 
   @Authorize('contract.manage')
@@ -73,7 +75,7 @@ export class ContractingController {
     @Param('id') id: string,
     @Body() body: ResendContractDto,
   ): Promise<ContractResponse> {
-    return this.contracts.resend(actor, id, body.reason);
+    return this.contracts.resend(actor, id, body.reason, body.fileId);
   }
 
   @Authorize('contract.sign')
@@ -127,7 +129,13 @@ export class ContractingController {
     @Param('n', ParseIntPipe) n: number,
     @Body() body: SubmitReceiptDto,
   ): Promise<ContractResponse> {
-    return this.installments.submitReceipt(actor, id, n, body.note);
+    return this.installments.submitReceipt(
+      actor,
+      id,
+      n,
+      body.note,
+      body.fileId,
+    );
   }
 
   @Authorize('payment.manage')
@@ -170,5 +178,17 @@ export class ContractingController {
     @Param('n', ParseIntPipe) n: number,
   ): Promise<ContractResponse> {
     return this.installments.markPaid(actor, id, n);
+  }
+
+  /** A new charge for an installment whose charge fell due unpaid (spec RN-FIN-03). */
+  @Authorize('payment.manage')
+  @Post('installments/:n/charge')
+  @HttpCode(200)
+  reissueCharge(
+    @CurrentActor() actor: Actor,
+    @Param('id') id: string,
+    @Param('n', ParseIntPipe) n: number,
+  ): Promise<ContractResponse> {
+    return this.installments.reissueCharge(actor, id, n);
   }
 }

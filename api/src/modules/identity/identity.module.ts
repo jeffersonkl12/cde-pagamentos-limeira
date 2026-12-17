@@ -26,6 +26,6 @@ import { SessionService } from './services/session.service';
     SessionService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
-  exports: [InvitationService, SessionService, TypeOrmModule],
+  exports: [InvitationService, RateLimiter, SessionService, TypeOrmModule],
 })
 export class IdentityModule {}

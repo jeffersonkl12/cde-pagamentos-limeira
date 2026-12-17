@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { Authorize, Public } from '@common';
-import type { DatabaseHealth, HealthStatus } from './health-status.interface';
+import type { DeepHealth, HealthStatus } from './health-status.interface';
 import { HealthService } from './health.service';
 
 @Controller('health')
@@ -17,7 +17,7 @@ export class HealthController {
   /** Readiness for operators (Limeira master only): includes the database round trip. */
   @Authorize('health.deep')
   @Get('deep')
-  deep(): Promise<DatabaseHealth> {
-    return this.health.checkDatabase();
+  deep(): Promise<DeepHealth> {
+    return this.health.checkDeep();
   }
 }

@@ -16,6 +16,7 @@ import {
   record,
   text,
 } from './support/json';
+import { publishPreliminaryStudy } from './support/files';
 import { World } from './support/world';
 
 describe('Stages, approvals and replannings (e2e)', () => {
@@ -57,10 +58,8 @@ describe('Stages, approvals and replannings (e2e)', () => {
     return found;
   };
 
-  const publishPreliminary = (project: StartedProject): Promise<unknown> =>
-    cast.limeiraStaff.agent
-      .post(`/api/v1/projects/${project.id}/phases/preliminary/publish`)
-      .expect(200);
+  const publishPreliminary = (project: StartedProject): Promise<void> =>
+    publishPreliminaryStudy(cast, project);
 
   const share = async (
     project: StartedProject,

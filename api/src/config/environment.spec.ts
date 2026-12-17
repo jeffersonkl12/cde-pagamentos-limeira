@@ -26,6 +26,9 @@ describe('validateEnvironment', () => {
       LOG_LEVEL: 'info',
       SESSION_HOURS: 72,
       INVITATION_HOURS: 72,
+      FILES_DIR: '/data/files',
+      MAX_UPLOAD_MB: 500,
+      CLAMAV_ENABLED: false,
     });
   });
 
@@ -74,6 +77,7 @@ describe('validateEnvironment', () => {
       APP_ENV: 'production',
       PUBLIC_URL: 'https://cde.limeira.eng.br',
       COOKIE_SECURE: 'true',
+      SMTP_HOST: 'smtp.example.test',
     };
 
     it('accepts a safe configuration', () => {
@@ -101,6 +105,25 @@ describe('validateEnvironment', () => {
       ).toThrow(/password/);
     });
 
+    it('refuses to start without an SMTP server, or with simulated integrations', () => {
+      const withoutSmtp = Object.fromEntries(
+        Object.entries(production).filter(([key]) => key !== 'SMTP_HOST'),
+      );
+      expect(() => validateEnvironment(validEnvironment(withoutSmtp))).toThrow(
+        /SMTP_HOST/,
+      );
+      expect(() =>
+        validateEnvironment(
+          validEnvironment({ ...production, SIGNATURE_MODE: 'simulated' }),
+        ),
+      ).toThrow(/SIGNATURE_MODE/);
+      expect(() =>
+        validateEnvironment(
+          validEnvironment({ ...production, PAYMENT_MODE: 'simulated' }),
+        ),
+      ).toThrow(/PAYMENT_MODE/);
+    });
+
     it('refuses a non-https public URL', () => {
       expect(() =>
         validateEnvironment(
@@ -111,6 +134,47 @@ describe('validateEnvironment', () => {
         ),
       ).toThrow(/https/);
     });
+  });
+});
+
+describe('mail and webhook settings', () => {
+  it('defaults to manual integrations, port 587 and no n8n', () => {
+    expect(validateEnvironment(validEnvironment())).toMatchObject({
+      SMTP_PORT: 587,
+      SMTP_SECURE: false,
+      MAIL_FROM: 'cde@limeira.eng.br',
+      SIGNATURE_MODE: 'manual',
+      PAYMENT_MODE: 'manual',
+    });
+  });
+
+  it('wants a secret with the n8n webhook and a password with the SMTP user', () => {
+    expect(() =>
+      validateEnvironment(
+        validEnvironment({ N8N_WEBHOOK: 'http://n8n:5678/webhook/cde' }),
+      ),
+    ).toThrow(/N8N_SECRET/);
+    expect(() =>
+      validateEnvironment(
+        validEnvironment({
+          N8N_WEBHOOK: 'http://n8n:5678/webhook/cde',
+          N8N_SECRET: 'too-short',
+        }),
+      ),
+    ).toThrow(/N8N_SECRET/);
+    expect(() =>
+      validateEnvironment(validEnvironment({ SMTP_USER: 'mailer' })),
+    ).toThrow(/SMTP_PASSWORD/);
+    expect(() =>
+      validateEnvironment(
+        validEnvironment({
+          N8N_WEBHOOK: 'http://n8n:5678/webhook/cde',
+          N8N_SECRET: 'a-long-enough-secret',
+          SMTP_USER: 'mailer',
+          SMTP_PASSWORD: 'x',
+        }),
+      ),
+    ).not.toThrow();
   });
 });
 

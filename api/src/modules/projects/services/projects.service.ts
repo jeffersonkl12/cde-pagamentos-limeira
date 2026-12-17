@@ -11,6 +11,7 @@ import {
   DEFAULT_PROJECT_WEEKS,
   PLAN_DISCIPLINES,
   addBusinessDays,
+  briefingCode,
   buildSchedule,
   isBusinessDate,
 } from '@domain';
@@ -174,6 +175,12 @@ export class ProjectsService {
         [code, phase],
       );
     }
+    // Limeira's first document of every project, delivered later (spec RN-APR-08).
+    await manager.query(
+      `INSERT INTO documents (project_id, doc_group, code, name, rev, side, pending, review, created_by)
+       VALUES ($1, 'preliminary', $2, 'Briefing', 1, 'limeira', true, 'none', $3)`,
+      [code, briefingCode(code), actor.id],
+    );
     await this.projectLog.record(
       manager,
       code,

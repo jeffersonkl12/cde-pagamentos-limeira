@@ -27,8 +27,9 @@ export class PaymentStateService {
 
   /**
    * The days the project is paused: from the day after a charge falls due until
-   * it is paid or the client sends a receipt that was not returned. The pause is
-   * derived, never set by hand (spec RN-FIN-06).
+   * it is paid, replaced by a new charge, or the client sends a receipt that was
+   * not returned. A replaced charge keeps the pause it caused (spec RN-FIN-03);
+   * the pause is derived, never set by hand (spec RN-FIN-06).
    */
   async pauses(
     manager: EntityManager,
@@ -40,13 +41,14 @@ export class PaymentStateService {
         `SELECT c.due_on::text AS due_on,
               least(
                 i.paid_at,
+                c.cancelled_at,
                 (SELECT min(r.submitted_at) FROM payment_receipts r
                   WHERE r.proposal_id = c.proposal_id AND r.installment_n = c.installment_n
                     AND r.status <> 'returned')
               ) AS ended_at
          FROM charges c
          JOIN installments i ON i.proposal_id = c.proposal_id AND i.n = c.installment_n
-        WHERE c.proposal_id = $1 AND c.cancelled_at IS NULL`,
+        WHERE c.proposal_id = $1`,
         [proposalId],
       );
     const tomorrow = addDays(today, 1);

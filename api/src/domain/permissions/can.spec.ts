@@ -90,6 +90,10 @@ const MATRIX: [Action, PermissionTarget, Actor[]][] = [
   ['replanning.acknowledge', {}, [CM, CM_OTHER, CS]],
   ['note.write', {}, [LM, LS, CM, CM_OTHER, CS]],
   ['stage.approve', {}, [CM, CM_OTHER, CS]],
+  ['document.write', {}, [LM, LS, CM, CM_OTHER, CS]],
+  ['document.confer', {}, [LM, LS]],
+  ['file.upload', {}, [LM, LS, CM, CM_OTHER, CF, CS]],
+  ['file.read', {}, ALL_ACTORS.map(([, a]) => a)],
 ];
 
 describe('can() permission matrix (T-PERM)', () => {
@@ -111,7 +115,6 @@ describe('can() permission matrix (T-PERM)', () => {
     const covered = new Set(MATRIX.map(([action]) => action));
     const unruled = ACTIONS.filter((action) => !covered.has(action));
 
-    expect(unruled.length).toBeGreaterThan(0);
     for (const action of unruled) {
       for (const [, subject] of ALL_ACTORS) {
         expect({ action, allowed: can(subject, action, OWN_CLIENT) }).toEqual({
@@ -152,6 +155,8 @@ describe('project actions with project context (T-PERM, spec 4.2)', () => {
       'delivery.publish',
       'replanning.propose',
       'note.write',
+      'document.write',
+      'document.confer',
     ] as const) {
       expect(can(LS, action, project())).toBe(false);
       expect(can(LS, action, project({ limeiraCoordinator: true }))).toBe(true);
@@ -163,7 +168,11 @@ describe('project actions with project context (T-PERM, spec 4.2)', () => {
   });
 
   it('lets a client master or staff person approve and write notes only as the assigned coordinator (RN-CAD-06, RN-NOT-02)', () => {
-    for (const action of ['stage.approve', 'note.write'] as const) {
+    for (const action of [
+      'stage.approve',
+      'note.write',
+      'document.write',
+    ] as const) {
       expect(can(CM, action, project({ clientRole: 'coord' }))).toBe(true);
       expect(can(CM, action, project({ clientRole: 'ver' }))).toBe(false);
       expect(can(CM, action, project())).toBe(false);

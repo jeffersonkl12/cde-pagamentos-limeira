@@ -1,6 +1,19 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 const TEXT_MAX_LENGTH = 2000;
+
+/** First delivery of the contract; the PDF is optional (the `manual` signing mode may happen outside). */
+export class SendContractDto {
+  @IsOptional()
+  @IsUUID()
+  fileId?: string;
+}
 
 /** Limeira sends the contract again, answering a change request or fixing the signatories (spec RN-CTR-05). */
 export class ResendContractDto {
@@ -8,6 +21,10 @@ export class ResendContractDto {
   @MinLength(1)
   @MaxLength(TEXT_MAX_LENGTH)
   reason!: string;
+
+  @IsOptional()
+  @IsUUID()
+  fileId?: string;
 }
 
 export class RequestContractChangeDto {
@@ -29,6 +46,11 @@ export class SubmitReceiptDto {
   @IsString()
   @MaxLength(TEXT_MAX_LENGTH)
   note?: string;
+
+  /** The proof of payment, uploaded before with the purpose `receipt`. */
+  @IsOptional()
+  @IsUUID()
+  fileId?: string;
 }
 
 export class ReturnReceiptDto {

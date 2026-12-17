@@ -12,6 +12,7 @@ import { Authorize, CurrentActor, Page, PageQuery } from '@common';
 import type { Actor } from '@domain';
 import { CreateProposalDto } from './dto/create-proposal.dto';
 import {
+  AttachProposalPageDto,
   DoNotPesterDto,
   RenewProposalDto,
   RequestAdjustmentsDto,
@@ -60,6 +61,17 @@ export class ProposalsController {
     @Body() body: RequestAdjustmentsDto,
   ): Promise<ProposalResponse> {
     return this.proposals.requestAdjustments(actor, id, body.reason);
+  }
+
+  @Authorize('proposal.manage')
+  @Post(':id/page')
+  @HttpCode(200)
+  attachPage(
+    @CurrentActor() actor: Actor,
+    @Param('id') id: string,
+    @Body() body: AttachProposalPageDto,
+  ): Promise<ProposalResponse> {
+    return this.proposals.attachPage(actor, id, body.fileId);
   }
 
   @Authorize('proposal.manage')

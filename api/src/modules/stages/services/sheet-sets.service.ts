@@ -9,8 +9,11 @@ import {
   PLAN_DISCIPLINES,
   RULES,
   addBusinessDays,
+  parseSheetFileName,
 } from '@domain';
+import { FilesService } from '@files';
 import {
+  DeliveryService,
   ProjectAccessService,
   ProjectEntity,
   ProjectLogService,
@@ -32,6 +35,8 @@ export class SheetSetsService {
     private readonly projectLog: ProjectLogService,
     private readonly notifier: ProjectNotifierService,
     private readonly audit: AuditService,
+    private readonly delivery: DeliveryService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
   ) {}
 
@@ -84,9 +89,18 @@ export class SheetSetsService {
       const setId = created[0]?.id;
       for (const sheet of input.sheets) {
         await manager.query(
-          `INSERT INTO sheets (set_id, code, title) VALUES ($1, $2, $3)`,
-          [setId, sheet.code, sheet.title],
+          `INSERT INTO sheets (set_id, code, title, file_id) VALUES ($1, $2, $3, $4)`,
+          [setId, sheet.code, sheet.title, sheet.fileId ?? null],
         );
+        if (sheet.fileId !== undefined) {
+          const linked = await this.files.attach(manager, actor, sheet.fileId, {
+            purpose: 'sheet',
+            projectId,
+            linkType: 'sheet',
+            linkId: `${setId}/${sheet.code}`,
+          });
+          this.requireStandardName(linked.name, input.discipline, rev);
+        }
       }
       await manager.query(
         `UPDATE project_phases
@@ -200,6 +214,7 @@ export class SheetSetsService {
         'publication',
         `Sheets of ${target} released for the works (A2)`,
       );
+      await this.delivery.refresh(manager, access.project);
       await this.audit.record(manager, {
         type: 'project.sheets_released',
         summary: `Sheets of ${target} released (A2)`,
@@ -213,6 +228,24 @@ export class SheetSetsService {
       });
       return this.query.detail(manager, access.project, 'executive');
     });
+  }
+
+  /** The file name says discipline and revision; they must be the ones of the set (spec RN-DOC-05). */
+  private requireStandardName(
+    name: string,
+    discipline: string,
+    rev: number,
+  ): void {
+    const parsed = parseSheetFileName(name);
+    if (
+      parsed === null ||
+      parsed.discipline !== discipline ||
+      parsed.revision !== `P${String(rev).padStart(2, '0')}`
+    ) {
+      throw new DomainError('validation_failed', {
+        details: { fields: [{ field: 'sheets', rules: ['invalid_name'] }] },
+      });
+    }
   }
 
   private requireDiscipline(

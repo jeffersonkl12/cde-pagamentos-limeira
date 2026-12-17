@@ -16,6 +16,7 @@ import {
   record,
   text,
 } from './support/json';
+import { publishPreliminaryStudy } from './support/files';
 import { World } from './support/world';
 
 describe('Notes (e2e)', () => {
@@ -46,9 +47,7 @@ describe('Notes (e2e)', () => {
   /** A project whose preliminary study is published and whose conceptual revision P01 is shared. */
   const withRevision = async (): Promise<StartedProject> => {
     const project = await startedProject(cast, { startOn: today() });
-    await cast.limeiraStaff.agent
-      .post(`/api/v1/projects/${project.id}/phases/preliminary/publish`)
-      .expect(200);
+    await publishPreliminaryStudy(cast, project);
     await cast.limeiraStaff.agent
       .post(`/api/v1/projects/${project.id}/models/conceptual/revisions`)
       .send({})
@@ -206,9 +205,7 @@ describe('Notes (e2e)', () => {
         .send(body)
         .expect(409);
       expect(errorRule(before)).toBe('RN-APR-01');
-      await cast.limeiraStaff.agent
-        .post(`/api/v1/projects/${project.id}/phases/preliminary/publish`)
-        .expect(200);
+      await publishPreliminaryStudy(cast, project);
       const noRevision = await cast.limeiraStaff.agent
         .post(notesUrl(project))
         .send(body)
@@ -479,9 +476,7 @@ describe('Notes (e2e)', () => {
   describe('the executive stage (RN-NOT-03, RN-FIN-05)', () => {
     it('takes notes on the sheets under analysis, with a longer deadline', async () => {
       const project = await startedProject(cast, { startOn: today() });
-      await cast.limeiraStaff.agent
-        .post(`/api/v1/projects/${project.id}/phases/preliminary/publish`)
-        .expect(200);
+      await publishPreliminaryStudy(cast, project);
       for (const phase of ['conceptual', 'basic']) {
         await cast.limeiraStaff.agent
           .post(`/api/v1/projects/${project.id}/models/${phase}/revisions`)

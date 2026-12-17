@@ -6,6 +6,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -29,6 +30,11 @@ export class ReviseProposalDto {
   @MinLength(1)
   @MaxLength(TEXT_MAX_LENGTH)
   changes!: string;
+
+  /** A new HTML page for this version, uploaded before with the purpose `proposal_html`. */
+  @IsOptional()
+  @IsUUID()
+  htmlFileId?: string;
 
   @IsOptional() @SafeText(200) worksite?: string;
   @IsOptional() @SafeText(200) location?: string;

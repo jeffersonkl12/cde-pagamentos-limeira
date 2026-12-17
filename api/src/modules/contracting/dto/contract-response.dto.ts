@@ -26,6 +26,7 @@ export class ReceiptResponse {
   submittedAt!: string;
   decidedAt!: string | null;
   reason!: string | null;
+  fileId!: string | null;
 }
 
 export class InstallmentResponse {
@@ -52,6 +53,8 @@ export class ContractResponse {
   changeRequest!: ChangeRequest | null;
   /** Current version number; 0 until the contract is sent. */
   currentVersion!: number;
+  /** The PDF of the current version, when one was attached. */
+  currentFileId!: string | null;
   mode!: string;
   cancelled!: { at: string; by: string; reason: string } | null;
   signatories!: SignatoryResponse[];

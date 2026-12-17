@@ -1,8 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AppEnvironment, EnvironmentVariables, LogLevel } from './environment';
+import {
+  AppEnvironment,
+  EnvironmentVariables,
+  IntegrationMode,
+  LogLevel,
+} from './environment';
+
+export interface SmtpSettings {
+  readonly host: string;
+  readonly port: number;
+  /** Implicit TLS. */
+  readonly secure: boolean;
+  readonly user: string | null;
+  readonly password: string | null;
+}
+
+export interface WebhookSettings {
+  readonly url: string;
+  readonly secret: string;
+}
 
 const MS_PER_HOUR = 60 * 60 * 1000;
+const BYTES_PER_MIB = 1024 * 1024;
 
 /** Typed, read-only view of the validated environment. Inject this instead of `ConfigService`. */
 @Injectable()
@@ -66,5 +86,59 @@ export class AppConfig {
 
   get invitationTtlMs(): number {
     return this.config.get('INVITATION_HOURS', { infer: true }) * MS_PER_HOUR;
+  }
+
+  get filesDir(): string {
+    return this.config.get('FILES_DIR', { infer: true });
+  }
+
+  get maxUploadBytes(): number {
+    return this.config.get('MAX_UPLOAD_MB', { infer: true }) * BYTES_PER_MIB;
+  }
+
+  get clamavEnabled(): boolean {
+    return this.config.get('CLAMAV_ENABLED', { infer: true });
+  }
+
+  get clamdHost(): string {
+    return this.config.get('CLAMD_HOST', { infer: true });
+  }
+
+  get clamdPort(): number {
+    return this.config.get('CLAMD_PORT', { infer: true });
+  }
+
+  /** The SMTP server, or `null` when none is configured (development without a mail sink). */
+  get smtp(): SmtpSettings | null {
+    const host = this.config.get('SMTP_HOST', { infer: true });
+    if (host === undefined) {
+      return null;
+    }
+    return {
+      host,
+      port: this.config.get('SMTP_PORT', { infer: true }),
+      secure: this.config.get('SMTP_SECURE', { infer: true }),
+      user: this.config.get('SMTP_USER', { infer: true }) ?? null,
+      password: this.config.get('SMTP_PASSWORD', { infer: true }) ?? null,
+    };
+  }
+
+  get mailFrom(): string {
+    return this.config.get('MAIL_FROM', { infer: true });
+  }
+
+  /** The n8n webhook, or `null` when events are not relayed. */
+  get n8n(): WebhookSettings | null {
+    const url = this.config.get('N8N_WEBHOOK', { infer: true });
+    const secret = this.config.get('N8N_SECRET', { infer: true });
+    return url === undefined || secret === undefined ? null : { url, secret };
+  }
+
+  get signatureMode(): IntegrationMode {
+    return this.config.get('SIGNATURE_MODE', { infer: true });
+  }
+
+  get paymentMode(): IntegrationMode {
+    return this.config.get('PAYMENT_MODE', { infer: true });
   }
 }

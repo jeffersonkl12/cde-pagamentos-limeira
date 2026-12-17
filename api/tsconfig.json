@@ -60,6 +60,21 @@
       ],
       "@notes": [
         "./src/modules/notes"
+      ],
+      "@files": [
+        "./src/modules/files"
+      ],
+      "@documents": [
+        "./src/modules/documents"
+      ],
+      "@finance": [
+        "./src/modules/finance"
+      ],
+      "@notifications": [
+        "./src/modules/notifications"
+      ],
+      "@jobs": [
+        "./src/modules/jobs"
       ]
     }
   }

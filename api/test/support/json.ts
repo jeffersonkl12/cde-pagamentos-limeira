@@ -54,7 +54,23 @@ export function errorFields(response: WithBody): string[] {
   return list(details.fields).map((entry) => text(record(entry).field));
 }
 
+/** The rules listed in `error.details.fields[].rules`, flattened. */
+export function errorRules(response: WithBody): string[] {
+  const details = record(record(bodyOf(response).error).details);
+  return list(details.fields).flatMap((entry) =>
+    list(record(entry).rules).map(text),
+  );
+}
+
 /** Items of a paginated response. */
 export function itemsOf(response: WithBody): Record<string, unknown>[] {
   return list(bodyOf(response).items).map(record);
+}
+
+/** The bytes of a binary response (`responseType('blob')`). */
+export function bytesOf(response: WithBody): Buffer {
+  if (!Buffer.isBuffer(response.body)) {
+    throw new Error('Expected a binary response body');
+  }
+  return response.body;
 }

@@ -17,6 +17,7 @@ import {
   suggestedPlan,
 } from '@domain';
 import { isBusinessDate } from '@domain';
+import { FilesService } from '@files';
 import {
   ApproveProposalDto,
   RenewProposalDto,
@@ -44,6 +45,7 @@ export class ProposalsService {
     private readonly proposals: Repository<ProposalEntity>,
     private readonly transactions: TransactionService,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
   ) {}
 
@@ -118,6 +120,7 @@ export class ProposalsService {
         doNotPester: null,
         contractingCancelled: null,
         projectId: null,
+        htmlFileId: null,
         content: input.content ?? {},
         message: input.message ?? null,
         createdBy: actor.id,
@@ -294,6 +297,10 @@ export class ProposalsService {
       proposal.content = input.content ?? proposal.content;
       proposal.message = input.message ?? proposal.message;
       proposal.revision += 1;
+      if (input.htmlFileId !== undefined) {
+        proposal.htmlFileId = input.htmlFileId;
+        await this.attachHtml(manager, actor, proposal, input.htmlFileId);
+      }
       proposal.status = 'open';
       proposal.issuedOn = this.clock.today();
       proposal.adjustmentsReason = null;
@@ -427,6 +434,45 @@ export class ProposalsService {
       proposal.validityDays,
       this.clock.today(),
     );
+  }
+
+  /** Sets the page of the current version without issuing a new one (spec RF-PRO-04). */
+  attachPage(
+    actor: Actor,
+    id: string,
+    fileId: string,
+  ): Promise<ProposalResponse> {
+    return this.transactions.run(async (manager) => {
+      const proposal = await this.lock(manager, actor, id);
+      if (proposal.status === 'approved') {
+        throw new DomainError('conflict', { rule: 'RN-PRO-09' });
+      }
+      proposal.htmlFileId = fileId;
+      await this.attachHtml(manager, actor, proposal, fileId);
+      await manager.save(proposal);
+      await this.audit.record(manager, {
+        type: 'proposal.page_attached',
+        summary: 'Proposal page attached',
+        entity: 'proposal',
+        entityId: id,
+        clientId: proposal.clientId,
+      });
+      return this.present(proposal);
+    });
+  }
+
+  private async attachHtml(
+    manager: EntityManager,
+    actor: Actor,
+    proposal: ProposalEntity,
+    fileId: string,
+  ): Promise<void> {
+    await this.files.attach(manager, actor, fileId, {
+      purpose: 'proposal_html',
+      proposalId: proposal.id,
+      linkType: 'proposal',
+      linkId: `${proposal.id}/${proposal.revision}`,
+    });
   }
 
   present(proposal: ProposalEntity): ProposalResponse {

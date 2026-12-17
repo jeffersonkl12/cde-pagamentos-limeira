@@ -4,6 +4,7 @@ import { AuditService } from '@audit';
 import { DomainError } from '@common';
 import { TransactionService } from '@database';
 import { Actor, Clock, RULES, addBusinessDays } from '@domain';
+import { FilesService } from '@files';
 import type { ProposalEntity } from '@proposals';
 import { ContractResponse } from '../dto/contract-response.dto';
 import { ContractEntity } from '../entities/contract.entity';
@@ -18,11 +19,12 @@ export class ContractService {
     private readonly contracting: ContractingService,
     private readonly view: ContractViewService,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
   ) {}
 
   /** First delivery of the contract: version 1 with its signatories (spec RN-CTR-02). */
-  send(actor: Actor, id: string): Promise<ContractResponse> {
+  send(actor: Actor, id: string, fileId?: string): Promise<ContractResponse> {
     return this.transactions.run(async (manager) => {
       const proposal = await this.contracting.openContracting(
         manager,
@@ -34,7 +36,15 @@ export class ContractService {
       if (contract.sentAt !== null) {
         throw new DomainError('conflict', { rule: 'RN-CTR-02' });
       }
-      await this.publishVersion(manager, proposal, contract, actor, 1, null);
+      await this.publishVersion(
+        manager,
+        proposal,
+        contract,
+        actor,
+        1,
+        null,
+        fileId,
+      );
       await this.audit.record(manager, {
         type: 'contract.sent',
         summary: 'Contract sent',
@@ -48,7 +58,12 @@ export class ContractService {
   }
 
   /** A new version, with the reason shown to the client; answers a pending change request (spec RN-CTR-05). */
-  resend(actor: Actor, id: string, reason: string): Promise<ContractResponse> {
+  resend(
+    actor: Actor,
+    id: string,
+    reason: string,
+    fileId?: string,
+  ): Promise<ContractResponse> {
     return this.transactions.run(async (manager) => {
       const proposal = await this.contracting.openContracting(
         manager,
@@ -82,6 +97,7 @@ export class ContractService {
         actor,
         next,
         reason,
+        fileId,
       );
       await this.audit.record(manager, {
         type: 'contract.resent',
@@ -224,12 +240,21 @@ export class ContractService {
     actor: Actor,
     n: number,
     reason: string | null,
+    fileId: string | undefined,
   ): Promise<void> {
     await manager.query(
-      `INSERT INTO contract_versions (proposal_id, n, sent_at, sent_by, reason)
-       VALUES ($1, $2, now(), $3, $4)`,
-      [proposal.id, n, actor.id, reason],
+      `INSERT INTO contract_versions (proposal_id, n, sent_at, sent_by, reason, file_id)
+       VALUES ($1, $2, now(), $3, $4, $5)`,
+      [proposal.id, n, actor.id, reason, fileId ?? null],
     );
+    if (fileId !== undefined) {
+      await this.files.attach(manager, actor, fileId, {
+        purpose: 'contract',
+        proposalId: proposal.id,
+        linkType: 'contract_version',
+        linkId: `${proposal.id}/${n}`,
+      });
+    }
     await manager.query(
       `INSERT INTO contract_signatories (proposal_id, version_n, user_id, name, email, side)
        SELECT $1, $2, u.id, u.name, u.email, u.side FROM users u

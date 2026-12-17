@@ -47,6 +47,7 @@ export class ProposalResponse {
   doNotPester!: DoNotPester | null;
   contractingCancelled!: ContractingCancelled | null;
   projectId!: string | null;
+  htmlFileId!: string | null;
   content!: { [key: string]: JsonValue };
   message!: string | null;
   createdAt!: string;
@@ -106,6 +107,7 @@ export class ProposalResponse {
     response.message = proposal.message;
     response.createdAt = proposal.createdAt.toISOString();
     response.version = proposal.version;
+    response.htmlFileId = proposal.htmlFileId;
     return response;
   }
 }

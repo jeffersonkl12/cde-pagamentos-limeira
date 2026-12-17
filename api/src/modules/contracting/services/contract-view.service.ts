@@ -50,10 +50,11 @@ export class ContractViewService {
       where: { proposalId: proposal.id },
       order: { submittedAt: 'ASC' },
     });
-    const versions: { n: number }[] = await manager.query(
-      `SELECT n FROM contract_versions WHERE proposal_id = $1 AND current`,
-      [proposal.id],
-    );
+    const versions: { n: number; file_id: string | null }[] =
+      await manager.query(
+        `SELECT n, file_id FROM contract_versions WHERE proposal_id = $1 AND current`,
+        [proposal.id],
+      );
     const currentVersion = versions[0]?.n ?? 0;
     const signatories: SignatoryRow[] = await manager.query(
       `SELECT s.id, s.name, s.email::text AS email, s.side, s.signed_at,
@@ -97,6 +98,7 @@ export class ContractViewService {
     response.signedAt = contract.signedAt?.toISOString() ?? null;
     response.changeRequest = contract.changeRequest;
     response.currentVersion = currentVersion;
+    response.currentFileId = versions[0]?.file_id ?? null;
     response.mode = contract.mode;
     response.cancelled = proposal.contractingCancelled;
     response.signatories = signatories.map((row) => {
@@ -132,6 +134,7 @@ export class ContractViewService {
           present.submittedAt = receipt.submittedAt.toISOString();
           present.decidedAt = receipt.decidedAt?.toISOString() ?? null;
           present.reason = receipt.reason;
+          present.fileId = receipt.fileId;
           return present;
         });
       return item;

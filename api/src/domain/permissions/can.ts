@@ -166,6 +166,27 @@ export function can(
     case 'stage.approve':
       return isClientCoordinator(actor, target);
 
+    case 'document.write':
+      return (
+        isLimeiraCoordinator(actor, target) ||
+        isClientCoordinator(actor, target)
+      );
+
+    case 'document.confer':
+      return isLimeiraCoordinator(actor, target);
+
+    // Whoever may send something in some role; the use case checks the purpose and the object.
+    case 'file.upload':
+      return (
+        actor.role === 'master' ||
+        actor.role === 'staff' ||
+        (actor.side === 'client' && actor.role === 'finance')
+      );
+
+    // Any signed-in person may ask; the use case answers 404 when the file is not theirs to see.
+    case 'file.read':
+      return true;
+
     default:
       return false;
   }

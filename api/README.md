@@ -39,6 +39,17 @@ Regenerate the OpenAPI contract after changing any route or DTO (the file is ver
 docker compose run --rm -T api node dist/cli/export-openapi.js > api/docs/openapi.json   # from the repository root
 ```
 
+## Maintenance commands
+
+The `worker` container runs the scheduled jobs and delivers the outbox (e-mail and n8n): outbox every 15 s, archiving and approval reminders at 06:40 São Paulo time, clean-up and orphan collection at night, integrity check on Sundays. The commands below do the same by hand (from the repository root):
+
+```bash
+docker compose run --rm api node dist/cli/collect-orphans.js    # removes pending files older than 24 h and stray physical files
+docker compose run --rm api node dist/cli/verify-integrity.js   # re-hashes a sample of stored files
+docker compose run --rm api node dist/cli/archive-expired.js    # archives projects 60 days after full delivery
+docker compose --profile scan run --rm api node dist/cli/scan-files.js   # needs CLAMAV_ENABLED=true and the clamav service
+```
+
 ## Endpoints
 
 All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1` and a matching `Origin`. Errors use `{ "error": { "code", "rule?", "message", "details?" } }`. The full contract is in [`docs/openapi.json`](docs/openapi.json) (and `/docs` outside production).
@@ -46,7 +57,9 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | Method | Path | Who | Description |
 | --- | --- | --- | --- |
 | `GET` | `/health` | public | Liveness probe used by the container healthcheck |
-| `GET` | `/api/v1/health/deep` | Limeira master | Includes a database round trip |
+| `GET` | `/api/v1/health/deep` | Limeira master | Database round trip and the outbox (`pending`, `oldestMinutes`, `dead`, `alarm`) |
+| `GET` | `/api/v1/notices[?unread=true]`, `/api/v1/notices/unread-count` · `POST /api/v1/notices/{id}/read`, `/api/v1/notices/read-all` | any signed-in person | The bell: notices addressed to the person's profile or to them |
+| `GET` | `/api/v1/projects/{id}/pendings` | who sees the project | Whose turn it is: what waits for the client and what waits for Limeira |
 | `POST` | `/api/v1/auth/login` | public | Sign in; sets the `cde_session` cookie |
 | `POST` | `/api/v1/auth/logout` | signed in | Ends the session on the server |
 | `GET` | `/api/v1/auth/me` | signed in | The signed-in person |
@@ -76,6 +89,8 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | `POST` | `/api/v1/proposals/{id}/installments/{n}/receipts` | client master or finance | Sends a payment receipt |
 | `POST` | `/api/v1/proposals/{id}/installments/{n}/receipts/{receiptId}/confirm`, `/return`, `/installments/{n}/mark-paid` | Limeira master | Confirms or returns a receipt; records a payment |
 | `POST` | `/api/v1/proposals/{id}/start-project` | Limeira master | Starts the project from a contracting at stage `start` (`code`, `startOn`, `weeks`, both coordinators) |
+| `GET` | `/api/v1/projects/{id}/installments`, `/api/v1/finance/milestones[?status=&projectId=&clientId=]`, `/api/v1/finance/report[?clientId=&from=&to=]` | Limeira master, client master, client finance | Payment milestones of a project, the dashboard (due first, paged) and the totals by status, ageing, month and company |
+| `POST` | `/api/v1/proposals/{id}/installments/{n}/charge` | Limeira master | New charge for an installment whose charge fell due unpaid |
 | `GET` | `/api/v1/projects`, `/projects/{id}`, `/projects/{id}/schedule`, `/projects/{id}/log` | anyone who sees the project | Projects, timeline (planned × forecast × delay, pause) and log; the value only for Limeira master, client master and finance |
 | `PUT` `DELETE` | `/api/v1/projects/{id}/coordination/limeira`, `/projects/{id}/assignments/{userId}` | Limeira master / client master | Changes the Limeira coordinator; assigns the client coordinator or viewers |
 | `POST` | `/api/v1/projects/{id}/cancel` | Limeira master | Cancels and archives; reason required |
@@ -85,3 +100,19 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | `POST` | `/api/v1/projects/{id}/phases/{phase}/approve`, `/request-adjustments` | client project coordinator | Irreversible approval (releases installments 2 and 3) or request for adjustments |
 | `GET` `POST` | `/api/v1/projects/{id}/replannings`, `/replannings/{id}/decide`, `/replannings/{id}/acknowledge` | coordinator proposes; manager decides; client master or coordinator acknowledges | Replanning; the client sees only approved ones |
 | `GET` `POST` | `/api/v1/projects/{id}/notes`, `/notes/{id}/replies`, `/address`, `/close` | project coordinators write; everyone who sees the project reads | Notes with `turn`, `actions` and `deadline` computed on the server |
+| `POST` | `/api/v1/files` | Limeira master/staff, client master/coordinator/finance | Multipart upload (`purpose`, `projectId` or `proposalId`, then `file`); returns a `pending` file to link in a command |
+| `GET` | `/api/v1/files/{id}[?ver=1]` | whoever sees what the file is linked to | Download with `Range`; `?ver=1` opens inline and is not counted |
+| `GET` `POST` | `/api/v1/projects/{id}/documents`, `/documents/{code}/files`, `/documents/{code}/confer` | Limeira and client coordinators; everyone reads | Documents, new files or revisions, and Limeira's review of client documents |
+| `GET` | `/api/v1/projects/{id}/set?disc=ARQ&rev=P02`, `/projects/{id}/folder` | anyone who sees the project | Streaming zip of a set of sheets or of the whole folder (with README and SHA-256 manifest) |
+| `POST` | `/api/v1/projects/{id}/downloads` | anyone who sees the project | The browser confirms a whole download (`fileId`, `size`, `sha256`); the last one from the client archives the project |
+| `POST` | `/api/v1/proposals/{id}/page` | Limeira master | Attaches the HTML proposal page (`fileId`) |
+
+## E-mail, n8n and the worker
+
+| Variable | Purpose |
+| --- | --- |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | SMTP server. `SMTP_HOST` is required in production; without it e-mails wait in the outbox. `SMTP_PASSWORD` is required with `SMTP_USER`. |
+| `N8N_WEBHOOK`, `N8N_SECRET` | Where audit events are posted; the body is signed with HMAC-SHA256 (`X-CDE-Assinatura`). The secret needs at least 16 characters. |
+| `SIGNATURE_MODE`, `PAYMENT_MODE` | `manual` (default) or `simulated` (development and tests only; production refuses to start with it) |
+
+In development the Compose override adds a Mailpit container: every e-mail the worker sends is readable at `http://127.0.0.1:38025`.

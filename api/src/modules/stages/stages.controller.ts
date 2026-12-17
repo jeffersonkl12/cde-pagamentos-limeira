@@ -8,8 +8,10 @@ import {
   PublishA2Dto,
   RequestAdjustmentsDto,
 } from './dto/stage-requests.dto';
+import { PendingsResponse } from './dto/pendings-response.dto';
 import { PhaseDetailResponse } from './dto/stage-response.dto';
 import { ApprovalsService } from './services/approvals.service';
+import { PendingsService } from './services/pendings.service';
 import { RevisionsService } from './services/revisions.service';
 import { SheetSetsService } from './services/sheet-sets.service';
 import { StagesQueryService } from './services/stages-query.service';
@@ -21,7 +23,18 @@ export class StagesController {
     private readonly revisions: RevisionsService,
     private readonly approvals: ApprovalsService,
     private readonly sets: SheetSetsService,
+    private readonly pendings: PendingsService,
   ) {}
+
+  /** Whose turn it is (spec RN-PRJ-08): what waits for the client and what waits for Limeira. */
+  @Authorize('project.view')
+  @Get('pendings')
+  pending(
+    @CurrentActor() actor: Actor,
+    @Param('id') id: string,
+  ): Promise<PendingsResponse> {
+    return this.pendings.forProject(actor, id);
+  }
 
   @Authorize('project.view')
   @Get('phases')

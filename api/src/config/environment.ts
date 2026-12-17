@@ -12,6 +12,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -20,6 +21,17 @@ export enum AppEnvironment {
   Test = 'test',
   Staging = 'staging',
   Production = 'production',
+}
+
+/**
+ * How the signature of a contract and the payment of an installment happen
+ * (spec RN-CTR-11): `manual` is Limeira recording what happened outside,
+ * `simulated` is for development and tests only. The `provider` mode waits for
+ * decisions D-04 and D-05.
+ */
+export enum IntegrationMode {
+  Manual = 'manual',
+  Simulated = 'simulated',
 }
 
 export enum LogLevel {
@@ -37,6 +49,13 @@ const DEFAULT_PORT = 38201;
 const DEFAULT_SESSION_HOURS = 72;
 const DEFAULT_INVITATION_HOURS = 72;
 const MAX_HOURS = 24 * 30;
+const DEFAULT_FILES_DIR = '/data/files';
+const DEFAULT_MAX_UPLOAD_MB = 500;
+const MAX_UPLOAD_MB_LIMIT = 2048;
+const DEFAULT_CLAMD_PORT = 3310;
+const DEFAULT_SMTP_PORT = 587;
+const DEFAULT_MAIL_FROM = 'cde@limeira.eng.br';
+const MIN_WEBHOOK_SECRET_LENGTH = 16;
 
 function toBoolean(params: TransformFnParams): unknown {
   const raw: unknown = params.value;
@@ -98,6 +117,79 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(MAX_HOURS)
   INVITATION_HOURS: number = DEFAULT_INVITATION_HOURS;
+
+  /** Directory of the uploaded files: a volume, on the same filesystem as its own `tmp` folder. */
+  @IsString()
+  @IsNotEmpty()
+  FILES_DIR: string = DEFAULT_FILES_DIR;
+
+  /** Largest accepted upload, in MiB (spec RN-DOC-01). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_UPLOAD_MB_LIMIT)
+  MAX_UPLOAD_MB: number = DEFAULT_MAX_UPLOAD_MB;
+
+  /** Quarantine the client's uploads until ClamAV scans them (spec decision D-12). */
+  @Transform(toBoolean)
+  @IsBoolean()
+  CLAMAV_ENABLED: boolean = false;
+
+  @IsString()
+  @IsNotEmpty()
+  CLAMD_HOST: string = 'clamav';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(MIN_PORT)
+  @Max(MAX_PORT)
+  CLAMD_PORT: number = DEFAULT_CLAMD_PORT;
+
+  /** SMTP server for invitations, password resets and critical reminders (spec 9.4). Required in production. */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  SMTP_HOST?: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_PORT)
+  SMTP_PORT: number = DEFAULT_SMTP_PORT;
+
+  /** Implicit TLS (port 465 style); otherwise STARTTLS is used when the server offers it. */
+  @Transform(toBoolean)
+  @IsBoolean()
+  SMTP_SECURE: boolean = false;
+
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASSWORD?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM: string = DEFAULT_MAIL_FROM;
+
+  /** Where the events go for n8n (spec 9.3). Empty means "no n8n". */
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true })
+  N8N_WEBHOOK?: string;
+
+  /** Signs the webhook body (`X-CDE-Assinatura`) and goes in `X-CDE-Segredo`. */
+  @IsOptional()
+  @IsString()
+  @MinLength(MIN_WEBHOOK_SECRET_LENGTH)
+  N8N_SECRET?: string;
+
+  @IsEnum(IntegrationMode)
+  SIGNATURE_MODE: IntegrationMode = IntegrationMode.Manual;
+
+  @IsEnum(IntegrationMode)
+  PAYMENT_MODE: IntegrationMode = IntegrationMode.Manual;
 }
 
 /** Variables read by the one-shot migration process only. */
@@ -150,18 +242,34 @@ function productionIssues(env: EnvironmentVariables): string[] {
   if (!env.PUBLIC_URL.startsWith('https://')) {
     issues.push('PUBLIC_URL must use https in production');
   }
+  if (env.SMTP_HOST === undefined) {
+    issues.push('SMTP_HOST is required in production');
+  }
+  if (env.SIGNATURE_MODE === IntegrationMode.Simulated) {
+    issues.push('SIGNATURE_MODE must not be "simulated" in production');
+  }
+  if (env.PAYMENT_MODE === IntegrationMode.Simulated) {
+    issues.push('PAYMENT_MODE must not be "simulated" in production');
+  }
   return issues;
 }
 
 /** Rules that hold in every environment (spec SEG-18). */
 function commonIssues(env: EnvironmentVariables): string[] {
+  const issues: string[] = [];
   const proxy = (env.TRUST_PROXY ?? '').trim().toLowerCase();
   if (proxy === '*' || proxy === 'true') {
-    return [
+    issues.push(
       'TRUST_PROXY must list the proxy address or CIDR, never "*" or "true"',
-    ];
+    );
   }
-  return [];
+  if (env.N8N_WEBHOOK !== undefined && env.N8N_SECRET === undefined) {
+    issues.push('N8N_SECRET is required when N8N_WEBHOOK is set');
+  }
+  if (env.SMTP_USER !== undefined && env.SMTP_PASSWORD === undefined) {
+    issues.push('SMTP_PASSWORD is required when SMTP_USER is set');
+  }
+  return issues;
 }
 
 function fail(issues: string[]): never {

@@ -1,5 +1,10 @@
 import type { Discipline } from '@domain';
 
+export class RevisionFileResponse {
+  discipline!: string | null;
+  fileId!: string;
+}
+
 export class RevisionResponse {
   code!: string;
   state!: string;
@@ -7,11 +12,13 @@ export class RevisionResponse {
   forApproval!: boolean;
   originCode!: string | null;
   items!: string[];
+  files!: RevisionFileResponse[];
 }
 
 export class SheetResponse {
   code!: string;
   title!: string;
+  fileId!: string | null;
 }
 
 export class SheetSetResponse {

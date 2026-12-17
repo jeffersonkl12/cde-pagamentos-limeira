@@ -8,7 +8,11 @@ import { IdentityModule } from '@identity';
 import { InfraModule } from '@infra';
 import { ContractingModule } from '@contracting';
 import { ProjectsModule } from '@projects';
+import { DocumentsModule } from '@documents';
+import { FinanceModule } from '@finance';
+import { FilesModule } from '@files';
 import { NotesModule } from '@notes';
+import { NotificationsModule } from '@notifications';
 import { ProposalsModule } from '@proposals';
 import { StagesModule } from '@stages';
 import { RegistersModule } from '@registers';
@@ -28,6 +32,10 @@ import { RegistersModule } from '@registers';
     ProjectsModule,
     StagesModule,
     NotesModule,
+    FilesModule,
+    DocumentsModule,
+    FinanceModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

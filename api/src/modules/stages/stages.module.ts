@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ContractingModule } from '@contracting';
+import { FilesModule } from '@files';
 import { ProjectsModule } from '@projects';
 import { ProposalsModule } from '@proposals';
 import { ApprovalsService } from './services/approvals.service';
+import { PendingsService } from './services/pendings.service';
 import { PhasesService } from './services/phases.service';
 import { RevisionsService } from './services/revisions.service';
 import { SheetSetsService } from './services/sheet-sets.service';
@@ -11,7 +13,7 @@ import { StagesQueryService } from './services/stages-query.service';
 import { StagesController } from './stages.controller';
 
 @Module({
-  imports: [ProjectsModule, ContractingModule, ProposalsModule],
+  imports: [ProjectsModule, ContractingModule, ProposalsModule, FilesModule],
   controllers: [StagesController],
   providers: [
     PhasesService,
@@ -20,6 +22,7 @@ import { StagesController } from './stages.controller';
     RevisionsService,
     ApprovalsService,
     SheetSetsService,
+    PendingsService,
   ],
   exports: [PhasesService],
 })

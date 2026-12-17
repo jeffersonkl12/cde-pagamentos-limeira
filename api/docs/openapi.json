@@ -829,6 +829,46 @@
         ]
       }
     },
+    "/api/v1/proposals/{id}/page": {
+      "post": {
+        "operationId": "ProposalsController_attachPage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachProposalPageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
     "/api/v1/proposals/{id}/revisions": {
       "post": {
         "operationId": "ProposalsController_revise",
@@ -963,6 +1003,458 @@
         ]
       }
     },
+    "/api/v1/files": {
+      "post": {
+        "operationId": "FilesController_upload",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/files/{id}": {
+      "get": {
+        "operationId": "FilesController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ver",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "ProjectsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "operationId": "ProjectsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/schedule": {
+      "get": {
+        "operationId": "ProjectsController_schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/log": {
+      "get": {
+        "operationId": "ProjectsController_log",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/coordination/limeira": {
+      "put": {
+        "operationId": "ProjectsController_changeLimeiraCoordinator",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoordinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/assignments/{userId}": {
+      "put": {
+        "operationId": "ProjectsController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectsController_unassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/cancel": {
+      "post": {
+        "operationId": "ProjectsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/replannings": {
+      "get": {
+        "operationId": "ReplanningsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplanningResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      },
+      "post": {
+        "operationId": "ReplanningsController_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeReplanningDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
+    "/api/v1/replannings/{id}/decide": {
+      "post": {
+        "operationId": "ReplanningsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReplanningDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
+    "/api/v1/replannings/{id}/acknowledge": {
+      "post": {
+        "operationId": "ReplanningsController_acknowledge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
     "/api/v1/proposals/{id}/approve": {
       "post": {
         "operationId": "ContractingController_approve",
@@ -1046,6 +1538,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendContractDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -1449,146 +1951,9 @@
         ]
       }
     },
-    "/api/v1/projects": {
-      "get": {
-        "operationId": "ProjectsController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}": {
-      "get": {
-        "operationId": "ProjectsController_get",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}/schedule": {
-      "get": {
-        "operationId": "ProjectsController_schedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScheduleResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}/log": {
-      "get": {
-        "operationId": "ProjectsController_log",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}/coordination/limeira": {
-      "put": {
-        "operationId": "ProjectsController_changeLimeiraCoordinator",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CoordinationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}/assignments/{userId}": {
-      "put": {
-        "operationId": "ProjectsController_assign",
+    "/api/v1/proposals/{id}/installments/{n}/charge": {
+      "post": {
+        "operationId": "ContractingController_reissueCharge",
         "parameters": [
           {
             "name": "id",
@@ -1599,57 +1964,11 @@
             }
           },
           {
-            "name": "userId",
+            "name": "n",
             "required": true,
             "in": "path",
             "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssignmentDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      },
-      "delete": {
-        "operationId": "ProjectsController_unassign",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "userId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
+              "type": "number"
             }
           }
         ],
@@ -1659,60 +1978,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
+                  "$ref": "#/components/schemas/ContractResponse"
                 }
               }
             }
           }
         },
         "tags": [
-          "Projects"
+          "Contracting"
         ]
       }
     },
-    "/api/v1/projects/{id}/cancel": {
-      "post": {
-        "operationId": "ProjectsController_cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelProjectDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/v1/projects/{id}/replannings": {
+    "/api/v1/projects/{id}/pendings": {
       "get": {
-        "operationId": "ReplanningsController_list",
+        "operationId": "StagesController_pending",
         "parameters": [
           {
             "name": "id",
@@ -1729,125 +2008,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReplanningResponse"
-                  }
+                  "$ref": "#/components/schemas/PendingsResponse"
                 }
               }
             }
           }
         },
         "tags": [
-          "Replannings"
-        ]
-      },
-      "post": {
-        "operationId": "ReplanningsController_propose",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProposeReplanningDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReplanningResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Replannings"
-        ]
-      }
-    },
-    "/api/v1/replannings/{id}/decide": {
-      "post": {
-        "operationId": "ReplanningsController_decide",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DecideReplanningDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReplanningResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Replannings"
-        ]
-      }
-    },
-    "/api/v1/replannings/{id}/acknowledge": {
-      "post": {
-        "operationId": "ReplanningsController_acknowledge",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReplanningResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Replannings"
+          "Stages"
         ]
       }
     },
@@ -2352,6 +2520,485 @@
         },
         "tags": [
           "Notes"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/documents": {
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/documents/{code}/files": {
+      "post": {
+        "operationId": "DocumentsController_addFiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentFilesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/documents/{code}/confer": {
+      "post": {
+        "operationId": "DocumentsController_confer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConferDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/set": {
+      "get": {
+        "operationId": "ExportsController_set",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rev",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "disc",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Exports"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/folder": {
+      "get": {
+        "operationId": "ExportsController_folder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Exports"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/downloads": {
+      "post": {
+        "operationId": "ExportsController_confirmDownload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDownloadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadConfirmationResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Exports"
+        ]
+      }
+    },
+    "/api/v1/finance/milestones": {
+      "get": {
+        "operationId": "FinanceController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "planned",
+                "charged",
+                "overdue",
+                "receipt_sent",
+                "receipt_returned",
+                "paid"
+              ]
+            }
+          },
+          {
+            "name": "clientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 6,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Finance"
+        ]
+      }
+    },
+    "/api/v1/finance/report": {
+      "get": {
+        "operationId": "FinanceController_report",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceReportResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Finance"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/installments": {
+      "get": {
+        "operationId": "FinanceController_ofProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MilestoneResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Finance"
+        ]
+      }
+    },
+    "/api/v1/notices": {
+      "get": {
+        "operationId": "NoticesController_list",
+        "parameters": [
+          {
+            "name": "unread",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notices"
+        ]
+      }
+    },
+    "/api/v1/notices/unread-count": {
+      "get": {
+        "operationId": "NoticesController_unreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notices"
+        ]
+      }
+    },
+    "/api/v1/notices/read-all": {
+      "post": {
+        "operationId": "NoticesController_markAllRead",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notices"
+        ]
+      }
+    },
+    "/api/v1/notices/{id}/read": {
+      "post": {
+        "operationId": "NoticesController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notices"
         ]
       }
     }
@@ -3192,6 +3839,10 @@
             "type": "string",
             "nullable": true
           },
+          "htmlFileId": {
+            "type": "string",
+            "nullable": true
+          },
           "content": {
             "type": "object",
             "additionalProperties": true
@@ -3231,6 +3882,7 @@
           "doNotPester",
           "contractingCancelled",
           "projectId",
+          "htmlFileId",
           "content",
           "message",
           "createdAt",
@@ -3250,6 +3902,18 @@
           "notes"
         ]
       },
+      "AttachProposalPageDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      },
       "ReviseProposalDto": {
         "type": "object",
         "properties": {
@@ -3257,6 +3921,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
+          },
+          "htmlFileId": {
+            "type": "string",
+            "format": "uuid"
           },
           "worksite": {
             "type": "string"
@@ -3329,27 +3997,7 @@
           "active"
         ]
       },
-      "ApproveProposalDto": {
-        "type": "object",
-        "properties": {
-          "plan": {
-            "type": "string",
-            "enum": [
-              "Lite",
-              "Full",
-              "Ultra"
-            ]
-          },
-          "notes": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "plan"
-        ]
-      },
-      "SignatoryResponse": {
+      "FileResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -3358,311 +4006,43 @@
           "name": {
             "type": "string"
           },
-          "email": {
+          "mime": {
             "type": "string"
           },
-          "side": {
-            "type": "string"
-          },
-          "signedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "valid": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "email",
-          "side",
-          "signedAt",
-          "valid"
-        ]
-      },
-      "ChargeResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "valueCents": {
+          "size": {
             "type": "number"
           },
-          "issuedAt": {
+          "sha256": {
             "type": "string"
           },
-          "dueOn": {
-            "type": "string"
-          },
-          "cancelledAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "valueCents",
-          "issuedAt",
-          "dueOn",
-          "cancelledAt"
-        ]
-      },
-      "ReceiptResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
+          "purpose": {
             "type": "string"
           },
           "status": {
             "type": "string"
           },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "submittedAt": {
+          "scanStatus": {
             "type": "string"
           },
-          "decidedAt": {
-            "type": "string",
+          "version": {
+            "type": "number",
             "nullable": true
           },
-          "reason": {
-            "type": "string",
-            "nullable": true
+          "uploadedAt": {
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "name",
+          "mime",
+          "size",
+          "sha256",
+          "purpose",
           "status",
-          "note",
-          "submittedAt",
-          "decidedAt",
-          "reason"
-        ]
-      },
-      "InstallmentResponse": {
-        "type": "object",
-        "properties": {
-          "n": {
-            "type": "number"
-          },
-          "percentage": {
-            "type": "number"
-          },
-          "valueCents": {
-            "type": "number"
-          },
-          "releasedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "paidAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "method": {
-            "type": "string",
-            "nullable": true
-          },
-          "charge": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ChargeResponse"
-              }
-            ]
-          },
-          "receipts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReceiptResponse"
-            }
-          }
-        },
-        "required": [
-          "n",
-          "percentage",
-          "valueCents",
-          "releasedAt",
-          "paidAt",
-          "method",
-          "charge",
-          "receipts"
-        ]
-      },
-      "ContractResponse": {
-        "type": "object",
-        "properties": {
-          "proposalId": {
-            "type": "string"
-          },
-          "valueCents": {
-            "type": "number"
-          },
-          "stage": {
-            "enum": [
-              "contract",
-              "signature",
-              "payment",
-              "start",
-              "started",
-              "cancelled"
-            ],
-            "type": "string"
-          },
-          "turn": {
-            "nullable": true,
-            "enum": [
-              "limeira",
-              "client"
-            ],
-            "type": "string"
-          },
-          "sendDueOn": {
-            "type": "string"
-          },
-          "sentAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "signatureDueOn": {
-            "type": "string",
-            "nullable": true
-          },
-          "signedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "changeRequest": {
-            "type": "object",
-            "nullable": true
-          },
-          "currentVersion": {
-            "type": "number"
-          },
-          "mode": {
-            "type": "string"
-          },
-          "cancelled": {
-            "type": "object",
-            "properties": {
-              "at": {
-                "type": "string"
-              },
-              "by": {
-                "type": "string"
-              },
-              "reason": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "at",
-              "by",
-              "reason"
-            ]
-          },
-          "signatories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SignatoryResponse"
-            }
-          },
-          "installments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InstallmentResponse"
-            }
-          }
-        },
-        "required": [
-          "proposalId",
-          "valueCents",
-          "stage",
-          "turn",
-          "sendDueOn",
-          "sentAt",
-          "signatureDueOn",
-          "signedAt",
-          "changeRequest",
-          "currentVersion",
-          "mode",
-          "cancelled",
-          "signatories",
-          "installments"
-        ]
-      },
-      "ResendContractDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "RequestContractChangeDto": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "text"
-        ]
-      },
-      "CancelContractingDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "StartProjectDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "pattern": "^[0-9]{3,6}$"
-          },
-          "startOn": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "weeks": {
-            "type": "number",
-            "minimum": 4,
-            "maximum": 104
-          },
-          "coordLimeiraId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "coordClientId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "coordLimeiraId",
-          "coordClientId"
+          "scanStatus",
+          "version",
+          "uploadedAt"
         ]
       },
       "PersonSummary": {
@@ -3887,28 +4267,6 @@
           "version"
         ]
       },
-      "SubmitReceiptDto": {
-        "type": "object",
-        "properties": {
-          "note": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        }
-      },
-      "ReturnReceiptDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
       "ScheduleResponse": {
         "type": "object",
         "properties": {}
@@ -4126,6 +4484,454 @@
           "decision"
         ]
       },
+      "ApproveProposalDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "plan"
+        ]
+      },
+      "SignatoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "signedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "side",
+          "signedAt",
+          "valid"
+        ]
+      },
+      "ChargeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "valueCents",
+          "issuedAt",
+          "dueOn",
+          "cancelledAt"
+        ]
+      },
+      "ReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "note",
+          "submittedAt",
+          "decidedAt",
+          "reason",
+          "fileId"
+        ]
+      },
+      "InstallmentResponse": {
+        "type": "object",
+        "properties": {
+          "n": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "releasedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "charge": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChargeResponse"
+              }
+            ]
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptResponse"
+            }
+          }
+        },
+        "required": [
+          "n",
+          "percentage",
+          "valueCents",
+          "releasedAt",
+          "paidAt",
+          "method",
+          "charge",
+          "receipts"
+        ]
+      },
+      "ContractResponse": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "stage": {
+            "enum": [
+              "contract",
+              "signature",
+              "payment",
+              "start",
+              "started",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "turn": {
+            "nullable": true,
+            "enum": [
+              "limeira",
+              "client"
+            ],
+            "type": "string"
+          },
+          "sendDueOn": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "signatureDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "signedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "changeRequest": {
+            "type": "object",
+            "nullable": true
+          },
+          "currentVersion": {
+            "type": "number"
+          },
+          "currentFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "mode": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "by",
+              "reason"
+            ]
+          },
+          "signatories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatoryResponse"
+            }
+          },
+          "installments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallmentResponse"
+            }
+          }
+        },
+        "required": [
+          "proposalId",
+          "valueCents",
+          "stage",
+          "turn",
+          "sendDueOn",
+          "sentAt",
+          "signatureDueOn",
+          "signedAt",
+          "changeRequest",
+          "currentVersion",
+          "currentFileId",
+          "mode",
+          "cancelled",
+          "signatories",
+          "installments"
+        ]
+      },
+      "SendContractDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResendContractDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RequestContractChangeDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "CancelContractingDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "StartProjectDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{3,6}$"
+          },
+          "startOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "weeks": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 104
+          },
+          "coordLimeiraId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "coordClientId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "coordLimeiraId",
+          "coordClientId"
+        ]
+      },
+      "SubmitReceiptDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ReturnReceiptDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "PendingItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string",
+            "nullable": true
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "phase",
+          "reference",
+          "dueOn"
+        ]
+      },
+      "PendingsResponse": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingItem"
+            }
+          },
+          "limeira": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingItem"
+            }
+          }
+        },
+        "required": [
+          "client",
+          "limeira"
+        ]
+      },
+      "RevisionFileResponse": {
+        "type": "object",
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "discipline",
+          "fileId"
+        ]
+      },
       "RevisionResponse": {
         "type": "object",
         "properties": {
@@ -4150,6 +4956,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RevisionFileResponse"
+            }
           }
         },
         "required": [
@@ -4158,7 +4970,8 @@
           "sharedOn",
           "forApproval",
           "originCode",
-          "items"
+          "items",
+          "files"
         ]
       },
       "SheetResponse": {
@@ -4169,11 +4982,16 @@
           },
           "title": {
             "type": "string"
+          },
+          "fileId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "code",
-          "title"
+          "title",
+          "fileId"
         ]
       },
       "SheetSetResponse": {
@@ -4300,6 +5118,28 @@
           "sets"
         ]
       },
+      "IfcFileDto": {
+        "type": "object",
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ARQ",
+              "EST",
+              "HID",
+              "ELE"
+            ]
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "discipline",
+          "fileId"
+        ]
+      },
       "CreateRevisionDto": {
         "type": "object",
         "properties": {
@@ -4308,6 +5148,13 @@
             "items": {
               "type": "string",
               "maxLength": 300
+            }
+          },
+          "ifc": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IfcFileDto"
             }
           }
         }
@@ -4330,6 +5177,10 @@
           },
           "title": {
             "type": "string"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -4568,6 +5419,476 @@
         },
         "required": [
           "text"
+        ]
+      },
+      "DocumentAuthorResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "registration": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "registration"
+        ]
+      },
+      "DocumentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "rev": {
+            "type": "number"
+          },
+          "side": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "deliveredOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "author": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentAuthorResponse"
+              }
+            ]
+          },
+          "review": {
+            "type": "string"
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileResponse"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "group",
+          "category",
+          "rev",
+          "side",
+          "pending",
+          "deliveredOn",
+          "author",
+          "review",
+          "reviewDueOn",
+          "returnReason",
+          "files",
+          "createdAt"
+        ]
+      },
+      "CreateDocumentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "preliminary",
+              "complementary"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "information_management",
+              "calculation_reports",
+              "descriptive_memorials",
+              "material_lists",
+              "technical_specifications",
+              "technical_responsibility",
+              "reports",
+              "user_manual"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]{10,40}$"
+          },
+          "fileIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "DocumentFilesDto": {
+        "type": "object",
+        "properties": {
+          "fileIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "fileIds"
+        ]
+      },
+      "ConferDocumentDto": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approved"
+        ]
+      },
+      "ConfirmDownloadDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "fileId",
+          "size",
+          "sha256"
+        ]
+      },
+      "DownloadConfirmationResponse": {
+        "type": "object",
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmed",
+          "archived"
+        ]
+      },
+      "StatusTotal": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "charged",
+              "overdue",
+              "receipt_sent",
+              "receipt_returned",
+              "paid"
+            ]
+          },
+          "count": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "count",
+          "valueCents"
+        ]
+      },
+      "AgingTotal": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "1-7",
+              "8-30",
+              "31+"
+            ]
+          },
+          "count": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bucket",
+          "count",
+          "valueCents"
+        ]
+      },
+      "MonthTotal": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "count",
+          "valueCents"
+        ]
+      },
+      "ClientTotal": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "contractedCents": {
+            "type": "number"
+          },
+          "paidCents": {
+            "type": "number"
+          },
+          "openCents": {
+            "type": "number"
+          },
+          "overdueCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "clientId",
+          "clientName",
+          "contractedCents",
+          "paidCents",
+          "openCents",
+          "overdueCents"
+        ]
+      },
+      "FinanceReportResponse": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "contractedCents": {
+            "type": "number"
+          },
+          "paidCents": {
+            "type": "number"
+          },
+          "openCents": {
+            "type": "number"
+          },
+          "overdueCents": {
+            "type": "number"
+          },
+          "plannedCents": {
+            "type": "number"
+          },
+          "byStatus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusTotal"
+            }
+          },
+          "aging": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgingTotal"
+            }
+          },
+          "paidByMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthTotal"
+            }
+          },
+          "byClient": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientTotal"
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "contractedCents",
+          "paidCents",
+          "openCents",
+          "overdueCents",
+          "plannedCents",
+          "byStatus",
+          "aging",
+          "paidByMonth",
+          "byClient"
+        ]
+      },
+      "MilestoneResponse": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          },
+          "worksite": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "n": {
+            "type": "number"
+          },
+          "milestone": {
+            "type": "string",
+            "enum": [
+              "contract_signed",
+              "basic_approved",
+              "executive_approved"
+            ]
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "charged",
+              "overdue",
+              "receipt_sent",
+              "receipt_returned",
+              "paid"
+            ]
+          },
+          "releasedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "chargeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "daysOverdue": {
+            "type": "number"
+          },
+          "reissues": {
+            "type": "number"
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "proposalId",
+          "projectId",
+          "worksite",
+          "clientId",
+          "clientName",
+          "n",
+          "milestone",
+          "percentage",
+          "valueCents",
+          "status",
+          "releasedAt",
+          "chargeId",
+          "dueOn",
+          "daysOverdue",
+          "reissues",
+          "paidAt",
+          "method"
+        ]
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unread"
         ]
       }
     }

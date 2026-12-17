@@ -38,7 +38,10 @@ export const ACTIONS = [
   'replanning.acknowledge',
   'note.write',
   'stage.approve',
+  'document.write',
+  'document.confer',
   'file.upload',
+  'file.read',
   // Cross-cutting
   'amount.view',
   'audit.view',

@@ -3,6 +3,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -20,6 +21,12 @@ export class ApproveProposalDto {
   @IsString()
   @MaxLength(TEXT_MAX_LENGTH)
   notes?: string;
+}
+
+/** The HTML page of the proposal, uploaded before with the purpose `proposal_html`. */
+export class AttachProposalPageDto {
+  @IsUUID()
+  fileId!: string;
 }
 
 export class RequestAdjustmentsDto {

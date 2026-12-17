@@ -10,3 +10,4 @@ export { PaymentStateService } from './services/payment-state.service';
 export { ProjectResponse } from './dto/project-response.dto';
 export { ProjectNotifierService } from './services/project-notifier.service';
 export { WaitingService } from './services/waiting.service';
+export { DeliveryService, SYSTEM_ACTOR } from './services/delivery.service';

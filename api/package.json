@@ -10,6 +10,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
+    "start:worker:dev": "nest start --watch --entryFile worker",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
@@ -17,7 +18,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:e2e": "jest --config ./test/jest-e2e.json --testPathIgnorePatterns notifications && jest --config ./test/jest-e2e.json notifications",
     "db:migrate:dev": "ts-node -r tsconfig-paths/register src/database/migrate.ts",
     "db:migrate": "node dist/database/migrate.js",
     "admin:create-master": "node dist/cli/create-master.js",
@@ -28,17 +29,21 @@
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/schedule": "^6.1.3",
     "@nestjs/swagger": "^11.4.8",
     "@nestjs/typeorm": "^11.0.3",
     "argon2": "^0.45.3",
+    "busboy": "^1.6.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "helmet": "^9.0.0",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typeorm": "^1.1.4"
+    "typeorm": "^1.1.4",
+    "yazl": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -46,12 +51,14 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.1",
+    "@types/busboy": "^1.5.5",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
+    "@types/yazl": "^3.3.1",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
@@ -97,7 +104,12 @@
       "^@contracting$": "<rootDir>/modules/contracting",
       "^@projects$": "<rootDir>/modules/projects",
       "^@stages$": "<rootDir>/modules/stages",
-      "^@notes$": "<rootDir>/modules/notes"
+      "^@notes$": "<rootDir>/modules/notes",
+      "^@files$": "<rootDir>/modules/files",
+      "^@documents$": "<rootDir>/modules/documents",
+      "^@finance$": "<rootDir>/modules/finance",
+      "^@notifications$": "<rootDir>/modules/notifications",
+      "^@jobs$": "<rootDir>/modules/jobs"
     }
   }
 }

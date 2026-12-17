@@ -27,6 +27,12 @@ export const RULES = {
   publishBusinessDays: 2,
   /** The manager decides a replanning request. */
   replanningDecisionBusinessDays: 1,
+  /** Limeira checks a document the client uploaded (approve or return it). */
+  documentReviewBusinessDays: 2,
+  /** A project is archived this many calendar days after the final delivery (spec RN-ARQ-04). */
+  archiveAfterDays: 60,
+  /** An upload that was never linked is collected after this many hours (spec RN-DOC-09). */
+  pendingFileHours: 24,
   /** Default length of a project and the allowed range, in weeks. */
   defaultProjectWeeks: 26,
   /** Default validity of a proposal, in calendar days. */

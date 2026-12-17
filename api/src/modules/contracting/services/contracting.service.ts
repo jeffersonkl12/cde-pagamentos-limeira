@@ -24,6 +24,7 @@ import { ChargeEntity } from '../entities/charge.entity';
 import { ContractEntity } from '../entities/contract.entity';
 import { InstallmentEntity } from '../entities/installment.entity';
 import { ContractViewService } from './contract-view.service';
+import { PaymentGateway } from './payment-gateway';
 
 export const CONTRACT_EMAIL = 'contract.email';
 
@@ -38,6 +39,7 @@ export class ContractingService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly clock: Clock,
+    private readonly gateway: PaymentGateway,
   ) {}
 
   /**
@@ -233,21 +235,26 @@ export class ContractingService {
     installment.releasedAt = this.clock.now();
     await manager.save(installment);
     const today = this.clock.today();
+    const chargeId = await nextBusinessId(
+      manager,
+      'charge',
+      'COB',
+      Number(today.slice(0, 4)),
+    );
+    const dueOn = addBusinessDays(today, RULES.paymentBusinessDays);
+    const details = this.gateway.issue({
+      id: chargeId,
+      valueCents: installment.valueCents,
+      dueOn,
+    });
     const charge = manager.getRepository(ChargeEntity).create({
-      id: await nextBusinessId(
-        manager,
-        'charge',
-        'COB',
-        Number(today.slice(0, 4)),
-      ),
+      id: chargeId,
       proposalId: proposal.id,
       installmentN: n,
       valueCents: installment.valueCents,
       issuedAt: this.clock.now(),
-      dueOn: addBusinessDays(today, RULES.paymentBusinessDays),
-      pix: null,
-      boleto: null,
-      providerRef: null,
+      dueOn,
+      ...details,
       replacesId: null,
       cancelledAt: null,
     });

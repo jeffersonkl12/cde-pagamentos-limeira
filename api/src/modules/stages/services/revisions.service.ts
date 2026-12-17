@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 import { AuditService } from '@audit';
 import { DomainError } from '@common';
 import { TransactionService } from '@database';
-import { Actor, Clock, RULES, addBusinessDays, isModelPhase } from '@domain';
-import type { ModelPhase } from '@domain';
+import {
+  Actor,
+  Clock,
+  PLAN_DISCIPLINES,
+  RULES,
+  addBusinessDays,
+  isModelPhase,
+} from '@domain';
+import { FilesService } from '@files';
+import type { ModelPhase, Plan } from '@domain';
 import {
   ProjectAccessService,
   ProjectLogService,
@@ -29,6 +38,7 @@ export class RevisionsService {
     private readonly projectLog: ProjectLogService,
     private readonly notifier: ProjectNotifierService,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
   ) {}
 
@@ -58,9 +68,11 @@ export class RevisionsService {
       );
       const code = `P${String(Number(count[0]?.n ?? '0') + 1).padStart(CODE_DIGITS, '0')}`;
       const today = this.clock.today();
-      await manager.query(
+      const ifc = input.ifc ?? [];
+      this.requireIfcShape(access.project.plan, ifc);
+      const created: { id: string }[] = await manager.query(
         `INSERT INTO model_revisions (project_id, phase, code, shared_on, state, for_approval, items, created_by)
-         VALUES ($1, $2, $3, $4, 'shared', true, $5::jsonb, $6)`,
+         VALUES ($1, $2, $3, $4, 'shared', true, $5::jsonb, $6) RETURNING id`,
         [
           projectId,
           phase,
@@ -70,6 +82,19 @@ export class RevisionsService {
           actor.id,
         ],
       );
+      for (const entry of ifc) {
+        await this.files.attach(manager, actor, entry.fileId, {
+          purpose: 'model',
+          projectId,
+          linkType: 'model_revision',
+          linkId: created[0]?.id ?? '',
+          label: entry.discipline,
+        });
+        await manager.query(
+          `INSERT INTO model_revision_files (revision_id, file_id, discipline) VALUES ($1, $2, $3)`,
+          [created[0]?.id, entry.fileId, entry.discipline],
+        );
+      }
       await manager.query(
         `UPDATE project_phases
             SET approval_due_on = $3, response_action = NULL, response_notes = NULL, response_at = NULL, response_by = NULL
@@ -126,22 +151,29 @@ export class RevisionsService {
       if (Number(published[0]?.n ?? '0') > 0) {
         throw new DomainError('conflict', { rule: 'RN-APR-06' });
       }
-      const approved: { code: string }[] = await manager.query(
-        `SELECT code FROM model_revisions
+      const approved: { id: string; code: string }[] = await manager.query(
+        `SELECT id, code FROM model_revisions
           WHERE project_id = $1 AND phase = $2 AND state = 'shared' AND for_approval
           ORDER BY created_at DESC, code DESC LIMIT 1`,
         [projectId, phase],
       );
       const origin = approved[0]?.code;
-      if (origin === undefined) {
+      if (origin === undefined || approved[0] === undefined) {
         throw new DomainError('conflict', { rule: 'RN-APR-06' });
       }
       const code = `C${origin.slice(1)}`;
-      await manager.query(
+      const created: { id: string }[] = await manager.query(
         `INSERT INTO model_revisions (project_id, phase, code, shared_on, state, for_approval, origin_code, items, created_by)
          SELECT project_id, phase, $3, $4, 'published', false, code, items, $5
-           FROM model_revisions WHERE project_id = $1 AND phase = $2 AND code = $6`,
+           FROM model_revisions WHERE project_id = $1 AND phase = $2 AND code = $6
+         RETURNING id`,
         [projectId, phase, code, this.clock.today(), actor.id, origin],
+      );
+      // C is the approved P under a new name: it carries the same files, never copies of them.
+      await manager.query(
+        `INSERT INTO model_revision_files (revision_id, file_id, discipline)
+         SELECT $1, file_id, discipline FROM model_revision_files WHERE revision_id = $2`,
+        [created[0]?.id, approved[0].id],
       );
       await this.projectLog.record(
         manager,
@@ -170,8 +202,7 @@ export class RevisionsService {
 
   /**
    * Limeira publishes the preliminary study; the client does not approve it.
-   * Publishing closes stage 1 and opens stage 2 (spec RN-APR-08). The check
-   * that every file is delivered waits for the files phase.
+   * Publishing closes stage 1 and opens stage 2 (spec RN-APR-08). Every client file must be approved and every Limeira document delivered.
    */
   publishPreliminary(
     actor: Actor,
@@ -189,6 +220,7 @@ export class RevisionsService {
       if (state.status === 'approved') {
         throw new DomainError('conflict', { rule: 'RN-APR-08' });
       }
+      await this.requirePreliminaryDocuments(manager, projectId);
       await manager.query(
         `UPDATE project_phases SET approved_at = now(), approved_by = $2 WHERE project_id = $1 AND phase = 'preliminary'`,
         [projectId, actor.id],
@@ -215,6 +247,55 @@ export class RevisionsService {
       );
       return this.query.detail(manager, access.project, 'preliminary');
     });
+  }
+
+  /**
+   * The preliminary study goes out only with every client file approved (not
+   * pending, not returned) and every Limeira document delivered (spec RN-APR-08).
+   */
+  private async requirePreliminaryDocuments(
+    manager: EntityManager,
+    projectId: string,
+  ): Promise<void> {
+    const rows: { open_client: string; pending_limeira: string }[] =
+      await manager.query(
+        `SELECT
+           count(*) FILTER (WHERE side = 'client' AND review <> 'approved') AS open_client,
+           count(*) FILTER (WHERE side = 'limeira' AND pending) AS pending_limeira
+         FROM (SELECT DISTINCT ON (code) side, review, pending FROM documents
+                WHERE project_id = $1 AND doc_group = 'preliminary' ORDER BY code, rev DESC) latest`,
+        [projectId],
+      );
+    const openClient = Number(rows[0]?.open_client ?? '0');
+    const pendingLimeira = Number(rows[0]?.pending_limeira ?? '0');
+    if (openClient > 0 || pendingLimeira > 0) {
+      throw new DomainError('conflict', {
+        rule: 'RN-APR-08',
+        details: {
+          openClientFiles: openClient,
+          pendingDocuments: pendingLimeira,
+        },
+      });
+    }
+  }
+
+  /** One IFC per discipline of the plan, no repeats (spec RN-DOC-05). */
+  private requireIfcShape(
+    plan: Plan,
+    ifc: readonly { discipline: string; fileId: string }[],
+  ): void {
+    const allowed: readonly string[] = PLAN_DISCIPLINES[plan];
+    const disciplines = ifc.map((entry) => entry.discipline);
+    const files = ifc.map((entry) => entry.fileId);
+    if (
+      disciplines.some((discipline) => !allowed.includes(discipline)) ||
+      new Set(disciplines).size !== disciplines.length ||
+      new Set(files).size !== files.length
+    ) {
+      throw new DomainError('validation_failed', {
+        details: { fields: [{ field: 'ifc', rules: ['invalid_disciplines'] }] },
+      });
+    }
   }
 
   private modelPhase(name: string): ModelPhase {

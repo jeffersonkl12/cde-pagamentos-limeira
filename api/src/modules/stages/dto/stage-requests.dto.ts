@@ -7,6 +7,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -20,6 +21,16 @@ const TEXT_MAX_LENGTH = 2000;
 const MAX_ITEMS = 200;
 const MAX_SHEETS = 500;
 
+/** One IFC file of a model revision, tagged with the discipline it belongs to. */
+export class IfcFileDto {
+  @IsIn(DISCIPLINES)
+  discipline!: Discipline;
+
+  /** Uploaded before with the purpose `model`. */
+  @IsUUID()
+  fileId!: string;
+}
+
 /** Shares a new revision P of the model; `items` describes what it brings (spec RN-APR-02). */
 export class CreateRevisionDto {
   @IsOptional()
@@ -28,6 +39,13 @@ export class CreateRevisionDto {
   @IsString({ each: true })
   @MaxLength(300, { each: true })
   items?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => IfcFileDto)
+  ifc?: IfcFileDto[];
 }
 
 export class ApprovePhaseDto {
@@ -50,6 +68,11 @@ export class SheetDto {
 
   @SafeText(200)
   title!: string;
+
+  /** The PDF of the sheet, uploaded before with the purpose `sheet`; its name follows RN-DOC-05. */
+  @IsOptional()
+  @IsUUID()
+  fileId?: string;
 }
 
 /** A set of sheets of one discipline, sent for analysis as S3 (spec RN-APR-07). */

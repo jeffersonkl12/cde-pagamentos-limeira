@@ -7,6 +7,7 @@ import { TransactionService } from '@database';
 import { Actor, isApprovalPhase } from '@domain';
 import type { ApprovalPhase } from '@domain';
 import {
+  DeliveryService,
   ProjectAccessService,
   ProjectLogService,
   ProjectNotifierService,
@@ -34,6 +35,7 @@ export class ApprovalsService {
     private readonly projectLog: ProjectLogService,
     private readonly notifier: ProjectNotifierService,
     private readonly audit: AuditService,
+    private readonly delivery: DeliveryService,
   ) {}
 
   /**
@@ -78,6 +80,9 @@ export class ApprovalsService {
         );
       }
       await this.progress.close(manager, access.project, phase);
+      if (phase === 'executive') {
+        await this.delivery.refresh(manager, access.project);
+      }
       await this.projectLog.record(
         manager,
         projectId,

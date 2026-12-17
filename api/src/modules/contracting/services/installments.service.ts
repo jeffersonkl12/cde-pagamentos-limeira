@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { AuditService } from '@audit';
 import { DomainError } from '@common';
-import { TransactionService } from '@database';
-import { Actor, Clock } from '@domain';
+import { TransactionService, nextBusinessId } from '@database';
+import { Actor, Clock, RULES, addBusinessDays } from '@domain';
+import { FilesService } from '@files';
 import type { ProposalEntity } from '@proposals';
 import { ContractResponse } from '../dto/contract-response.dto';
+import { PaymentGateway } from './payment-gateway';
+import { ChargeEntity } from '../entities/charge.entity';
 import { InstallmentEntity } from '../entities/installment.entity';
 import { PaymentReceiptEntity } from '../entities/payment-receipt.entity';
 import { ContractViewService } from './contract-view.service';
@@ -21,7 +24,9 @@ export class InstallmentsService {
     private readonly contracting: ContractingService,
     private readonly view: ContractViewService,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
+    private readonly gateway: PaymentGateway,
   ) {}
 
   /** A client master or finance person says the installment was paid and attaches a note (spec RN-FIN-05). */
@@ -30,6 +35,7 @@ export class InstallmentsService {
     id: string,
     n: number,
     note: string | undefined,
+    fileId?: string,
   ): Promise<ContractResponse> {
     return this.transactions.run(async (manager) => {
       const proposal = await this.contracting.openForPayment(
@@ -44,11 +50,11 @@ export class InstallmentsService {
       if (pending > 0) {
         throw new DomainError('conflict', { rule: 'RN-FIN-05' });
       }
-      await manager.save(
+      const receipt = await manager.save(
         manager.getRepository(PaymentReceiptEntity).create({
           proposalId: id,
           installmentN: installment.n,
-          fileId: null,
+          fileId: fileId ?? null,
           note: note ?? null,
           submittedBy: actor.id,
           status: 'sent',
@@ -57,6 +63,14 @@ export class InstallmentsService {
           reason: null,
         }),
       );
+      if (fileId !== undefined) {
+        await this.files.attach(manager, actor, fileId, {
+          purpose: 'receipt',
+          proposalId: id,
+          linkType: 'receipt',
+          linkId: receipt.id,
+        });
+      }
       await this.audit.record(manager, {
         type: 'receipt.submitted',
         summary: `Receipt sent for installment ${n}`,
@@ -145,6 +159,84 @@ export class InstallmentsService {
         await manager.save(receipt);
       }
       await this.settle(manager, proposal, installment, 'manual');
+      return this.view.build(manager, proposal);
+    });
+  }
+
+  /**
+   * Replaces a charge that fell due unpaid with a new one, due in 3 business
+   * days. The old charge stays in the history, cancelled, and keeps the pause
+   * it caused (spec RN-FIN-03).
+   */
+  reissueCharge(
+    actor: Actor,
+    id: string,
+    n: number,
+  ): Promise<ContractResponse> {
+    return this.transactions.run(async (manager) => {
+      const proposal = await this.contracting.openForPayment(
+        manager,
+        actor,
+        id,
+      );
+      const installment = await this.payable(manager, id, n);
+      const today = this.clock.today();
+      const current = await manager
+        .getRepository(ChargeEntity)
+        .createQueryBuilder('charge')
+        .setLock('pessimistic_write')
+        .where(
+          'charge.proposalId = :id AND charge.installmentN = :n AND charge.cancelledAt IS NULL',
+          { id, n },
+        )
+        .getOne();
+      if (current === null || current.dueOn >= today) {
+        throw new DomainError('conflict', { rule: 'RN-FIN-03' });
+      }
+      const waiting = await manager
+        .getRepository(PaymentReceiptEntity)
+        .countBy({ proposalId: id, installmentN: n, status: 'sent' });
+      if (waiting > 0) {
+        throw new DomainError('conflict', { rule: 'RN-FIN-05' });
+      }
+      current.cancelledAt = this.clock.now();
+      await manager.save(current);
+      const replacementId = await nextBusinessId(
+        manager,
+        'charge',
+        'COB',
+        Number(today.slice(0, 4)),
+      );
+      const dueOn = addBusinessDays(today, RULES.paymentBusinessDays);
+      const replacement = await manager.save(
+        manager.getRepository(ChargeEntity).create({
+          id: replacementId,
+          proposalId: id,
+          installmentN: n,
+          valueCents: installment.valueCents,
+          issuedAt: this.clock.now(),
+          dueOn,
+          ...this.gateway.issue({
+            id: replacementId,
+            valueCents: installment.valueCents,
+            dueOn,
+          }),
+          replacesId: current.id,
+          cancelledAt: null,
+        }),
+      );
+      await this.audit.record(manager, {
+        type: 'charge.reissued',
+        summary: `Charge of installment ${n} reissued`,
+        entity: 'installment',
+        entityId: `${id}/${n}`,
+        clientId: proposal.clientId,
+        details: { replaces: current.id, chargeId: replacement.id },
+      });
+      await this.contracting.notify(manager, proposal, 'charge_reissued', {
+        n,
+        chargeId: replacement.id,
+      });
       return this.view.build(manager, proposal);
     });
   }

@@ -7,6 +7,7 @@ import type { ApprovalPhase } from '@domain';
 import { ProjectAccessService, ProjectEntity, WaitingService } from '@projects';
 import {
   PhaseDetailResponse,
+  RevisionFileResponse,
   RevisionResponse,
   SheetResponse,
   SheetSetResponse,
@@ -14,6 +15,7 @@ import {
 import { PhasesService } from './phases.service';
 
 interface RevisionRow {
+  id: string;
   code: string;
   state: string;
   shared_on: string;
@@ -59,7 +61,7 @@ export class StagesQueryService {
   ): Promise<PhaseDetailResponse> {
     const state = await this.phases.state(manager, project, phase);
     const revisions: RevisionRow[] = await manager.query(
-      `SELECT code, state, shared_on::text, for_approval, origin_code, items
+      `SELECT id, code, state, shared_on::text, for_approval, origin_code, items
          FROM model_revisions WHERE project_id = $1 AND phase = $2 ORDER BY created_at, code`,
       [project.id, phase],
     );
@@ -71,11 +73,28 @@ export class StagesQueryService {
             [project.id],
           )
         : [];
-    const sheets: { set_id: string; code: string; title: string }[] =
+    const revisionFiles: {
+      revision_id: string;
+      file_id: string;
+      discipline: string | null;
+    }[] =
+      revisions.length === 0
+        ? []
+        : await manager.query(
+            `SELECT revision_id, file_id, discipline FROM model_revision_files
+              WHERE revision_id = ANY($1::uuid[]) ORDER BY discipline, file_id`,
+            [revisions.map((revision) => revision.id)],
+          );
+    const sheets: {
+      set_id: string;
+      code: string;
+      title: string;
+      file_id: string | null;
+    }[] =
       sets.length === 0
         ? []
         : await manager.query(
-            `SELECT set_id, code, title FROM sheets WHERE set_id = ANY($1::uuid[]) ORDER BY code`,
+            `SELECT set_id, code, title, file_id FROM sheets WHERE set_id = ANY($1::uuid[]) ORDER BY code`,
             [sets.map((set) => set.id)],
           );
     const blocking = await this.blockingNotes(manager, project.id, phase);
@@ -108,6 +127,14 @@ export class StagesQueryService {
       item.forApproval = row.for_approval;
       item.originCode = row.origin_code;
       item.items = row.items;
+      item.files = revisionFiles
+        .filter((file) => file.revision_id === row.id)
+        .map((file) => {
+          const entry = new RevisionFileResponse();
+          entry.discipline = file.discipline;
+          entry.fileId = file.file_id;
+          return entry;
+        });
       return item;
     });
     response.sets = sets.map((row) => {
@@ -124,6 +151,7 @@ export class StagesQueryService {
           const entry = new SheetResponse();
           entry.code = sheet.code;
           entry.title = sheet.title;
+          entry.fileId = sheet.file_id;
           return entry;
         });
       return item;

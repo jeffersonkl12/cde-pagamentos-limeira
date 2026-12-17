@@ -49,6 +49,10 @@ export const ERROR_CATALOG = {
     status: 413,
     message: 'O conteúdo enviado é grande demais.',
   },
+  range_not_satisfiable: {
+    status: 416,
+    message: 'O trecho pedido do arquivo não existe.',
+  },
   rate_limited: {
     status: 429,
     message: 'Muitas tentativas. Aguarde um pouco e tente novamente.',

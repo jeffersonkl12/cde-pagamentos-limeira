@@ -113,6 +113,10 @@ export class ProposalEntity {
   @Column({ name: 'project_id', type: 'text', nullable: true })
   projectId!: string | null;
 
+  /** The proposal as its own HTML page, served isolated (spec RN-DOC-04). */
+  @Column({ name: 'html_file_id', type: 'uuid', nullable: true })
+  htmlFileId!: string | null;
+
   @Column({ type: 'jsonb' })
   content!: { [key: string]: JsonValue };
 
