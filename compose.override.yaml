@@ -19,6 +19,8 @@ services:
       APP_ENV: development
       PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
       COOKIE_SECURE: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "35025"
     ports:
       # Bound to loopback only. The database is never published; use `docker compose exec db psql`.
       - "127.0.0.1:${API_HOST_PORT:-38201}:${API_PORT:-38201}"
@@ -27,6 +29,41 @@ services:
       # Changes to package.json, tsconfig or the Dockerfile need `docker compose build api`.
       - ./api/src:/app/src
       - ./api/test:/app/test
+
+  worker:
+    build:
+      target: dev
+    init: true
+    read_only: false
+    command: ["npm", "run", "start:worker:dev"]
+    environment:
+      NODE_ENV: development
+      APP_ENV: development
+      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      COOKIE_SECURE: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "35025"
+    volumes:
+      - ./api/src:/app/src
+
+  # A mailbox that catches every e-mail the system sends while developing (never used in production).
+  # Open http://127.0.0.1:38025 to read them.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    environment:
+      TZ: America/Sao_Paulo
+      MP_SMTP_BIND_ADDR: 0.0.0.0:35025
+      MP_UI_BIND_ADDR: 0.0.0.0:38025
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-38025}:38025"
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Integration and e2e tests against the real database (spec 15.1). Run with:
   #   docker compose --profile test run --rm test
@@ -47,6 +84,7 @@ services:
       PUBLIC_URL: http://127.0.0.1:${API_PORT:-38201}
       COOKIE_SECURE: "false"
       COMPANY_EMAIL_DOMAIN: ${COMPANY_EMAIL_DOMAIN:-limeira.eng.br}
+      FILES_DIR: /tmp/test-files
       DATABASE_URL: postgres://${DB_APP_USER:-cde_app}:${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}@db:${DB_PORT:-54871}/${DB_TEST_NAME:-cde_test}
       DATABASE_MIGRATION_URL: postgres://${DB_MIGRATOR_USER:-cde_migrator}:${DB_MIGRATOR_PASSWORD:?DB_MIGRATOR_PASSWORD is required}@db:${DB_PORT:-54871}/${DB_TEST_NAME:-cde_test}
     volumes:

@@ -6,6 +6,16 @@ services:
   db:
     mem_limit: ${DB_MEM_LIMIT:-512m}
 
+  clamav:
+    mem_limit: ${CLAMAV_MEM_LIMIT:-2g}
+
+  worker:
+    mem_limit: ${WORKER_MEM_LIMIT:-512m}
+    environment:
+      APP_ENV: production
+      PUBLIC_URL: https://${DOMAIN:?DOMAIN is required in production}
+      SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required in production}
+
   api:
     mem_limit: ${API_MEM_LIMIT:-512m}
     deploy:
@@ -13,6 +23,7 @@ services:
     environment:
       APP_ENV: production
       PUBLIC_URL: https://${DOMAIN:?DOMAIN is required in production}
+      SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required in production}
     networks:
       data: {}
       internal: {}
