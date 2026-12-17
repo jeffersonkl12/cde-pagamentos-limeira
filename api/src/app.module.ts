@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { AuditModule } from '@audit';
+import { CommonModule } from '@common';
+import { AppConfigModule } from '@config';
+import { DatabaseModule } from '@database';
+import { HealthModule } from '@health';
+import { IdentityModule } from '@identity';
+import { InfraModule } from '@infra';
+import { ContractingModule } from '@contracting';
+import { ProjectsModule } from '@projects';
+import { NotesModule } from '@notes';
+import { ProposalsModule } from '@proposals';
+import { StagesModule } from '@stages';
+import { RegistersModule } from '@registers';
+
+@Module({
+  imports: [
+    AppConfigModule.forRoot(),
+    CommonModule,
+    DatabaseModule,
+    InfraModule,
+    AuditModule,
+    HealthModule,
+    IdentityModule,
+    RegistersModule,
+    ProposalsModule,
+    ContractingModule,
+    ProjectsModule,
+    StagesModule,
+    NotesModule,
+  ],
+})
+export class AppModule {}

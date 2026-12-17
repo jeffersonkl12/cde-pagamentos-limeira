@@ -1,0 +1,21 @@
+# Environment files: only the example is committed
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output of any service
+**/node_modules
+**/dist
+**/coverage
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.log

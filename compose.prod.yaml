@@ -1,0 +1,32 @@
+# Production additions. Use explicitly:
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Traefik runs outside this project and owns the external `proxy` network.
+# Verify label names against the documentation of the Traefik version in use.
+services:
+  db:
+    mem_limit: ${DB_MEM_LIMIT:-512m}
+
+  api:
+    mem_limit: ${API_MEM_LIMIT:-512m}
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    environment:
+      APP_ENV: production
+      PUBLIC_URL: https://${DOMAIN:?DOMAIN is required in production}
+    networks:
+      data: {}
+      internal: {}
+      proxy:
+        # Unique alias: other stacks on the shared `proxy` network may also have a service called "api".
+        aliases: ["${COMPOSE_PROJECT_NAME:-backend}-api"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.rule=Host(`${DOMAIN:?DOMAIN is required in production}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.entrypoints=${TRAEFIK_ENTRYPOINT:?TRAEFIK_ENTRYPOINT is required in production}
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:?TRAEFIK_CERTRESOLVER is required in production}
+      - traefik.http.services.${COMPOSE_PROJECT_NAME:-backend}-api.loadbalancer.server.port=${API_PORT:-38201}
+
+networks:
+  proxy:
+    external: true

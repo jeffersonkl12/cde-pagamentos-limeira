@@ -1,0 +1,4575 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/deep": {
+      "get": {
+        "operationId": "HealthController_deep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "AuthController_setPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot": {
+      "post": {
+        "operationId": "AuthController_forgot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/me/preferences": {
+      "patch": {
+        "operationId": "ProfileController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/invitation": {
+      "post": {
+        "operationId": "ProfileController_resendInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/api/v1/clients": {
+      "get": {
+        "operationId": "ClientsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clients"
+        ]
+      },
+      "post": {
+        "operationId": "ClientsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}": {
+      "get": {
+        "operationId": "ClientsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Clients"
+        ]
+      },
+      "patch": {
+        "operationId": "ClientsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "StaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      },
+      "post": {
+        "operationId": "StaffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/api/v1/staff/{id}": {
+      "patch": {
+        "operationId": "StaffController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/api/v1/clients/{clientId}/people": {
+      "get": {
+        "operationId": "PeopleController_list",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "People"
+        ]
+      },
+      "post": {
+        "operationId": "PeopleController_create",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePersonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/people/{id}": {
+      "patch": {
+        "operationId": "PeopleController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/designers": {
+      "get": {
+        "operationId": "DesignersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Designers"
+        ]
+      },
+      "post": {
+        "operationId": "DesignersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDesignerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Designers"
+        ]
+      }
+    },
+    "/api/v1/designers/{id}": {
+      "patch": {
+        "operationId": "DesignersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDesignerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Designers"
+        ]
+      }
+    },
+    "/api/v1/proposal-requests": {
+      "post": {
+        "operationId": "ProposalRequestsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProposalRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ProposalRequests"
+        ]
+      },
+      "get": {
+        "operationId": "ProposalRequestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ProposalRequests"
+        ]
+      }
+    },
+    "/api/v1/proposal-requests/{id}": {
+      "get": {
+        "operationId": "ProposalRequestsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ProposalRequests"
+        ]
+      }
+    },
+    "/api/v1/proposal-requests/{id}/out-of-scope": {
+      "post": {
+        "operationId": "ProposalRequestsController_outOfScope",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutOfScopeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ProposalRequests"
+        ]
+      }
+    },
+    "/api/v1/proposals": {
+      "post": {
+        "operationId": "ProposalsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      },
+      "get": {
+        "operationId": "ProposalsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}": {
+      "get": {
+        "operationId": "ProposalsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/request-adjustments": {
+      "post": {
+        "operationId": "ProposalsController_requestAdjustments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAdjustmentsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/revisions": {
+      "post": {
+        "operationId": "ProposalsController_revise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/renew": {
+      "post": {
+        "operationId": "ProposalsController_renew",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/do-not-pester": {
+      "put": {
+        "operationId": "ProposalsController_setDoNotPester",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoNotPesterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Proposals"
+        ]
+      }
+    },
+    "/api/v1/rules": {
+      "get": {
+        "operationId": "RulesController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Rules"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/approve": {
+      "post": {
+        "operationId": "ContractingController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contract": {
+      "get": {
+        "operationId": "ContractingController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contract/send": {
+      "post": {
+        "operationId": "ContractingController_send",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contract/resend": {
+      "post": {
+        "operationId": "ContractingController_resend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendContractDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contract/request-change": {
+      "post": {
+        "operationId": "ContractingController_requestChange",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestContractChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contract/signatories/{signatoryId}/confirm": {
+      "post": {
+        "operationId": "ContractingController_confirmSignature",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signatoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/contracting/cancel": {
+      "post": {
+        "operationId": "ContractingController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelContractingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/start-project": {
+      "post": {
+        "operationId": "ContractingController_startProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/installments/{n}/receipts": {
+      "post": {
+        "operationId": "ContractingController_submitReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/installments/{n}/receipts/{receiptId}/confirm": {
+      "post": {
+        "operationId": "ContractingController_confirmReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "receiptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/installments/{n}/receipts/{receiptId}/return": {
+      "post": {
+        "operationId": "ContractingController_returnReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "receiptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/installments/{n}/mark-paid": {
+      "post": {
+        "operationId": "ContractingController_markPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contracting"
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "ProjectsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "operationId": "ProjectsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/schedule": {
+      "get": {
+        "operationId": "ProjectsController_schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/log": {
+      "get": {
+        "operationId": "ProjectsController_log",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/coordination/limeira": {
+      "put": {
+        "operationId": "ProjectsController_changeLimeiraCoordinator",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoordinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/assignments/{userId}": {
+      "put": {
+        "operationId": "ProjectsController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectsController_unassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/cancel": {
+      "post": {
+        "operationId": "ProjectsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/replannings": {
+      "get": {
+        "operationId": "ReplanningsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplanningResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      },
+      "post": {
+        "operationId": "ReplanningsController_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeReplanningDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
+    "/api/v1/replannings/{id}/decide": {
+      "post": {
+        "operationId": "ReplanningsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReplanningDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
+    "/api/v1/replannings/{id}/acknowledge": {
+      "post": {
+        "operationId": "ReplanningsController_acknowledge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanningResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Replannings"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/phases": {
+      "get": {
+        "operationId": "StagesController_phases",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PhaseDetailResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/models/{phase}/revisions": {
+      "post": {
+        "operationId": "StagesController_createRevision",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRevisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/models/{phase}/publish-c": {
+      "post": {
+        "operationId": "StagesController_publishC",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/phases/preliminary/publish": {
+      "post": {
+        "operationId": "StagesController_publishPreliminary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/phases/{phase}/approve": {
+      "post": {
+        "operationId": "StagesController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovePhaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/phases/{phase}/request-adjustments": {
+      "post": {
+        "operationId": "StagesController_requestAdjustments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAdjustmentsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/executive/sets": {
+      "post": {
+        "operationId": "StagesController_createSet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSheetSetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/executive/sets/{discipline}/publish-a2": {
+      "post": {
+        "operationId": "StagesController_publishA2",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "discipline",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishA2Dto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhaseDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/notes": {
+      "get": {
+        "operationId": "NotesController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoteResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      },
+      "post": {
+        "operationId": "NotesController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      }
+    },
+    "/api/v1/notes/{id}/replies": {
+      "post": {
+        "operationId": "NotesController_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      }
+    },
+    "/api/v1/notes/{id}/address": {
+      "post": {
+        "operationId": "NotesController_address",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      }
+    },
+    "/api/v1/notes/{id}/close": {
+      "post": {
+        "operationId": "NotesController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "CDE Limeira API",
+    "description": "Back-end of the Limeira Engenharia CDE portal. Contract of /api/v1.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cde_session"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "MeClient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tradeName"
+        ]
+      },
+      "MeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "limeira",
+              "client"
+            ],
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "master",
+              "manager",
+              "staff",
+              "finance"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "professionalRegistration": {
+            "type": "string",
+            "nullable": true
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "notificationPreferences": {
+            "type": "object"
+          },
+          "client": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeClient"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "role",
+          "name",
+          "email",
+          "phone",
+          "professionalRegistration",
+          "canAddPeople",
+          "notificationPreferences",
+          "client"
+        ]
+      },
+      "SetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "NotificationPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "whats": {
+            "type": "boolean"
+          },
+          "pend": {
+            "type": "boolean"
+          },
+          "rev": {
+            "type": "boolean"
+          },
+          "resp": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          },
+          "notificationPreferences": {
+            "$ref": "#/components/schemas/NotificationPreferencesDto"
+          }
+        }
+      },
+      "ClientResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailDomain": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "cnpj",
+          "legalName",
+          "tradeName",
+          "city",
+          "emailDomain",
+          "since",
+          "active",
+          "version"
+        ]
+      },
+      "CreateClientDto": {
+        "type": "object",
+        "properties": {
+          "cnpj": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "emailDomain": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "cnpj",
+          "legalName",
+          "tradeName",
+          "emailDomain"
+        ]
+      },
+      "UpdateClientDto": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "emailDomain": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "master",
+              "manager",
+              "staff"
+            ]
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "professionalRegistration": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "role"
+        ]
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "limeira",
+              "client"
+            ],
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "enum": [
+              "master",
+              "manager",
+              "staff",
+              "finance"
+            ],
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "professionalRegistration": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "invitationPending": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "clientId",
+          "name",
+          "email",
+          "phone",
+          "role",
+          "active",
+          "canAddPeople",
+          "professionalRegistration",
+          "hasPassword",
+          "invitationPending",
+          "version"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "master",
+              "manager",
+              "staff"
+            ]
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "professionalRegistration": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatePersonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "master",
+              "manager",
+              "finance",
+              "staff"
+            ]
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "role"
+        ]
+      },
+      "UpdatePersonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "master",
+              "manager",
+              "finance",
+              "staff"
+            ]
+          },
+          "canAddPeople": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateDesignerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "training": {
+            "type": "string"
+          },
+          "registration": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "training",
+          "registration"
+        ]
+      },
+      "DesignerResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "training": {
+            "type": "string"
+          },
+          "registration": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "training",
+          "registration",
+          "email",
+          "active",
+          "version"
+        ]
+      },
+      "UpdateDesignerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "training": {
+            "type": "string"
+          },
+          "registration": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateProposalRequestDto": {
+        "type": "object",
+        "properties": {
+          "disciplines": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "ARQ",
+                "EST",
+                "HID",
+                "ELE"
+              ]
+            }
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "disciplines",
+          "answers"
+        ]
+      },
+      "ProposalRequestResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ARQ",
+                "EST",
+                "HID",
+                "ELE"
+              ]
+            }
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "proposalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "outOfScope": {
+            "type": "object",
+            "nullable": true
+          },
+          "responseDueOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "createdAt",
+          "disciplines",
+          "answers",
+          "proposalId",
+          "outOfScope",
+          "responseDueOn"
+        ]
+      },
+      "OutOfScopeDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "PricePerM2Dto": {
+        "type": "object",
+        "properties": {
+          "lite": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "full": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "ultra": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "lite",
+          "full",
+          "ultra"
+        ]
+      },
+      "CreateProposalDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "worksite": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "areaM2": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1000000
+          },
+          "issuedOn": {
+            "type": "string"
+          },
+          "validityDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "defaultPlan": {
+            "type": "string",
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ]
+          },
+          "pricePerM2Cents": {
+            "$ref": "#/components/schemas/PricePerM2Dto"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "clientId",
+          "worksite",
+          "location",
+          "areaM2",
+          "pricePerM2Cents"
+        ]
+      },
+      "PricePerM2Response": {
+        "type": "object",
+        "properties": {
+          "lite": {
+            "type": "number"
+          },
+          "full": {
+            "type": "number"
+          },
+          "ultra": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lite",
+          "full",
+          "ultra"
+        ]
+      },
+      "ProposalResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "worksite": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "issuedOn": {
+            "type": "string"
+          },
+          "validityDays": {
+            "type": "number"
+          },
+          "expiresOn": {
+            "type": "string"
+          },
+          "defaultPlan": {
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ],
+            "type": "string"
+          },
+          "pricePerM2Cents": {
+            "$ref": "#/components/schemas/PricePerM2Response"
+          },
+          "revision": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "effectiveStatus": {
+            "enum": [
+              "open",
+              "revision",
+              "approved",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "nullable": true,
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ],
+            "type": "string"
+          },
+          "valueCents": {
+            "type": "number",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvalNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustments": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "at"
+            ]
+          },
+          "newVersionDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "doNotPester": {
+            "type": "object",
+            "nullable": true
+          },
+          "contractingCancelled": {
+            "type": "object",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "requestId",
+          "worksite",
+          "location",
+          "areaM2",
+          "issuedOn",
+          "validityDays",
+          "expiresOn",
+          "defaultPlan",
+          "pricePerM2Cents",
+          "revision",
+          "status",
+          "effectiveStatus",
+          "plan",
+          "valueCents",
+          "approvedAt",
+          "approvalNotes",
+          "adjustments",
+          "newVersionDueOn",
+          "doNotPester",
+          "contractingCancelled",
+          "projectId",
+          "content",
+          "message",
+          "createdAt",
+          "version"
+        ]
+      },
+      "RequestAdjustmentsDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "notes"
+        ]
+      },
+      "ReviseProposalDto": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "worksite": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "areaM2": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1000000
+          },
+          "validityDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "defaultPlan": {
+            "type": "string",
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ]
+          },
+          "pricePerM2Cents": {
+            "$ref": "#/components/schemas/PricePerM2Dto"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "changes"
+        ]
+      },
+      "RenewProposalDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              15,
+              30
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "DoNotPesterDto": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "ApproveProposalDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "plan"
+        ]
+      },
+      "SignatoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "signedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "side",
+          "signedAt",
+          "valid"
+        ]
+      },
+      "ChargeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "valueCents",
+          "issuedAt",
+          "dueOn",
+          "cancelledAt"
+        ]
+      },
+      "ReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "note",
+          "submittedAt",
+          "decidedAt",
+          "reason"
+        ]
+      },
+      "InstallmentResponse": {
+        "type": "object",
+        "properties": {
+          "n": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "releasedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "charge": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChargeResponse"
+              }
+            ]
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptResponse"
+            }
+          }
+        },
+        "required": [
+          "n",
+          "percentage",
+          "valueCents",
+          "releasedAt",
+          "paidAt",
+          "method",
+          "charge",
+          "receipts"
+        ]
+      },
+      "ContractResponse": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "stage": {
+            "enum": [
+              "contract",
+              "signature",
+              "payment",
+              "start",
+              "started",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "turn": {
+            "nullable": true,
+            "enum": [
+              "limeira",
+              "client"
+            ],
+            "type": "string"
+          },
+          "sendDueOn": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "signatureDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "signedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "changeRequest": {
+            "type": "object",
+            "nullable": true
+          },
+          "currentVersion": {
+            "type": "number"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "by",
+              "reason"
+            ]
+          },
+          "signatories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatoryResponse"
+            }
+          },
+          "installments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallmentResponse"
+            }
+          }
+        },
+        "required": [
+          "proposalId",
+          "valueCents",
+          "stage",
+          "turn",
+          "sendDueOn",
+          "sentAt",
+          "signatureDueOn",
+          "signedAt",
+          "changeRequest",
+          "currentVersion",
+          "mode",
+          "cancelled",
+          "signatories",
+          "installments"
+        ]
+      },
+      "ResendContractDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RequestContractChangeDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "CancelContractingDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "StartProjectDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{3,6}$"
+          },
+          "startOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "weeks": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 104
+          },
+          "coordLimeiraId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "coordClientId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "coordLimeiraId",
+          "coordClientId"
+        ]
+      },
+      "PersonSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "role"
+        ]
+      },
+      "AssignmentResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "role"
+        ]
+      },
+      "StageResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "preliminary",
+              "conceptual",
+              "basic",
+              "executive",
+              "delivery"
+            ]
+          },
+          "startOn": {
+            "type": "string"
+          },
+          "endOn": {
+            "type": "string"
+          },
+          "realStartOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "realEndOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "phase",
+          "startOn",
+          "endOn",
+          "realStartOn",
+          "realEndOn"
+        ]
+      },
+      "PhaseResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvalDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "responseAction": {
+            "type": "string",
+            "nullable": true
+          },
+          "responseNotes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "phase",
+          "approvedAt",
+          "approvalDueOn",
+          "responseAction",
+          "responseNotes"
+        ]
+      },
+      "ProjectResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "proposalId": {
+            "type": "string"
+          },
+          "worksite": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "Lite",
+              "Full",
+              "Ultra"
+            ],
+            "type": "string"
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "startOn": {
+            "type": "string"
+          },
+          "weeks": {
+            "type": "number"
+          },
+          "valueCents": {
+            "type": "number"
+          },
+          "coordLimeira": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "coordClient": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            ]
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignmentResponse"
+            }
+          },
+          "cancelled": {
+            "type": "object",
+            "nullable": true
+          },
+          "archived": {
+            "type": "object",
+            "nullable": true
+          },
+          "fullDeliveryAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageResponse"
+            }
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhaseResponse"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "proposalId",
+          "worksite",
+          "location",
+          "plan",
+          "areaM2",
+          "startOn",
+          "weeks",
+          "coordLimeira",
+          "coordClient",
+          "cancelled",
+          "archived",
+          "fullDeliveryAt",
+          "stages",
+          "phases",
+          "createdAt",
+          "version"
+        ]
+      },
+      "SubmitReceiptDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "ReturnReceiptDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ScheduleResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "CoordinationDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "AssignmentDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "coord",
+              "ver"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CancelProjectDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReplanningStageResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "startOn": {
+            "type": "string"
+          },
+          "endOn": {
+            "type": "string"
+          },
+          "newStartOn": {
+            "type": "string"
+          },
+          "newEndOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phase",
+          "startOn",
+          "endOn",
+          "newStartOn",
+          "newEndOn"
+        ]
+      },
+      "ReplanningResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "proposedBy": {
+            "type": "string"
+          },
+          "proposedAt": {
+            "type": "string"
+          },
+          "decisionDueOn": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplanningStageResponse"
+            }
+          },
+          "endBefore": {
+            "type": "string"
+          },
+          "endAfter": {
+            "type": "string"
+          },
+          "asksAcknowledgement": {
+            "type": "boolean"
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "answer": {
+            "type": "string",
+            "nullable": true
+          },
+          "acknowledgement": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "status",
+          "reason",
+          "proposedBy",
+          "proposedAt",
+          "decisionDueOn",
+          "stages",
+          "endBefore",
+          "endAfter",
+          "asksAcknowledgement",
+          "decidedAt",
+          "answer",
+          "acknowledgement"
+        ]
+      },
+      "ReplanningStageDto": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "preliminary",
+              "conceptual",
+              "basic",
+              "executive",
+              "delivery"
+            ]
+          },
+          "startOn": {
+            "type": "string"
+          },
+          "endOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phase",
+          "startOn",
+          "endOn"
+        ]
+      },
+      "ProposeReplanningDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "stages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplanningStageDto"
+            }
+          }
+        },
+        "required": [
+          "reason",
+          "stages"
+        ]
+      },
+      "DecideReplanningDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "refuse"
+            ]
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "RevisionResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "sharedOn": {
+            "type": "string"
+          },
+          "forApproval": {
+            "type": "boolean"
+          },
+          "originCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "state",
+          "sharedOn",
+          "forApproval",
+          "originCode",
+          "items"
+        ]
+      },
+      "SheetResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
+      },
+      "SheetSetResponse": {
+        "type": "object",
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ARQ",
+              "EST",
+              "HID",
+              "ELE"
+            ]
+          },
+          "rev": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string"
+          },
+          "issuedOn": {
+            "type": "string"
+          },
+          "responsibleName": {
+            "type": "string"
+          },
+          "declaration": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "at",
+              "origin"
+            ]
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetResponse"
+            }
+          }
+        },
+        "required": [
+          "discipline",
+          "rev",
+          "state",
+          "issuedOn",
+          "responsibleName",
+          "declaration",
+          "sheets"
+        ]
+      },
+      "PhaseDetailResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvalBaseDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvalDueOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustments": {
+            "type": "object",
+            "properties": {
+              "notes": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "notes",
+              "at"
+            ]
+          },
+          "blockingNotes": {
+            "type": "number"
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RevisionResponse"
+            }
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetSetResponse"
+            }
+          }
+        },
+        "required": [
+          "phase",
+          "status",
+          "approvedAt",
+          "approvalBaseDueOn",
+          "approvalDueOn",
+          "adjustments",
+          "blockingNotes",
+          "revisions",
+          "sets"
+        ]
+      },
+      "CreateRevisionDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        }
+      },
+      "ApprovePhaseDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "SheetDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,59}$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
+      },
+      "CreateSheetSetDto": {
+        "type": "object",
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ARQ",
+              "EST",
+              "HID",
+              "ELE"
+            ]
+          },
+          "sheets": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetDto"
+            }
+          }
+        },
+        "required": [
+          "discipline",
+          "sheets"
+        ]
+      },
+      "PublishA2Dto": {
+        "type": "object",
+        "properties": {
+          "onlyStampChanged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "onlyStampChanged"
+        ]
+      },
+      "NoteReplyResponse": {
+        "type": "object",
+        "properties": {
+          "ord": {
+            "type": "number"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ord",
+          "authorId",
+          "authorName",
+          "at",
+          "text",
+          "side"
+        ]
+      },
+      "NoteResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "fromLimeira": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "turn": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "revisionCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "sheetCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "sheetTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressedInRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "deadline": {
+            "type": "string",
+            "nullable": true
+          },
+          "actions": {
+            "type": "object"
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteReplyResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "seq",
+          "kind",
+          "title",
+          "body",
+          "authorId",
+          "authorName",
+          "createdAt",
+          "fromLimeira",
+          "status",
+          "turn",
+          "phase",
+          "revisionCode",
+          "sheetCode",
+          "sheetTitle",
+          "requestedAt",
+          "addressedInRevision",
+          "closedAt",
+          "deadline",
+          "actions",
+          "replies"
+        ]
+      },
+      "CreateNoteDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "comment",
+              "question",
+              "issue"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "conceptual",
+              "basic",
+              "executive"
+            ]
+          },
+          "sheetCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,59}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "body",
+          "phase"
+        ]
+      },
+      "ReplyNoteDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  }
+}

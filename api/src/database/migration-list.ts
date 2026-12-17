@@ -1,0 +1,19 @@
+import type { MigrationInterface } from 'typeorm';
+import { Foundation1797000000001 } from './migrations/1797000000001-foundation.migration';
+import { Identity1797000000002 } from './migrations/1797000000002-identity.migration';
+import { Outbox1797000000003 } from './migrations/1797000000003-outbox.migration';
+import { Commercial1797000000004 } from './migrations/1797000000004-commercial.migration';
+import { Projects1797000000005 } from './migrations/1797000000005-projects.migration';
+
+/**
+ * Every migration, in order. Listed explicitly (no file globs) so the same
+ * list works from TypeScript sources and from the compiled output.
+ * A migration that has been applied anywhere must never be edited: add a new one.
+ */
+export const MIGRATIONS: (new () => MigrationInterface)[] = [
+  Foundation1797000000001,
+  Identity1797000000002,
+  Outbox1797000000003,
+  Commercial1797000000004,
+  Projects1797000000005,
+];

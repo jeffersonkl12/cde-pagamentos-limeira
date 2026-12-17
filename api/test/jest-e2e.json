@@ -1,0 +1,32 @@
+{
+  "moduleFileExtensions": [
+    "js",
+    "json",
+    "ts"
+  ],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^@common$": "<rootDir>/../src/common",
+    "^@config$": "<rootDir>/../src/config",
+    "^@health$": "<rootDir>/../src/modules/health",
+    "^@domain$": "<rootDir>/../src/domain",
+    "^@database$": "<rootDir>/../src/database",
+    "^@infra$": "<rootDir>/../src/infra",
+    "^@audit$": "<rootDir>/../src/modules/audit",
+    "^@identity$": "<rootDir>/../src/modules/identity",
+    "^@registers$": "<rootDir>/../src/modules/registers",
+    "^@proposals$": "<rootDir>/../src/modules/proposals",
+    "^@contracting$": "<rootDir>/../src/modules/contracting",
+    "^@projects$": "<rootDir>/../src/modules/projects",
+    "^@stages$": "<rootDir>/../src/modules/stages",
+    "^@notes$": "<rootDir>/../src/modules/notes"
+  },
+  "globalSetup": "<rootDir>/global-setup.ts",
+  "maxWorkers": 1,
+  "testTimeout": 30000
+}

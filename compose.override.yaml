@@ -1,0 +1,58 @@
+# Local development. Loaded automatically by a plain `docker compose ...`.
+# Not used in production: there, name the files explicitly (see compose.yaml).
+services:
+  migrate:
+    build:
+      target: dev
+    read_only: false
+    command: ["npm", "run", "db:migrate:dev"]
+    volumes:
+      - ./api/src:/app/src
+
+  api:
+    build:
+      target: dev
+    init: true
+    read_only: false
+    environment:
+      NODE_ENV: development
+      APP_ENV: development
+      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      COOKIE_SECURE: "false"
+    ports:
+      # Bound to loopback only. The database is never published; use `docker compose exec db psql`.
+      - "127.0.0.1:${API_HOST_PORT:-38201}:${API_PORT:-38201}"
+    volumes:
+      # Only the sources are mounted, so node_modules stays the one built into the image.
+      # Changes to package.json, tsconfig or the Dockerfile need `docker compose build api`.
+      - ./api/src:/app/src
+      - ./api/test:/app/test
+
+  # Integration and e2e tests against the real database (spec 15.1). Run with:
+  #   docker compose --profile test run --rm test
+  # It uses the separate `DB_TEST_NAME` database, so development data is never touched.
+  test:
+    profiles: ["test"]
+    build:
+      context: ./api
+      target: dev
+    image: ${COMPOSE_PROJECT_NAME:-backend}-api-dev:local
+    init: true
+    command: ["npm", "run", "test:e2e"]
+    environment:
+      NODE_ENV: test
+      TZ: America/Sao_Paulo
+      APP_ENV: test
+      PORT: ${API_PORT:-38201}
+      PUBLIC_URL: http://127.0.0.1:${API_PORT:-38201}
+      COOKIE_SECURE: "false"
+      COMPANY_EMAIL_DOMAIN: ${COMPANY_EMAIL_DOMAIN:-limeira.eng.br}
+      DATABASE_URL: postgres://${DB_APP_USER:-cde_app}:${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}@db:${DB_PORT:-54871}/${DB_TEST_NAME:-cde_test}
+      DATABASE_MIGRATION_URL: postgres://${DB_MIGRATOR_USER:-cde_migrator}:${DB_MIGRATOR_PASSWORD:?DB_MIGRATOR_PASSWORD is required}@db:${DB_PORT:-54871}/${DB_TEST_NAME:-cde_test}
+    volumes:
+      - ./api/src:/app/src
+      - ./api/test:/app/test
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [data]
