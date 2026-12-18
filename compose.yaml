@@ -4,7 +4,7 @@
 #   Production:  docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 #
 # Network layout (nothing here is published to the host; see the override and prod files):
-#   data      internal-only bridge (no internet): db, migrate, api
+#   data      internal-only bridge (no internet): db, migrate, api, converter (profile `ifc`)
 #   internal  service-to-service plus outbound access (SMTP, webhooks): api, clamav (profile `scan`)
 #   proxy     external, production only: api, so that Traefik can reach it
 # Ports are deliberately uncommon so they do not collide with other stacks or Docker Desktop:
@@ -45,6 +45,7 @@ x-app-environment: &app-environment
   N8N_SECRET: ${N8N_SECRET:-}
   SIGNATURE_MODE: ${SIGNATURE_MODE:-manual}
   PAYMENT_MODE: ${PAYMENT_MODE:-manual}
+  READER_DIR: ${READER_DIR:-}
 
 x-hardening: &hardening
   read_only: true
@@ -129,6 +130,8 @@ services:
     environment: *app-environment
     volumes:
       - files_data:/data/files
+      # The built IFC reader (`leitor-ifc/dist`), served under /leitor/ when READER_DIR=/srv/reader (spec INF-14).
+      - ${READER_DIST:-./infra/reader}:/srv/reader:ro
     depends_on:
       db:
         condition: service_healthy
@@ -158,6 +161,32 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+  # IFC to .frag conversion (spec phase 7): the same image with its own entry point and its own memory limit, so
+  # a huge model can only stop this container. It needs no internet, so it joins the internal data network only.
+  # Start it with `--profile ifc`; without it the models are queued and the reader opens the IFC itself.
+  converter:
+    <<: [*api-image, *hardening]
+    profiles: ["ifc"]
+    restart: unless-stopped
+    command: ["node", "dist/converter.js"]
+    environment: *app-environment
+    volumes:
+      - files_data:/data/files
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [data]
+    healthcheck:
+      # The loop touches this file between models. A conversion can block it for a long time, so the
+      # check tolerates an hour of silence.
+      test: ["CMD", "node", "-e", "process.exit(Date.now() - require('fs').statSync('/tmp/converter-heartbeat').mtimeMs < 3600000 ? 0 : 1)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
 networks:
   data:

@@ -16,6 +16,13 @@ services:
       PUBLIC_URL: https://${DOMAIN:?DOMAIN is required in production}
       SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required in production}
 
+  converter:
+    # Converting a large IFC needs several times its size in memory; raise this for 500 MB models.
+    mem_limit: ${CONVERTER_MEM_LIMIT:-4g}
+    environment:
+      APP_ENV: production
+      PUBLIC_URL: https://${DOMAIN:?DOMAIN is required in production}
+
   api:
     mem_limit: ${API_MEM_LIMIT:-512m}
     deploy:

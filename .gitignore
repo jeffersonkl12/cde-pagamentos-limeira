@@ -8,6 +8,10 @@
 **/dist
 **/coverage
 
+# The built IFC reader is copied here at deploy time (see README)
+infra/reader/*
+!infra/reader/.gitkeep
+
 # Personal Claude Code files
 CLAUDE.local.md
 .claude/settings.local.json

@@ -46,6 +46,20 @@ services:
     volumes:
       - ./api/src:/app/src
 
+  converter:
+    build:
+      target: dev
+    init: true
+    read_only: false
+    command: ["npm", "run", "start:converter:dev"]
+    environment:
+      NODE_ENV: development
+      APP_ENV: development
+      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./api/src:/app/src
+
   # A mailbox that catches every e-mail the system sends while developing (never used in production).
   # Open http://127.0.0.1:38025 to read them.
   mailpit:
