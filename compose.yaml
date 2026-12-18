@@ -8,7 +8,7 @@
 #   internal  service-to-service plus outbound access (SMTP, webhooks): api, clamav (profile `scan`)
 #   proxy     external, production only: api, so that Traefik can reach it
 # Ports are deliberately uncommon so they do not collide with other stacks or Docker Desktop:
-#   api 38201, postgres 54871 (both are the in-container ports).
+#   api 38201 (+ 38202 for /metrics, internal only), postgres 54871 (all are in-container ports).
 name: ${COMPOSE_PROJECT_NAME:-backend}
 
 x-api-image: &api-image
@@ -46,6 +46,18 @@ x-app-environment: &app-environment
   SIGNATURE_MODE: ${SIGNATURE_MODE:-manual}
   PAYMENT_MODE: ${PAYMENT_MODE:-manual}
   READER_DIR: ${READER_DIR:-}
+  MFA_KEY: ${MFA_KEY:-}
+  MFA_GRACE_DAYS: ${MFA_GRACE_DAYS:-7}
+  MFA_ISSUER: ${MFA_ISSUER:-CDE Limeira}
+  # Internal-only /metrics listener of the api (spec OP-03). Never published; scrape it from the `data` network.
+  METRICS_PORT: ${METRICS_PORT:-38202}
+
+# Docker rotates the json logs so a chatty service cannot fill the disk (spec OP-01).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: ${LOG_MAX_SIZE:-10m}
+    max-file: ${LOG_MAX_FILES:-5}
 
 x-hardening: &hardening
   read_only: true
@@ -55,6 +67,7 @@ x-hardening: &hardening
 
 services:
   db:
+    logging: *logging
     image: postgres:17.6-alpine
     restart: unless-stopped
     # PostgreSQL needs these capabilities only while its entrypoint drops privileges and fixes ownership.
@@ -89,6 +102,7 @@ services:
   # One-shot: applies the versioned migrations with the DDL role, then exits.
   # The api only starts after it finishes successfully, and the api role has no DDL rights.
   migrate:
+    logging: *logging
     <<: [*api-image, *hardening]
     command: ["node", "dist/database/migrate.js"]
     restart: "no"
@@ -107,6 +121,7 @@ services:
   # CLAMAV_ENABLED=true so the api keeps the client's uploads in quarantine until they are scanned.
   # It needs about 1.5 GB of memory and downloads its signatures on the first start.
   clamav:
+    logging: *logging
     profiles: ["scan"]
     image: clamav/clamav:1.4
     restart: unless-stopped
@@ -125,6 +140,7 @@ services:
       start_period: 6m
 
   api:
+    logging: *logging
     <<: [*api-image, *hardening]
     restart: unless-stopped
     environment: *app-environment
@@ -142,6 +158,7 @@ services:
   # Scheduled jobs and the delivery of the outbox (spec section 10): the same image with its own entry
   # point. Jobs never run in the api instances; a database lock keeps two workers from running one job twice.
   worker:
+    logging: *logging
     <<: [*api-image, *hardening]
     restart: unless-stopped
     command: ["node", "dist/worker.js"]
@@ -166,6 +183,7 @@ services:
   # a huge model can only stop this container. It needs no internet, so it joins the internal data network only.
   # Start it with `--profile ifc`; without it the models are queued and the reader opens the IFC itself.
   converter:
+    logging: *logging
     <<: [*api-image, *hardening]
     profiles: ["ifc"]
     restart: unless-stopped

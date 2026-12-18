@@ -23,3 +23,6 @@ CLAUDE.local.md
 !.vscode/settings.json
 !.vscode/extensions.json
 *.log
+
+# Backups written by scripts/backup.sh (never commit them)
+backups/
