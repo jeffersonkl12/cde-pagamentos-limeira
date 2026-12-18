@@ -13,6 +13,7 @@ Step-by-step procedures for the people who run the system. Each one says when to
 | A person lost their authenticator and recovery codes | [mfa-reset.md](mfa-reset.md) |
 | Suspected breach or personal-data leak (LGPD) | [security-incident.md](security-incident.md) |
 | A deploy or migration went wrong | [migration-rollback.md](migration-rollback.md) |
+| Move from the pilot to the new system (one time) | [cutover.md](cutover.md) |
 
 All commands run from the repository root on the server. In production the Compose files are named explicitly; the examples use a shell variable so they stay short:
 
