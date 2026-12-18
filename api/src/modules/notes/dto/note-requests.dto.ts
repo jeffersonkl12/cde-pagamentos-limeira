@@ -1,3 +1,4 @@
+import { registerDecorator } from 'class-validator';
 import {
   IsIn,
   IsOptional,
@@ -6,11 +7,30 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { NOTE_KINDS } from '@domain';
-import type { NoteKind } from '@domain';
+import { NOTE_KINDS, isNoteView } from '@domain';
+import type { NoteKind, NoteView } from '@domain';
 
 const TITLE_MAX_LENGTH = 200;
 const TEXT_MAX_LENGTH = 4000;
+
+/** The technical content of a note must be well formed and bounded (spec RN-NOT-09, SEG-08). */
+function IsNoteViewValue(): PropertyDecorator {
+  return (target, propertyKey) => {
+    if (typeof propertyKey !== 'string') {
+      return;
+    }
+    registerDecorator({
+      name: 'isNoteView',
+      target: target.constructor,
+      propertyName: propertyKey,
+      validator: {
+        validate: (value: unknown): boolean => isNoteView(value),
+        defaultMessage: (): string =>
+          'view must hold only camera, guids, layers, section and anchor, well formed',
+      },
+    });
+  };
+}
 
 export class CreateNoteDto {
   @IsIn(NOTE_KINDS)
@@ -41,6 +61,11 @@ export class CreateNoteDto {
   @IsOptional()
   @IsIn(['open', 'answered'])
   status?: 'open' | 'answered';
+
+  /** Camera, selected elements, layers, section plane and PDF anchor the viewer saved with the note (spec RN-NOT-09). */
+  @IsOptional()
+  @IsNoteViewValue()
+  view?: NoteView;
 }
 
 export class ReplyNoteDto {

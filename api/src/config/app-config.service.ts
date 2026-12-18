@@ -92,6 +92,12 @@ export class AppConfig {
     return this.config.get('FILES_DIR', { infer: true });
   }
 
+  /** Where the built reader lives, or `null` when this deployment does not serve it. */
+  get readerDir(): string | null {
+    const dir = this.config.get('READER_DIR', { infer: true });
+    return dir === undefined || dir === '' ? null : dir;
+  }
+
   get maxUploadBytes(): number {
     return this.config.get('MAX_UPLOAD_MB', { infer: true }) * BYTES_PER_MIB;
   }

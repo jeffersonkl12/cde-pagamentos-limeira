@@ -25,6 +25,13 @@ export interface StoredKey {
   readonly modifiedAt: Date;
 }
 
+/** A stored file as a path on the local disk, for tools that read by offset (the IFC converter). */
+export interface LocalCopy {
+  readonly path: string;
+  /** Frees what `materialize` made; calling it for a path that is the stored file itself does nothing. */
+  readonly release: () => Promise<void>;
+}
+
 /**
  * Where the bytes of the files live. Keys are opaque UUIDs made by the server,
  * never a name or path from the user (spec SEG-13). The contract is also the
@@ -35,6 +42,9 @@ export abstract class FileStorage {
   abstract write(source: Readable, options: WriteOptions): Promise<StoredFile>;
 
   abstract read(key: string, range?: ByteRange): Readable;
+
+  /** The content as a local file. A store on local disk answers with the file itself; a remote one downloads it first. */
+  abstract materialize(key: string): Promise<LocalCopy>;
 
   /** Removes the content; a key that is not there is not an error. */
   abstract remove(key: string): Promise<void>;

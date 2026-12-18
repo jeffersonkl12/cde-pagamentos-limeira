@@ -44,7 +44,7 @@ interface Source {
 const REVISION_PATTERN = /^P(\d{2})$/;
 const LINKED_ON = `to_char(f.linked_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')`;
 /** A file in quarantine or infected is never handed out, not even inside a zip (spec D-12). */
-const DELIVERABLE = `f.status = 'linked' AND f.scan_status IN ('not_required', 'clean')`;
+const DELIVERABLE = `f.status = 'linked' AND f.scan_status IN ('not_required', 'clean') AND f.purpose <> 'thumbnail'`;
 
 function invalid(field: string, rule: string): DomainError {
   return new DomainError('validation_failed', {

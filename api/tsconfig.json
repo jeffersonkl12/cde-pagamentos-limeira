@@ -70,6 +70,9 @@
       "@finance": [
         "./src/modules/finance"
       ],
+      "@models": [
+        "./src/modules/models"
+      ],
       "@notifications": [
         "./src/modules/notifications"
       ],

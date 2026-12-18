@@ -2100,6 +2100,62 @@
         ]
       }
     },
+    "/api/v1/projects/{id}/models/{phase}/revisions/{code}/thumbnail": {
+      "post": {
+        "operationId": "StagesController_setThumbnail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetThumbnailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionThumbnailResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Stages"
+        ]
+      }
+    },
     "/api/v1/projects/{id}/models/{phase}/publish-c": {
       "post": {
         "operationId": "StagesController_publishC",
@@ -2349,6 +2405,120 @@
         },
         "tags": [
           "Stages"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/conversion": {
+      "get": {
+        "operationId": "ModelsController_conversion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Models"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/fragments": {
+      "get": {
+        "operationId": "ModelsController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Models"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/notes/bcf": {
+      "get": {
+        "operationId": "NotesController_exportBcf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notes"
+        ]
+      },
+      "post": {
+        "operationId": "NotesController_importBcf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportBcfDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportBcfResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
         ]
       }
     },
@@ -4925,11 +5095,16 @@
           },
           "fileId": {
             "type": "string"
+          },
+          "conversion": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "discipline",
-          "fileId"
+          "fileId",
+          "conversion"
         ]
       },
       "RevisionResponse": {
@@ -4962,6 +5137,10 @@
             "items": {
               "$ref": "#/components/schemas/RevisionFileResponse"
             }
+          },
+          "thumbnailFileId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -4971,7 +5150,8 @@
           "forApproval",
           "originCode",
           "items",
-          "files"
+          "files",
+          "thumbnailFileId"
         ]
       },
       "SheetResponse": {
@@ -5159,6 +5339,33 @@
           }
         }
       },
+      "SetThumbnailDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      },
+      "RevisionThumbnailResponse": {
+        "type": "object",
+        "properties": {
+          "revisionCode": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revisionCode",
+          "fileId"
+        ]
+      },
       "ApprovePhaseDto": {
         "type": "object",
         "properties": {
@@ -5222,6 +5429,103 @@
         },
         "required": [
           "onlyStampChanged"
+        ]
+      },
+      "ConversionResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "attempts",
+          "size",
+          "error",
+          "finishedAt"
+        ]
+      },
+      "ImportBcfDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "conceptual",
+              "basic",
+              "executive"
+            ]
+          },
+          "sheetCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,59}$"
+          }
+        },
+        "required": [
+          "fileId",
+          "phase"
+        ]
+      },
+      "ImportBcfResponse": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "imported",
+          "skipped",
+          "codes"
+        ]
+      },
+      "NoteOriginResponse": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "nullable": true
+          },
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "date",
+          "file"
         ]
       },
       "NoteReplyResponse": {
@@ -5321,6 +5625,19 @@
             "type": "string",
             "nullable": true
           },
+          "view": {
+            "type": "object",
+            "nullable": true
+          },
+          "origin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteOriginResponse"
+              }
+            ]
+          },
           "deadline": {
             "type": "string",
             "nullable": true
@@ -5355,6 +5672,8 @@
           "requestedAt",
           "addressedInRevision",
           "closedAt",
+          "view",
+          "origin",
           "deadline",
           "actions",
           "replies"
@@ -5399,6 +5718,9 @@
               "open",
               "answered"
             ]
+          },
+          "view": {
+            "type": "object"
           }
         },
         "required": [

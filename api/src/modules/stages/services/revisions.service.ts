@@ -12,6 +12,7 @@ import {
   isModelPhase,
 } from '@domain';
 import { FilesService } from '@files';
+import { ConversionQueue } from '@models';
 import type { ModelPhase, Plan } from '@domain';
 import {
   ProjectAccessService,
@@ -19,7 +20,10 @@ import {
   ProjectNotifierService,
 } from '@projects';
 import { CreateRevisionDto } from '../dto/stage-requests.dto';
-import { PhaseDetailResponse } from '../dto/stage-response.dto';
+import {
+  PhaseDetailResponse,
+  RevisionThumbnailResponse,
+} from '../dto/stage-response.dto';
 import { PhasesService } from './phases.service';
 import { StageProgressService } from './stage-progress.service';
 import { StagesQueryService } from './stages-query.service';
@@ -39,6 +43,7 @@ export class RevisionsService {
     private readonly notifier: ProjectNotifierService,
     private readonly audit: AuditService,
     private readonly files: FilesService,
+    private readonly conversions: ConversionQueue,
     private readonly clock: Clock,
   ) {}
 
@@ -90,6 +95,8 @@ export class RevisionsService {
           linkId: created[0]?.id ?? '',
           label: entry.discipline,
         });
+        // The reader opens the converted model; the IFC is converted in the background (spec phase 7).
+        await this.conversions.enqueue(manager, entry.fileId);
         await manager.query(
           `INSERT INTO model_revision_files (revision_id, file_id, discipline) VALUES ($1, $2, $3)`,
           [created[0]?.id, entry.fileId, entry.discipline],
@@ -126,6 +133,43 @@ export class RevisionsService {
         code,
       });
       return this.query.detail(manager, access.project, phase);
+    });
+  }
+
+  /**
+   * Links the thumbnail the reader drew in the browser to a revision. A new one
+   * replaces the previous in what is shown; nothing is deleted (spec phase 7).
+   */
+  setThumbnail(
+    actor: Actor,
+    projectId: string,
+    phaseName: string,
+    code: string,
+    fileId: string,
+  ): Promise<RevisionThumbnailResponse> {
+    return this.transactions.run(async (manager) => {
+      const phase = this.modelPhase(phaseName);
+      const access = await this.access.lock(manager, actor, projectId);
+      this.access.require(actor, 'delivery.publish', access);
+      this.access.requireActive(access.project);
+      const revision: { id: string }[] = await manager.query(
+        `SELECT id FROM model_revisions WHERE project_id = $1 AND phase = $2 AND code = $3`,
+        [projectId, phase, code],
+      );
+      const id = revision[0]?.id;
+      if (id === undefined) {
+        throw new DomainError('not_found');
+      }
+      await this.files.attach(manager, actor, fileId, {
+        purpose: 'thumbnail',
+        projectId,
+        linkType: 'revision_thumbnail',
+        linkId: id,
+      });
+      const response = new RevisionThumbnailResponse();
+      response.revisionCode = code;
+      response.fileId = fileId;
+      return response;
     });
   }
 

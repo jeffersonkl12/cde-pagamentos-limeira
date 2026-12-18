@@ -103,7 +103,8 @@ export class FileMaintenanceService {
 
   private async removeStray(now: Date): Promise<number> {
     const known: { storage_key: string }[] = await this.dataSource.query(
-      `SELECT storage_key FROM files`,
+      `SELECT storage_key FROM files
+       UNION SELECT frag_key FROM model_conversions WHERE frag_key IS NOT NULL`,
     );
     const keys = new Set(known.map((row) => row.storage_key));
     const limit = now.getTime() - STRAY_GRACE_HOURS * MS_PER_HOUR;

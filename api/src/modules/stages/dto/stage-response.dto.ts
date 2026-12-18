@@ -3,6 +3,13 @@ import type { Discipline } from '@domain';
 export class RevisionFileResponse {
   discipline!: string | null;
   fileId!: string;
+  /** Conversion of the IFC to `.frag`: `pending`, `running`, `done` or `failed`; the reader opens the IFC itself when it is not `done`. */
+  conversion!: string | null;
+}
+
+export class RevisionThumbnailResponse {
+  revisionCode!: string;
+  fileId!: string;
 }
 
 export class RevisionResponse {
@@ -13,6 +20,8 @@ export class RevisionResponse {
   originCode!: string | null;
   items!: string[];
   files!: RevisionFileResponse[];
+  /** Picture of the model drawn by the reader, or null while there is none. */
+  thumbnailFileId!: string | null;
 }
 
 export class SheetResponse {

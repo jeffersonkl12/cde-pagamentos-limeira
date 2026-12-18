@@ -27,6 +27,13 @@ import {
 
 const SEQ_DIGITS = 4;
 
+/** Where an imported note came from (spec RN-NOT-11). */
+export interface NoteOrigin {
+  readonly author: string;
+  readonly date: string | null;
+  readonly file: string;
+}
+
 function invalid(field: string, rule: string): DomainError {
   return new DomainError('validation_failed', {
     details: { fields: [{ field, rules: [rule] }] },
@@ -78,62 +85,81 @@ export class NotesService {
       const access = await this.access.lock(manager, actor, projectId);
       this.access.require(actor, 'note.write', access);
       this.access.requireActive(access.project);
-      const status = this.initialStatus(actor, input);
-      this.requireShape(input);
-      this.phases.requireOpen(
-        await this.phases.state(manager, access.project, input.phase),
-      );
-      const target = await this.target(manager, projectId, input);
-      const author: { name: string }[] = await manager.query(
-        `SELECT name FROM users WHERE id = $1`,
-        [actor.id],
-      );
-      const next: { seq: number }[] = await manager.query(
-        `SELECT coalesce(max(seq), 0) + 1 AS seq FROM notes WHERE project_id = $1`,
-        [projectId],
-      );
-      const seq = next[0]?.seq ?? 1;
-      const code = `${projectId}-${String(seq).padStart(SEQ_DIGITS, '0')}`;
-      const created: { id: string }[] = await manager.query(
-        `INSERT INTO notes (project_id, seq, code, kind, title, body, author_id, author_name, from_limeira,
-                            status, phase, revision_code, sheet_code, sheet_title)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
-        [
-          projectId,
-          seq,
-          code,
-          input.kind,
-          input.title,
-          input.body,
-          actor.id,
-          author[0]?.name ?? '',
-          actor.side === 'limeira',
-          status,
-          input.phase,
-          target.revisionCode,
-          target.sheetCode,
-          target.sheetTitle,
-        ],
-      );
-      const id = created[0]?.id ?? '';
-      await this.projectLog.record(
-        manager,
-        projectId,
-        actor,
-        'note',
-        `Note ${code} created`,
-      );
-      await this.audit.record(manager, {
-        type: 'note.created',
-        summary: `Note ${code} created`,
-        entity: 'note',
-        entityId: id,
-        clientId: access.project.clientId,
-        details: { projectId, phase: input.phase },
-      });
-      await this.notify(manager, access, status, 'note_created', code);
+      const id = await this.insert(manager, actor, access, input, null);
       return this.one(manager, actor, access, id);
     });
+  }
+
+  /**
+   * Writes one note inside the caller's transaction, with the project already
+   * locked. A BCF import calls it once per topic, so a file that fails halfway
+   * creates nothing (spec RN-NOT-02, RN-NOT-03, RN-NOT-11).
+   */
+  async insert(
+    manager: EntityManager,
+    actor: Actor,
+    access: ProjectAccess,
+    input: CreateNoteDto,
+    origin: NoteOrigin | null,
+  ): Promise<string> {
+    const projectId = access.project.id;
+    const status = this.initialStatus(actor, input);
+    this.requireShape(input);
+    this.phases.requireOpen(
+      await this.phases.state(manager, access.project, input.phase),
+    );
+    const target = await this.target(manager, projectId, input);
+    const author: { name: string }[] = await manager.query(
+      `SELECT name FROM users WHERE id = $1`,
+      [actor.id],
+    );
+    const next: { seq: number }[] = await manager.query(
+      `SELECT coalesce(max(seq), 0) + 1 AS seq FROM notes WHERE project_id = $1`,
+      [projectId],
+    );
+    const seq = next[0]?.seq ?? 1;
+    const code = `${projectId}-${String(seq).padStart(SEQ_DIGITS, '0')}`;
+    const created: { id: string }[] = await manager.query(
+      `INSERT INTO notes (project_id, seq, code, kind, title, body, author_id, author_name, from_limeira,
+                          status, phase, revision_code, sheet_code, sheet_title, view, origin)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb, $16::jsonb) RETURNING id`,
+      [
+        projectId,
+        seq,
+        code,
+        input.kind,
+        input.title,
+        input.body,
+        actor.id,
+        author[0]?.name ?? '',
+        actor.side === 'limeira',
+        status,
+        input.phase,
+        target.revisionCode,
+        target.sheetCode,
+        target.sheetTitle,
+        input.view === undefined ? null : JSON.stringify(input.view),
+        origin === null ? null : JSON.stringify(origin),
+      ],
+    );
+    const id = created[0]?.id ?? '';
+    await this.projectLog.record(
+      manager,
+      projectId,
+      actor,
+      'note',
+      `Note ${code} created`,
+    );
+    await this.audit.record(manager, {
+      type: 'note.created',
+      summary: `Note ${code} created`,
+      entity: 'note',
+      entityId: id,
+      clientId: access.project.clientId,
+      details: { projectId, phase: input.phase },
+    });
+    await this.notify(manager, access, status, 'note_created', code);
+    return id;
   }
 
   reply(

@@ -123,6 +123,11 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   FILES_DIR: string = DEFAULT_FILES_DIR;
 
+  /** Folder with the built IFC reader (`leitor-ifc/dist`), served under `/leitor/`; empty means "do not serve it" (spec INF-14). */
+  @IsOptional()
+  @IsString()
+  READER_DIR?: string;
+
   /** Largest accepted upload, in MiB (spec RN-DOC-01). */
   @Type(() => Number)
   @IsInt()

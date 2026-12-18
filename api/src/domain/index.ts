@@ -165,3 +165,23 @@ export {
 } from './reminders';
 export type { DeadlineReminder, ReminderMoment } from './reminders';
 export { isRelayedEvent } from './events';
+export { isNoteView, NOTE_VIEW_LIMITS, isVector3 } from './note-view';
+export type {
+  NoteAnchor,
+  NoteCamera,
+  NoteSection,
+  NoteView,
+  Vector3,
+} from './note-view';
+export {
+  bcfToViewer,
+  cameraFromBcf,
+  cameraToBcf,
+  fromBcfType,
+  sectionFromBcf,
+  sectionToBcf,
+  toBcfStatus,
+  toBcfType,
+  viewerToBcf,
+} from './bcf';
+export type { BcfCamera, BcfPlane } from './bcf';

@@ -7,9 +7,13 @@ import {
   noteTurn,
   toBusinessDate,
 } from '@domain';
-import type { Interval, NoteStatus } from '@domain';
+import type { Interval, NoteStatus, NoteView } from '@domain';
 import { ProjectAccess, ProjectEntity } from '@projects';
-import { NoteReplyResponse, NoteResponse } from '../dto/note-response.dto';
+import {
+  NoteOriginResponse,
+  NoteReplyResponse,
+  NoteResponse,
+} from '../dto/note-response.dto';
 
 export interface NoteRow {
   id: string;
@@ -30,6 +34,8 @@ export interface NoteRow {
   requested_at: Date | null;
   addressed_in_revision: string | null;
   closed_at: Date | null;
+  view: NoteView | null;
+  origin: { author: string; date: string | null; file: string } | null;
 }
 
 export interface ReplyRow {
@@ -43,7 +49,7 @@ export interface ReplyRow {
 }
 
 export const NOTE_COLUMNS = `id, seq, code, kind, title, body, author_id, author_name, created_at, from_limeira,
-  status, phase, revision_code, sheet_code, sheet_title, requested_at, addressed_in_revision, closed_at`;
+  status, phase, revision_code, sheet_code, sheet_title, requested_at, addressed_in_revision, closed_at, view, origin`;
 
 /** Builds the notes the way the person sees them, with their actions and deadline computed on the server (spec RN-NOT-08). */
 @Injectable()
@@ -112,6 +118,16 @@ export class NotesQueryService {
     response.requestedAt = row.requested_at?.toISOString() ?? null;
     response.addressedInRevision = row.addressed_in_revision;
     response.closedAt = row.closed_at?.toISOString() ?? null;
+    response.view = row.view;
+    if (row.origin === null) {
+      response.origin = null;
+    } else {
+      const origin = new NoteOriginResponse();
+      origin.author = row.origin.author;
+      origin.date = row.origin.date;
+      origin.file = row.origin.file;
+      response.origin = origin;
+    }
     response.actions = noteActions({
       status: row.status,
       fromLimeira: row.from_limeira,

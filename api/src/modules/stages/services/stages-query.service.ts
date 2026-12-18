@@ -77,14 +77,34 @@ export class StagesQueryService {
       revision_id: string;
       file_id: string;
       discipline: string | null;
+      conversion: string | null;
     }[] =
       revisions.length === 0
         ? []
         : await manager.query(
-            `SELECT revision_id, file_id, discipline FROM model_revision_files
-              WHERE revision_id = ANY($1::uuid[]) ORDER BY discipline, file_id`,
+            `SELECT r.revision_id, r.file_id, r.discipline, c.status AS conversion
+               FROM model_revision_files r LEFT JOIN model_conversions c ON c.file_id = r.file_id
+              WHERE r.revision_id = ANY($1::uuid[]) ORDER BY r.discipline, r.file_id`,
             [revisions.map((revision) => revision.id)],
           );
+    // The newest thumbnail of the revision, or of the P it was published from.
+    const thumbnailRows: { revision_id: string; file_id: string }[] =
+      revisions.length === 0
+        ? []
+        : await manager.query(
+            `SELECT DISTINCT ON (r.id) r.id AS revision_id, f.id AS file_id
+               FROM model_revisions r
+               JOIN model_revisions o ON o.project_id = r.project_id AND o.phase = r.phase
+                                     AND (o.id = r.id OR o.code = r.origin_code)
+               JOIN files f ON f.link_type = 'revision_thumbnail' AND f.link_id = o.id::text
+                           AND f.status = 'linked' AND f.scan_status IN ('not_required', 'clean')
+              WHERE r.id = ANY($1::uuid[])
+              ORDER BY r.id, (o.id = r.id) DESC, f.linked_at DESC`,
+            [revisions.map((revision) => revision.id)],
+          );
+    const thumbnails = new Map(
+      thumbnailRows.map((row) => [row.revision_id, row.file_id]),
+    );
     const sheets: {
       set_id: string;
       code: string;
@@ -133,8 +153,10 @@ export class StagesQueryService {
           const entry = new RevisionFileResponse();
           entry.discipline = file.discipline;
           entry.fileId = file.file_id;
+          entry.conversion = file.conversion;
           return entry;
         });
+      item.thumbnailFileId = thumbnails.get(row.id) ?? null;
       return item;
     });
     response.sets = sets.map((row) => {

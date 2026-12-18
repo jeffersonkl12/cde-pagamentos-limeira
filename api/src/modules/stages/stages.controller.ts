@@ -7,9 +7,13 @@ import {
   CreateSheetSetDto,
   PublishA2Dto,
   RequestAdjustmentsDto,
+  SetThumbnailDto,
 } from './dto/stage-requests.dto';
 import { PendingsResponse } from './dto/pendings-response.dto';
-import { PhaseDetailResponse } from './dto/stage-response.dto';
+import {
+  PhaseDetailResponse,
+  RevisionThumbnailResponse,
+} from './dto/stage-response.dto';
 import { ApprovalsService } from './services/approvals.service';
 import { PendingsService } from './services/pendings.service';
 import { RevisionsService } from './services/revisions.service';
@@ -54,6 +58,20 @@ export class StagesController {
     @Body() body: CreateRevisionDto,
   ): Promise<PhaseDetailResponse> {
     return this.revisions.createRevision(actor, id, phase, body);
+  }
+
+  /** The reader's picture of the revision, drawn in the browser and uploaded as a `thumbnail` file. */
+  @Authorize('delivery.publish')
+  @Post('models/:phase/revisions/:code/thumbnail')
+  @HttpCode(200)
+  setThumbnail(
+    @CurrentActor() actor: Actor,
+    @Param('id') id: string,
+    @Param('phase') phase: string,
+    @Param('code') code: string,
+    @Body() body: SetThumbnailDto,
+  ): Promise<RevisionThumbnailResponse> {
+    return this.revisions.setThumbnail(actor, id, phase, code, body.fileId);
   }
 
   @Authorize('delivery.publish')

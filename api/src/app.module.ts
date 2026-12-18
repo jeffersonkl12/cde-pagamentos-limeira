@@ -11,6 +11,7 @@ import { ProjectsModule } from '@projects';
 import { DocumentsModule } from '@documents';
 import { FinanceModule } from '@finance';
 import { FilesModule } from '@files';
+import { ModelsModule } from '@models';
 import { NotesModule } from '@notes';
 import { NotificationsModule } from '@notifications';
 import { ProposalsModule } from '@proposals';
@@ -33,6 +34,7 @@ import { RegistersModule } from '@registers';
     StagesModule,
     NotesModule,
     FilesModule,
+    ModelsModule,
     DocumentsModule,
     FinanceModule,
     NotificationsModule,

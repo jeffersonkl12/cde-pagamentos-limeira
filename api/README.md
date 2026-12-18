@@ -106,6 +106,10 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | `GET` | `/api/v1/projects/{id}/set?disc=ARQ&rev=P02`, `/projects/{id}/folder` | anyone who sees the project | Streaming zip of a set of sheets or of the whole folder (with README and SHA-256 manifest) |
 | `POST` | `/api/v1/projects/{id}/downloads` | anyone who sees the project | The browser confirms a whole download (`fileId`, `size`, `sha256`); the last one from the client archives the project |
 | `POST` | `/api/v1/proposals/{id}/page` | Limeira master | Attaches the HTML proposal page (`fileId`) |
+| `GET` `POST` | `/api/v1/projects/{id}/notes/bcf` | people who write notes | Exports the notes as BCF 2.1 / imports BCF 2.0, 2.1 or 3.0 (`fileId` of a `bcf` upload, `phase`, `sheetCode`) as notes with `origin` |
+| `GET` | `/api/v1/files/{id}/conversion`, `/files/{id}/fragments` | whoever sees the IFC | State of the IFC to `.frag` conversion and the converted model (`ETag`, `If-None-Match`) |
+| `POST` | `/api/v1/projects/{id}/models/{phase}/revisions/{code}/thumbnail` | Limeira coordinator | Links the picture the reader drew (`fileId` of a `thumbnail` upload) to a revision |
+| `GET` | `/leitor/…` | public assets | The built IFC reader, when `READER_DIR` is set |
 
 ## E-mail, n8n and the worker
 
@@ -116,3 +120,12 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | `SIGNATURE_MODE`, `PAYMENT_MODE` | `manual` (default) or `simulated` (development and tests only; production refuses to start with it) |
 
 In development the Compose override adds a Mailpit container: every e-mail the worker sends is readable at `http://127.0.0.1:38025`.
+
+## IFC converter and reader
+
+| Variable | Purpose |
+| --- | --- |
+| `READER_DIR` | Folder (inside the container) with the reader's build, served under `/leitor/`. Empty means not served. With Compose set `READER_DIR=/srv/reader` and point `READER_DIST` to the folder with `leitor-ifc/dist` (default `infra/reader`). |
+| `CONVERTER_MEM_LIMIT` | Production memory limit of the `converter` container (default `4g`). |
+
+The `converter` container (Compose profile `ifc`) converts the IFC files linked to revisions into `.frag`, one at a time, from the `model_conversions` queue. Start it with `docker compose --profile ifc up -d converter`. Without it the models stay `pending` and the reader opens the IFC itself. Its tests need Node's `--experimental-vm-modules` (set in `npm run test:e2e`).

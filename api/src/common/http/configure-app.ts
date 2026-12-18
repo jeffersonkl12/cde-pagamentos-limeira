@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppConfig } from '@config';
+import { serveReader } from './serve-reader';
 
 export const API_PREFIX = 'api/v1';
 /** Largest JSON body accepted outside file routes (spec SEG-19). */
@@ -20,6 +21,10 @@ export function configureApp(app: NestExpressApplication): void {
   app.disable('x-powered-by');
   // Trust X-Forwarded-* only from the configured proxy (spec SEG-18).
   app.set('trust proxy', config.trustedProxies);
+  const readerDir = config.readerDir;
+  if (readerDir !== null) {
+    serveReader(app, readerDir);
+  }
   app.use(
     helmet({
       referrerPolicy: { policy: 'same-origin' },

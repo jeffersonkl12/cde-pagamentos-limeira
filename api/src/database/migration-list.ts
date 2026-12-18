@@ -6,6 +6,7 @@ import { Commercial1797000000004 } from './migrations/1797000000004-commercial.m
 import { Projects1797000000005 } from './migrations/1797000000005-projects.migration';
 import { Files1797000000006 } from './migrations/1797000000006-files.migration';
 import { Notifications1797000000007 } from './migrations/1797000000007-notifications.migration';
+import { Ifc1797000000008 } from './migrations/1797000000008-ifc.migration';
 
 /**
  * Every migration, in order. Listed explicitly (no file globs) so the same
@@ -20,4 +21,5 @@ export const MIGRATIONS: (new () => MigrationInterface)[] = [
   Projects1797000000005,
   Files1797000000006,
   Notifications1797000000007,
+  Ifc1797000000008,
 ];

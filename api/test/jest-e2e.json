@@ -28,6 +28,7 @@
     "^@files$": "<rootDir>/../src/modules/files",
     "^@documents$": "<rootDir>/../src/modules/documents",
     "^@finance$": "<rootDir>/../src/modules/finance",
+    "^@models$": "<rootDir>/../src/modules/models",
     "^@notifications$": "<rootDir>/../src/modules/notifications",
     "^@jobs$": "<rootDir>/../src/modules/jobs"
   },

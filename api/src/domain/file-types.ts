@@ -11,6 +11,8 @@ export const FILE_PURPOSES = [
   'receipt',
   'contract',
   'proposal_html',
+  'thumbnail',
+  'bcf',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
@@ -81,6 +83,8 @@ const KINDS: Readonly<Record<string, FileKind>> = {
     inline: true,
   },
   zip: { mime: 'application/zip', matches: ZIP, inline: false },
+  bcf: { mime: 'application/octet-stream', matches: ZIP, inline: false },
+  bcfzip: { mime: 'application/octet-stream', matches: ZIP, inline: false },
   docx: {
     mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     matches: ZIP,
@@ -147,6 +151,8 @@ const ALLOWED: Readonly<Record<FilePurpose, readonly string[]>> = {
   receipt: ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
   contract: ['pdf'],
   proposal_html: ['html', 'htm'],
+  thumbnail: ['png', 'jpg', 'jpeg', 'webp'],
+  bcf: ['bcf', 'bcfzip'],
 };
 
 /** Files that can run code in a browser: never served from the portal's own origin (spec RN-DOC-04). */

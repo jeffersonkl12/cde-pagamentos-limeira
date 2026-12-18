@@ -28,6 +28,8 @@ const PROJECT_ACTION: Partial<Record<FilePurpose, Action>> = {
   model: 'delivery.publish',
   sheet: 'delivery.publish',
   document: 'document.write',
+  thumbnail: 'delivery.publish',
+  bcf: 'note.write',
 };
 
 const PROPOSAL_ACTION: Partial<Record<FilePurpose, Action>> = {

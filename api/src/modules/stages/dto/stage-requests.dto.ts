@@ -93,3 +93,9 @@ export class PublishA2Dto {
   @Equals(true)
   onlyStampChanged!: boolean;
 }
+
+/** The thumbnail of a revision: an image uploaded before with the purpose `thumbnail`. */
+export class SetThumbnailDto {
+  @IsUUID()
+  fileId!: string;
+}

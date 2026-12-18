@@ -276,8 +276,8 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
       const [revision] = list(bodyOf(shared).revisions).map(record);
       expect(list(revision?.files).map(record)).toEqual(
         expect.arrayContaining([
-          { discipline: 'ARQ', fileId: arq },
-          { discipline: 'EST', fileId: est },
+          { discipline: 'ARQ', fileId: arq, conversion: 'pending' },
+          { discipline: 'EST', fileId: est, conversion: 'pending' },
         ]),
       );
 

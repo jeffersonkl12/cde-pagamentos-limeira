@@ -2,7 +2,12 @@ export { FilesModule } from './files.module';
 export { FilesService } from './services/files.service';
 export type { AttachTarget, LinkedFile } from './services/files.service';
 export { FileStorage } from './services/file-storage';
-export type { ByteRange, StoredFile, StoredKey } from './services/file-storage';
+export type {
+  ByteRange,
+  LocalCopy,
+  StoredFile,
+  StoredKey,
+} from './services/file-storage';
 export { FileAccessService } from './services/file-access.service';
 export type { StoredFileRecord } from './services/file-access.service';
 export { FileResponse } from './dto/file-response.dto';

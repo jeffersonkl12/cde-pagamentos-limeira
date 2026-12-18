@@ -11,6 +11,7 @@ import { SNIFF_BYTES } from '@domain';
 import {
   ByteRange,
   FileStorage,
+  LocalCopy,
   StoredFile,
   StoredKey,
   WriteOptions,
@@ -123,6 +124,13 @@ export class LocalFileStorage extends FileStorage {
       this.pathOf(key),
       range === undefined ? undefined : { start: range.start, end: range.end },
     );
+  }
+
+  materialize(key: string): Promise<LocalCopy> {
+    return Promise.resolve({
+      path: this.pathOf(key),
+      release: () => Promise.resolve(),
+    });
   }
 
   async remove(key: string): Promise<void> {
