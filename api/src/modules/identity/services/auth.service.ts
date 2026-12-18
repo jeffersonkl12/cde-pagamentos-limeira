@@ -37,6 +37,14 @@ const FORGOT_WINDOW_SECONDS = 60 * 60;
 const PASSWORD_WINDOW_SECONDS = 60 * 60;
 /** Failed logins allowed per (e-mail, IP) pair, per IP and per e-mail in the window (spec RF-ACE-03, SEG-06). */
 const LOGIN_PAIR_LIMIT = 5;
+/**
+ * Progressive block (spec SEG-06): the more a pair keeps failing, the longer it
+ * stays out. Five failures cost 15 minutes, ten cost an hour, twenty cost a day.
+ */
+const LOGIN_PAIR_HOUR_LIMIT = 10;
+const LOGIN_PAIR_HOUR_WINDOW_SECONDS = 60 * 60;
+const LOGIN_PAIR_DAY_LIMIT = 20;
+const LOGIN_PAIR_DAY_WINDOW_SECONDS = 24 * 60 * 60;
 const LOGIN_IP_LIMIT = 20;
 /** High on purpose: a low per-e-mail cap would let anyone lock a colleague out (spec G-17). */
 const LOGIN_EMAIL_LIMIT = 40;
@@ -94,7 +102,9 @@ export class AuthService {
       throw new DomainError('invalid_credentials');
     }
 
-    await this.limiter.clear(rules[0]);
+    for (const rule of this.pairRules(address, ip)) {
+      await this.limiter.clear(rule);
+    }
     return this.transactions.run(async (manager) => {
       const result = await this.startSignIn(manager, user, meta);
       if ('session' in result) {
@@ -289,17 +299,34 @@ export class AuthService {
     });
   }
 
-  private loginRules(
-    address: string,
-    ip: string,
-  ): [RateRule, RateRule, RateRule] {
+  /** The limits of one (e-mail, address) pair, shortest window first. A right password wipes them all. */
+  private pairRules(address: string, ip: string): RateRule[] {
+    const key = `${address}|${ip}`;
     return [
       {
         bucket: 'login:pair',
-        key: `${address}|${ip}`,
+        key,
         limit: LOGIN_PAIR_LIMIT,
         windowSeconds: LOGIN_WINDOW_SECONDS,
       },
+      {
+        bucket: 'login:pair:hour',
+        key,
+        limit: LOGIN_PAIR_HOUR_LIMIT,
+        windowSeconds: LOGIN_PAIR_HOUR_WINDOW_SECONDS,
+      },
+      {
+        bucket: 'login:pair:day',
+        key,
+        limit: LOGIN_PAIR_DAY_LIMIT,
+        windowSeconds: LOGIN_PAIR_DAY_WINDOW_SECONDS,
+      },
+    ];
+  }
+
+  private loginRules(address: string, ip: string): RateRule[] {
+    return [
+      ...this.pairRules(address, ip),
       {
         bucket: 'login:ip',
         key: ip,

@@ -227,12 +227,13 @@ export class DocumentsService {
         throw invalid('reason', 'required');
       }
       await manager.query(
-        `UPDATE documents SET review = $2, return_reason = $3, reviewed_at = now(), reviewed_by = $4 WHERE id = $1`,
+        `UPDATE documents SET review = $2, return_reason = $3, reviewed_at = $5, reviewed_by = $4 WHERE id = $1`,
         [
           latest.id,
           input.approved ? 'approved' : 'returned',
           input.approved ? null : reason,
           actor.id,
+          this.clock.now(),
         ],
       );
       const verdict = input.approved ? 'approved' : 'returned';

@@ -252,6 +252,22 @@ describe('Scheduled jobs, reminders and pendings (e2e, M12)', () => {
       );
       expect(after[0]?.n).toBe(before[0]?.n);
     });
+
+    it('forgets login attempts older than the longest window and keeps recent ones', async () => {
+      await dataSource.query('DELETE FROM rate_limit_hits');
+      await dataSource.query(
+        `INSERT INTO rate_limit_hits (bucket, key, hit_at) VALUES
+           ('login:pair:day', 'old', now() - interval '3 days'),
+           ('login:pair:day', 'recent', now() - interval '20 hours')`,
+      );
+
+      await app.get(JobsService).cleanUp();
+
+      const left: { key: string }[] = await dataSource.query(
+        `SELECT key FROM rate_limit_hits`,
+      );
+      expect(left.map((row) => row.key)).toEqual(['recent']);
+    });
   });
 
   describe('pendings (RN-PRJ-08)', () => {

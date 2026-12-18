@@ -79,9 +79,14 @@ export class JobsService {
         `UPDATE users SET invitation_hash = NULL, invitation_expires_at = NULL
           WHERE invitation_expires_at < now() - interval '30 days'`,
       );
+      // The longest attempt window is one day, so anything older can no longer count.
+      const attempts: unknown = await this.dataSource.query(
+        `DELETE FROM rate_limit_hits WHERE hit_at < now() - interval '2 days'`,
+      );
       return {
         sessions: affectedRows(sessions),
         invitations: affectedRows(invitations),
+        rateLimitHits: affectedRows(attempts),
       };
     });
   }

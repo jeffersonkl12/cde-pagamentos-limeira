@@ -266,8 +266,8 @@ export class RevisionsService {
       }
       await this.requirePreliminaryDocuments(manager, projectId);
       await manager.query(
-        `UPDATE project_phases SET approved_at = now(), approved_by = $2 WHERE project_id = $1 AND phase = 'preliminary'`,
-        [projectId, actor.id],
+        `UPDATE project_phases SET approved_at = $3, approved_by = $2 WHERE project_id = $1 AND phase = 'preliminary'`,
+        [projectId, actor.id, this.clock.now()],
       );
       await this.progress.close(manager, access.project, 'preliminary');
       await this.projectLog.record(

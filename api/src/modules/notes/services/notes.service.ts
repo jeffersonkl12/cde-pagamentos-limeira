@@ -203,8 +203,8 @@ export class NotesService {
       }
       this.requireTransition(actor, note.status, 'sent');
       await manager.query(
-        `UPDATE notes SET status = 'sent', requested_at = now() WHERE id = $1`,
-        [note.id],
+        `UPDATE notes SET status = 'sent', requested_at = $2 WHERE id = $1`,
+        [note.id, this.clock.now()],
       );
       await this.projectLog.record(
         manager,
@@ -225,8 +225,8 @@ export class NotesService {
       }
       this.requireTransition(actor, note.status, 'closed');
       await manager.query(
-        `UPDATE notes SET status = 'closed', closed_at = now(), closed_by = $2 WHERE id = $1`,
-        [note.id, actor.id],
+        `UPDATE notes SET status = 'closed', closed_at = $3, closed_by = $2 WHERE id = $1`,
+        [note.id, actor.id, this.clock.now()],
       );
       await this.projectLog.record(
         manager,

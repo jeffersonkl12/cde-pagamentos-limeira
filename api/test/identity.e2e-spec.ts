@@ -193,6 +193,34 @@ describe('Identity and access (e2e)', () => {
       expect(errorCode(blocked)).toBe('rate_limited');
     });
 
+    it('keeps a pair out for longer the more it fails (progressive block, SEG-06)', async () => {
+      const { email } = await world.limeiraMaster();
+      await world
+        .browser()
+        .post('/api/v1/auth/login')
+        .send({ email, password: 'Errada-123456' })
+        .expect(401);
+      const dataSource = app.get(DataSource);
+      const hits: { key: string }[] = await dataSource.query(
+        `SELECT key FROM rate_limit_hits WHERE bucket = 'login:pair' AND key LIKE $1`,
+        [`${email.toLowerCase()}|%`],
+      );
+      // Ten failures spread over the last hour: the 15-minute window is clear, the hourly one is not.
+      await dataSource.query(
+        `INSERT INTO rate_limit_hits (bucket, key, hit_at)
+         SELECT 'login:pair:hour', $1, now() - interval '30 minutes' FROM generate_series(1, 10)`,
+        [hits[0]?.key],
+      );
+
+      const blocked = await world
+        .browser()
+        .post('/api/v1/auth/login')
+        .send({ email, password: STRONG_PASSWORD })
+        .expect(429);
+
+      expect(errorCode(blocked)).toBe('rate_limited');
+    });
+
     it('does not let attempts against one person lock out another (spec G-17)', async () => {
       const victim = await world.limeiraMaster();
       const other = await world.limeiraMaster();

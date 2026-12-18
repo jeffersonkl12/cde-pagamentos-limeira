@@ -67,9 +67,15 @@ export function deadlineWithPauses(
   pauses: readonly Interval[],
 ): BusinessDate {
   let deadline = addBusinessDays(base, count);
+  // The counting starts the day after `base`, so a pause on the base day itself costs nothing.
+  const countingStart = addDays(base, 1);
   for (let round = 0; round < 50; round += 1) {
     // The deadline day itself counts: a pause covering it pushes the deadline on.
-    const paused = waitedBusinessDays(pauses, base, addDays(deadline, 1));
+    const paused = waitedBusinessDays(
+      pauses,
+      countingStart,
+      addDays(deadline, 1),
+    );
     const next = addBusinessDays(base, count + paused);
     if (next === deadline) {
       return deadline;

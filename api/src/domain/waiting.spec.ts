@@ -91,6 +91,13 @@ describe('deadlines moved by pauses (RN-FIN-06)', () => {
     expect(deadlineWithPauses('2027-01-04', 2, pauses)).toBe('2027-01-08');
   });
 
+  it('does not count the base day when a pause starts on it', () => {
+    // Monday 4th + 2 counts Tue 5th and Wed 6th; a pause over Mon 4th and Tue 5th only costs Tuesday.
+    const pauses = [{ from: '2027-01-04', to: '2027-01-06' }];
+
+    expect(deadlineWithPauses('2027-01-04', 2, pauses)).toBe('2027-01-07');
+  });
+
   it('follows a pause that begins after the first deadline once the deadline moves into it', () => {
     const pauses = [
       { from: '2027-01-05', to: '2027-01-06' },

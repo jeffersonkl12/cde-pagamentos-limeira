@@ -174,12 +174,13 @@ export class ReplanningsService {
         await this.applyDates(manager, projectId, row.stages);
       }
       await manager.query(
-        `UPDATE replannings SET status = $2, decided_by = $3, decided_at = now(), answer = $4 WHERE id = $1`,
+        `UPDATE replannings SET status = $2, decided_by = $3, decided_at = $5, answer = $4 WHERE id = $1`,
         [
           replanningId,
           approve ? 'approved' : 'refused',
           actor.id,
           input.answer ?? null,
+          this.clock.now(),
         ],
       );
       await this.projectLog.record(

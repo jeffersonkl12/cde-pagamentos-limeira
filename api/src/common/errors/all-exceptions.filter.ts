@@ -90,6 +90,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
             : 'non-error value thrown',
       });
     }
+    if (response.headersSent) {
+      // A JSON body cannot follow a started response (a failed download stream, for
+      // example). Closing the socket abruptly is what tells the client it is truncated.
+      response.destroy();
+      return;
+    }
     response.status(status).json(body);
   }
 

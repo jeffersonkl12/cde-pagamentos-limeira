@@ -4,7 +4,7 @@ import { AuditService } from '@audit';
 import { DomainError } from '@common';
 import { ContractingService } from '@contracting';
 import { TransactionService } from '@database';
-import { Actor, isApprovalPhase } from '@domain';
+import { Actor, Clock, isApprovalPhase } from '@domain';
 import type { ApprovalPhase } from '@domain';
 import {
   DeliveryService,
@@ -36,6 +36,7 @@ export class ApprovalsService {
     private readonly notifier: ProjectNotifierService,
     private readonly audit: AuditService,
     private readonly delivery: DeliveryService,
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -66,10 +67,10 @@ export class ApprovalsService {
 
       await manager.query(
         `UPDATE project_phases
-            SET approved_at = now(), approved_by = $3, response_action = 'approve',
-                response_notes = $4, response_at = now(), response_by = $3
+            SET approved_at = $5, approved_by = $3, response_action = 'approve',
+                response_notes = $4, response_at = $5, response_by = $3
           WHERE project_id = $1 AND phase = $2`,
-        [projectId, phase, actor.id, input.notes ?? null],
+        [projectId, phase, actor.id, input.notes ?? null, this.clock.now()],
       );
       const installment = this.progress.installmentOf(phase);
       if (installment !== null) {
@@ -121,9 +122,9 @@ export class ApprovalsService {
       this.requireApprovable(state);
       await manager.query(
         `UPDATE project_phases
-            SET response_action = 'refuse', response_notes = $3, response_at = now(), response_by = $4
+            SET response_action = 'refuse', response_notes = $3, response_at = $5, response_by = $4
           WHERE project_id = $1 AND phase = $2`,
-        [projectId, phase, input.notes, actor.id],
+        [projectId, phase, input.notes, actor.id, this.clock.now()],
       );
       await this.projectLog.record(
         manager,

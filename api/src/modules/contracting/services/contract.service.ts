@@ -191,8 +191,8 @@ export class ContractService {
         throw new DomainError('conflict', { rule: 'RN-CTR-06' });
       }
       await manager.query(
-        `UPDATE contract_signatories SET signed_at = now() WHERE id = $1`,
-        [signatory.id],
+        `UPDATE contract_signatories SET signed_at = $2 WHERE id = $1`,
+        [signatory.id, this.clock.now()],
       );
       await this.audit.record(manager, {
         type: 'contract.signature_confirmed',
@@ -262,8 +262,8 @@ export class ContractService {
   ): Promise<void> {
     await manager.query(
       `INSERT INTO contract_versions (proposal_id, n, sent_at, sent_by, reason, file_id)
-       VALUES ($1, $2, now(), $3, $4, $5)`,
-      [proposal.id, n, actor.id, reason, fileId ?? null],
+       VALUES ($1, $2, $6, $3, $4, $5)`,
+      [proposal.id, n, actor.id, reason, fileId ?? null, this.clock.now()],
     );
     if (fileId !== undefined) {
       await this.files.attach(manager, actor, fileId, {

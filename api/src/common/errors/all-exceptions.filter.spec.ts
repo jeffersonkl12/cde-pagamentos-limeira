@@ -5,6 +5,7 @@ import {
   INestApplication,
   Logger,
 } from '@nestjs/common';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { httpServer } from '../../../test/support/http-server';
@@ -87,5 +88,22 @@ describe('AllExceptionsFilter', () => {
     expect(response.status).toBe(500);
     expect(JSON.stringify(response.body)).not.toContain('usuarios');
     expect(response.body).toMatchObject({ error: { code: 'internal_error' } });
+  });
+
+  it('closes the connection instead of writing JSON when the headers were already sent', () => {
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const status = jest.fn();
+    const json = jest.fn();
+    const destroy = jest.fn();
+    const host = new ExecutionContextHost([
+      { method: 'GET', path: '/download' },
+      { headersSent: true, getHeader: () => undefined, status, json, destroy },
+    ]);
+
+    new AllExceptionsFilter().catch(new Error('stream failed'), host);
+
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(status).not.toHaveBeenCalled();
+    expect(json).not.toHaveBeenCalled();
   });
 });
