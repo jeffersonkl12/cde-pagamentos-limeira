@@ -10,6 +10,7 @@ export const API_PREFIX = 'api/v1';
 /** Largest JSON body accepted outside file routes (spec SEG-19). */
 const JSON_BODY_LIMIT = '2mb';
 export const SESSION_COOKIE = 'cde_session';
+const DOCS_PREFIX = '/docs';
 
 /**
  * Shared HTTP setup, used by `main.ts` and by the e2e tests so both run the
@@ -27,10 +28,34 @@ export function configureApp(app: NestExpressApplication): void {
   }
   app.use(
     helmet({
+      // The API answers JSON and files, never pages: nothing may load or run from its responses (spec SEG-05, D-15).
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          formAction: ["'none'"],
+          frameAncestors: ["'self'"],
+        },
+      },
       referrerPolicy: { policy: 'same-origin' },
       frameguard: { action: 'sameorigin' },
     }),
   );
+  if (!config.isProduction) {
+    // Swagger UI is a page with its own scripts; it exists only outside production.
+    app.use(
+      DOCS_PREFIX,
+      (
+        _req: unknown,
+        res: { removeHeader(name: string): void },
+        next: () => void,
+      ) => {
+        res.removeHeader('Content-Security-Policy');
+        next();
+      },
+    );
+  }
   app.use(
     (
       _req: unknown,

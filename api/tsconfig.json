@@ -28,6 +28,9 @@
       "@health": [
         "./src/modules/health"
       ],
+      "@metrics": [
+        "./src/modules/metrics"
+      ],
       "@domain": [
         "./src/domain"
       ],

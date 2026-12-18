@@ -185,3 +185,16 @@ export {
   viewerToBcf,
 } from './bcf';
 export type { BcfCamera, BcfPlane } from './bcf';
+export {
+  TOTP_DIGITS,
+  TOTP_PERIOD_SECONDS,
+  base32Decode,
+  base32Encode,
+  hotp,
+  isMfaMandatory,
+  mfaGraceEnd,
+  otpauthUri,
+  totp,
+  totpStep,
+  verifyTotp,
+} from './totp';

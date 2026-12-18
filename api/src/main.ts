@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { buildOpenApiDocument, configureApp, createJsonLogger } from '@common';
 import { AppConfig } from '@config';
+import { MetricsServer } from '@metrics';
 import { AppModule } from './app.module';
 
 const BIND_ADDRESS = '0.0.0.0';
@@ -20,6 +21,9 @@ async function bootstrap(): Promise<void> {
     SwaggerModule.setup('docs', app, buildOpenApiDocument(app));
   }
   await app.listen(config.port, BIND_ADDRESS);
+  if (config.metricsPort !== null) {
+    await app.get(MetricsServer).start(config.metricsPort);
+  }
 }
 
 void bootstrap();

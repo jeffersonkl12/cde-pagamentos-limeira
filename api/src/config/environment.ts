@@ -195,6 +195,31 @@ export class EnvironmentVariables {
 
   @IsEnum(IntegrationMode)
   PAYMENT_MODE: IntegrationMode = IntegrationMode.Manual;
+
+  /** 32 random bytes in base64: encrypts the second-factor secrets stored in the database (spec SEG-16, SEG-10). */
+  @IsOptional()
+  @Matches(/^[A-Za-z0-9+/]{43}=$/)
+  MFA_KEY?: string;
+
+  /** Days a Limeira master or manager may sign in without a second factor, counted from the first sign-in (spec D-07). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(90)
+  MFA_GRACE_DAYS: number = 7;
+
+  /** Port of the internal-only `/metrics` listener (spec OP-03); unset turns it off. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1024)
+  @Max(65535)
+  METRICS_PORT?: number;
+
+  /** The name authenticator apps show next to the account. */
+  @IsString()
+  @IsNotEmpty()
+  MFA_ISSUER: string = 'CDE Limeira';
 }
 
 /** Variables read by the one-shot migration process only. */
@@ -255,6 +280,9 @@ function productionIssues(env: EnvironmentVariables): string[] {
   }
   if (env.PAYMENT_MODE === IntegrationMode.Simulated) {
     issues.push('PAYMENT_MODE must not be "simulated" in production');
+  }
+  if (env.MFA_KEY === undefined) {
+    issues.push('MFA_KEY is required in production (openssl rand -base64 32)');
   }
   return issues;
 }

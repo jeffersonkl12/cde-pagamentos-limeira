@@ -147,4 +147,23 @@ export class AppConfig {
   get paymentMode(): IntegrationMode {
     return this.config.get('PAYMENT_MODE', { infer: true });
   }
+
+  /** The key for the second-factor secrets; `null` outside production when none is set (a fixed development key is used then). */
+  get mfaKey(): Buffer | null {
+    const key = this.config.get('MFA_KEY', { infer: true });
+    return key === undefined ? null : Buffer.from(key, 'base64');
+  }
+
+  get mfaGraceDays(): number {
+    return this.config.get('MFA_GRACE_DAYS', { infer: true });
+  }
+
+  get mfaIssuer(): string {
+    return this.config.get('MFA_ISSUER', { infer: true });
+  }
+
+  /** The port of the internal metrics listener, or `null` when it is off. */
+  get metricsPort(): number | null {
+    return this.config.get('METRICS_PORT', { infer: true }) ?? null;
+  }
 }

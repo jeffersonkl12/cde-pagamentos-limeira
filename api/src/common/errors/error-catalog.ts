@@ -20,9 +20,17 @@ export const ERROR_CATALOG = {
     status: 401,
     message: 'E-mail ou senha incorretos.',
   },
+  invalid_mfa_code: {
+    status: 401,
+    message: 'Código de verificação inválido.',
+  },
   forbidden: {
     status: 403,
     message: 'Você não tem permissão para realizar esta ação.',
+  },
+  mfa_setup_required: {
+    status: 403,
+    message: 'Cadastre a verificação em duas etapas para continuar.',
   },
   csrf_rejected: {
     status: 403,

@@ -1,4 +1,5 @@
 import type { Role, Side } from '@domain';
+import type { MfaStatusResponse } from './mfa.dto';
 import type {
   NotificationPreferences,
   UserEntity,
@@ -21,8 +22,14 @@ export class MeResponse {
   canAddPeople!: boolean;
   notificationPreferences!: NotificationPreferences;
   client!: MeClient | null;
+  /** The state of the second factor (spec SEG-16). */
+  mfa!: MfaStatusResponse;
 
-  static from(user: UserEntity, client: MeClient | null): MeResponse {
+  static from(
+    user: UserEntity,
+    client: MeClient | null,
+    mfa: MfaStatusResponse,
+  ): MeResponse {
     const response = new MeResponse();
     response.id = user.id;
     response.side = user.side;
@@ -34,6 +41,7 @@ export class MeResponse {
     response.canAddPeople = user.canAddPeople;
     response.notificationPreferences = user.notificationPreferences;
     response.client = client;
+    response.mfa = mfa;
     return response;
   }
 }

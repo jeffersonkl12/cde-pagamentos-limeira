@@ -6,6 +6,7 @@ import { Commercial1797000000004 } from './migrations/1797000000004-commercial.m
 import { Projects1797000000005 } from './migrations/1797000000005-projects.migration';
 import { Files1797000000006 } from './migrations/1797000000006-files.migration';
 import { Notifications1797000000007 } from './migrations/1797000000007-notifications.migration';
+import { Mfa1797000000009 } from './migrations/1797000000009-mfa.migration';
 import { Ifc1797000000008 } from './migrations/1797000000008-ifc.migration';
 
 /**
@@ -22,4 +23,5 @@ export const MIGRATIONS: (new () => MigrationInterface)[] = [
   Files1797000000006,
   Notifications1797000000007,
   Ifc1797000000008,
+  Mfa1797000000009,
 ];

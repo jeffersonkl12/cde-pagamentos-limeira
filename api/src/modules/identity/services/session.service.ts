@@ -11,7 +11,14 @@ export interface IssuedSession {
   readonly expiresAt: Date;
 }
 
+/** The person behind a session and whether the session may only set the second factor up (spec SEG-16). */
+export interface ResolvedSession {
+  readonly actor: Actor;
+  readonly setupOnly: boolean;
+}
+
 interface ActorRow {
+  setup_only: boolean;
   id: string;
   side: Side;
   client_id: string | null;
@@ -32,23 +39,39 @@ export class SessionService {
     userId: string,
     ip: string | undefined,
     userAgent: string | undefined,
+    setupOnly = false,
   ): Promise<IssuedSession> {
     const token = generateToken();
     const expiresAt = new Date(
       this.clock.now().getTime() + this.config.sessionTtlMs,
     );
     await manager.query(
-      `INSERT INTO sessions (id, user_id, expires_at, ip, user_agent)
-       VALUES ($1, $2, $3, $4::inet, $5)`,
-      [hashToken(token), userId, expiresAt, ip ?? null, userAgent ?? null],
+      `INSERT INTO sessions (id, user_id, expires_at, ip, user_agent, setup_only)
+       VALUES ($1, $2, $3, $4::inet, $5, $6)`,
+      [
+        hashToken(token),
+        userId,
+        expiresAt,
+        ip ?? null,
+        userAgent ?? null,
+        setupOnly,
+      ],
     );
     return { token, expiresAt };
   }
 
+  /** A session that has proven the second factor stops being setup-only. */
+  async completeSetup(token: string): Promise<void> {
+    await this.dataSource.query(
+      `UPDATE sessions SET setup_only = false WHERE id = $1`,
+      [hashToken(token)],
+    );
+  }
+
   /** The person behind a cookie token, or `undefined` when it is unknown, expired, or their access was removed. */
-  async resolve(token: string): Promise<Actor | undefined> {
+  async resolve(token: string): Promise<ResolvedSession | undefined> {
     const rows: ActorRow[] = await this.dataSource.query(
-      `SELECT u.id, u.side, u.client_id, u.role, u.can_add_people
+      `SELECT u.id, u.side, u.client_id, u.role, u.can_add_people, s.setup_only
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          LEFT JOIN clients c ON c.id = u.client_id
@@ -59,11 +82,14 @@ export class SessionService {
     return row === undefined
       ? undefined
       : {
-          id: row.id,
-          side: row.side,
-          clientId: row.client_id,
-          role: row.role,
-          canAddPeople: row.can_add_people,
+          setupOnly: row.setup_only,
+          actor: {
+            id: row.id,
+            side: row.side,
+            clientId: row.client_id,
+            role: row.role,
+            canAddPeople: row.can_add_people,
+          },
         };
   }
 

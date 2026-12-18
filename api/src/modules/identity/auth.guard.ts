@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import {
   DomainError,
+  ALLOW_SETUP_ONLY_KEY,
   IS_PUBLIC_KEY,
   POLICY_KEY,
   RequestContext,
@@ -49,10 +50,21 @@ export class AuthGuard implements CanActivate {
 
     const request = executionContext.switchToHttp().getRequest<Request>();
     const token = readSessionCookie(request);
-    const actor =
+    const session =
       token === undefined ? undefined : await this.sessions.resolve(token);
-    if (actor === undefined) {
+    if (session === undefined) {
       throw new DomainError('unauthenticated');
+    }
+    const { actor } = session;
+    // Past the grace period, a Limeira master or manager without a second factor may only set it up (spec SEG-16).
+    if (
+      session.setupOnly &&
+      this.reflector.getAllAndOverride<boolean | undefined>(
+        ALLOW_SETUP_ONLY_KEY,
+        targets,
+      ) !== true
+    ) {
+      throw new DomainError('mfa_setup_required');
     }
     setRequestActor(request, actor);
     this.context.setUser(actor.id);

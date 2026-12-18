@@ -5,6 +5,7 @@ import { AppConfigModule } from '@config';
 import { DatabaseModule } from '@database';
 import { HealthModule } from '@health';
 import { IdentityModule } from '@identity';
+import { MetricsModule } from '@metrics';
 import { InfraModule } from '@infra';
 import { ContractingModule } from '@contracting';
 import { ProjectsModule } from '@projects';
@@ -26,6 +27,7 @@ import { RegistersModule } from '@registers';
     InfraModule,
     AuditModule,
     HealthModule,
+    MetricsModule,
     IdentityModule,
     RegistersModule,
     ProposalsModule,

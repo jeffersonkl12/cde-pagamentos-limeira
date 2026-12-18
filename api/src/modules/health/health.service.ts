@@ -1,18 +1,42 @@
 import { Injectable } from '@nestjs/common';
+import { statfs } from 'node:fs/promises';
+import type { StatsFs } from 'node:fs';
+import { dirname } from 'node:path';
 import { DataSource } from 'typeorm';
+import { AppConfig } from '@config';
 import { OUTBOX_STUCK_MINUTES } from '@domain';
 import {
   DatabaseHealth,
   DeepHealth,
+  DiskHealth,
   HealthStatus,
   OutboxHealth,
 } from './health-status.interface';
 
 const NS_PER_MS = 1_000_000;
+const PERCENT = 100;
+/** Disk use that raises the alarm (spec OP-04). */
+export const DISK_ALARM_PERCENT = 80;
+
+/** Stats of the volume a folder is on; a folder that does not exist yet counts as the volume it would be created on. */
+async function statvolume(folder: string): Promise<StatsFs> {
+  try {
+    return await statfs(folder);
+  } catch (error) {
+    const parent = dirname(folder);
+    if (parent === folder) {
+      throw error;
+    }
+    return statvolume(parent);
+  }
+}
 
 @Injectable()
 export class HealthService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly config: AppConfig,
+  ) {}
 
   /** Liveness: the process is up. Deliberately does not touch the database. */
   check(): HealthStatus {
@@ -36,7 +60,33 @@ export class HealthService {
     return {
       ...database,
       outbox: database.status === 'up' ? await this.checkOutbox() : null,
+      disk: await this.checkDisk(),
     };
+  }
+
+  /** The volume that holds the stored files: a full disk stops every upload and every backup (spec OP-04). */
+  async checkDisk(): Promise<DiskHealth | null> {
+    try {
+      const stats = await statvolume(this.config.filesDir);
+      const totalBytes = stats.blocks * stats.bsize;
+      const freeBytes = stats.bavail * stats.bsize;
+      const usedPercent =
+        totalBytes === 0
+          ? 0
+          : Math.round(
+              ((totalBytes - stats.bfree * stats.bsize) / totalBytes) *
+                PERCENT *
+                10,
+            ) / 10;
+      return {
+        usedPercent,
+        freeBytes,
+        totalBytes,
+        alarm: usedPercent >= DISK_ALARM_PERCENT,
+      };
+    } catch {
+      return null;
+    }
   }
 
   private async checkOutbox(): Promise<OutboxHealth | null> {

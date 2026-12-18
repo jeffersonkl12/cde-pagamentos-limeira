@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { AuditService } from '@audit';
 import { DomainError } from '@common';
 import { Clock, normalizeEmail } from '@domain';
@@ -10,6 +11,7 @@ import { UserEntity } from '../entities/user.entity';
 import { InvitationService } from './invitation.service';
 import { PasswordHasher } from './password-hasher.service';
 import { RateLimiter, RateRule } from './rate-limiter.service';
+import { Challenge, MfaService } from './mfa.service';
 import { IssuedSession, SessionService } from './session.service';
 import { hashToken } from './token';
 
@@ -22,6 +24,13 @@ export interface SignedIn {
   readonly session: IssuedSession;
   readonly me: MeResponse;
 }
+
+/** A right password for a person with a second factor: no session yet, only a challenge to answer. */
+export interface PendingMfa {
+  readonly challenge: Challenge;
+}
+
+export type SignInResult = SignedIn | PendingMfa;
 
 const LOGIN_WINDOW_SECONDS = 15 * 60;
 const FORGOT_WINDOW_SECONDS = 60 * 60;
@@ -54,6 +63,7 @@ export class AuthService {
     private readonly transactions: TransactionService,
     private readonly sessions: SessionService,
     private readonly invitations: InvitationService,
+    private readonly mfa: MfaService,
     private readonly hasher: PasswordHasher,
     private readonly limiter: RateLimiter,
     private readonly audit: AuditService,
@@ -64,7 +74,7 @@ export class AuthService {
     email: string,
     password: string,
     meta: RequestMeta,
-  ): Promise<SignedIn> {
+  ): Promise<SignInResult> {
     const address = normalizeEmail(email);
     const ip = meta.ip ?? 'unknown';
     const rules = this.loginRules(address, ip);
@@ -86,23 +96,45 @@ export class AuthService {
 
     await this.limiter.clear(rules[0]);
     return this.transactions.run(async (manager) => {
+      const result = await this.startSignIn(manager, user, meta);
+      if ('session' in result) {
+        await this.recordSignIn(manager, user);
+      }
+      return result;
+    });
+  }
+
+  /** Second step of a sign-in: a challenge and a code (or recovery code) give the session (spec SEG-16). */
+  async completeMfa(
+    challenge: string,
+    input: { code?: string; recoveryCode?: string },
+    meta: RequestMeta,
+  ): Promise<SignedIn> {
+    if (input.code === undefined && input.recoveryCode === undefined) {
+      throw new DomainError('validation_failed', {
+        details: { fields: [{ field: 'code', rules: ['required'] }] },
+      });
+    }
+    const userId = await this.mfa.redeem(
+      challenge,
+      input,
+      meta.ip ?? 'unknown',
+    );
+    return this.transactions.run(async (manager) => {
+      const user = await manager.getRepository(UserEntity).findOne({
+        where: { id: userId },
+      });
+      if (user === null || !(await this.isUsable(user))) {
+        throw new DomainError('gone');
+      }
       const session = await this.sessions.create(
         manager,
         user.id,
         meta.ip,
         truncated(meta.userAgent),
+        false,
       );
-      await manager.update(UserEntity, user.id, {
-        lastLoginAt: this.clock.now(),
-      });
-      await this.audit.record(manager, {
-        type: 'login',
-        summary: 'Signed in',
-        entity: 'user',
-        entityId: user.id,
-        userId: user.id,
-        ...(user.clientId === null ? {} : { clientId: user.clientId }),
-      });
+      await this.recordSignIn(manager, user);
       return { session, me: await this.meOf(user) };
     });
   }
@@ -124,7 +156,7 @@ export class AuthService {
     token: string,
     password: string,
     meta: RequestMeta,
-  ): Promise<SignedIn> {
+  ): Promise<SignInResult> {
     await this.limiter.hitOrThrow([
       {
         bucket: 'password:ip',
@@ -151,17 +183,10 @@ export class AuthService {
       user.passwordHash = passwordHash;
       user.invitationHash = null;
       user.invitationExpiresAt = null;
-      user.lastLoginAt = this.clock.now();
       await manager.save(user);
 
       // A new password invalidates every other session (spec SEG-02).
       await this.sessions.revokeAllOf(manager, user.id);
-      const session = await this.sessions.create(
-        manager,
-        user.id,
-        meta.ip,
-        truncated(meta.userAgent),
-      );
       await this.audit.record(manager, {
         type: isFirstPassword ? 'password.created' : 'password.reset',
         summary: isFirstPassword
@@ -172,7 +197,14 @@ export class AuthService {
         userId: user.id,
         ...(user.clientId === null ? {} : { clientId: user.clientId }),
       });
-      return { session, me: await this.meOf(user) };
+      // A reset link must not be a way around the second factor: with one set up, the link leads to the challenge.
+      const result = await this.startSignIn(manager, user, meta);
+      if ('session' in result) {
+        await manager.update(UserEntity, user.id, {
+          lastLoginAt: this.clock.now(),
+        });
+      }
+      return result;
     });
   }
 
@@ -218,6 +250,43 @@ export class AuthService {
     if (remaining > 0) {
       await sleep(remaining);
     }
+  }
+
+  /** A session, a challenge to answer first, or a session that can only set the second factor up. */
+  private async startSignIn(
+    manager: EntityManager,
+    user: UserEntity,
+    meta: RequestMeta,
+  ): Promise<SignInResult> {
+    const step = await this.mfa.stepAfterPassword(manager, user);
+    if (step === 'challenge') {
+      return { challenge: await this.mfa.createChallenge(manager, user.id) };
+    }
+    const session = await this.sessions.create(
+      manager,
+      user.id,
+      meta.ip,
+      truncated(meta.userAgent),
+      step === 'setup_only',
+    );
+    return { session, me: await this.meOf(user) };
+  }
+
+  private async recordSignIn(
+    manager: EntityManager,
+    user: UserEntity,
+  ): Promise<void> {
+    await manager.update(UserEntity, user.id, {
+      lastLoginAt: this.clock.now(),
+    });
+    await this.audit.record(manager, {
+      type: 'login',
+      summary: 'Signed in',
+      entity: 'user',
+      entityId: user.id,
+      userId: user.id,
+      ...(user.clientId === null ? {} : { clientId: user.clientId }),
+    });
   }
 
   private loginRules(
@@ -295,6 +364,6 @@ export class AuthService {
               tradeName: row.trade_name,
             });
     }
-    return MeResponse.from(user, client);
+    return MeResponse.from(user, client, await this.mfa.status(user));
   }
 }

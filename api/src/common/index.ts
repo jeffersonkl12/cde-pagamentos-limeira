@@ -24,7 +24,12 @@ export { SafeText } from './http/safe-text.decorator';
 export { RequestContext } from './http/request-context.service';
 export { createJsonLogger } from './logging/json-logger';
 export { Authorize, POLICY_KEY } from './security/authorize.decorator';
-export { IS_PUBLIC_KEY, Public } from './security/policy.decorators';
+export {
+  ALLOW_SETUP_ONLY_KEY,
+  AllowSetupOnly,
+  IS_PUBLIC_KEY,
+  Public,
+} from './security/policy.decorators';
 export { readSessionCookie } from './security/session-cookie';
 export {
   CurrentActor,

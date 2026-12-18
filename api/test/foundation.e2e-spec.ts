@@ -36,6 +36,13 @@ describe('Foundation (e2e)', () => {
       expect(response.headers['referrer-policy']).toBe('same-origin');
       expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
       expect(response.headers['permissions-policy']).toContain('camera=()');
+      // Strict policy (SEG-05): the API answers data, so nothing may load or run from it.
+      expect(response.headers['content-security-policy']).toContain(
+        "default-src 'none'",
+      );
+      expect(response.headers['content-security-policy']).toContain(
+        "frame-ancestors 'self'",
+      );
       expect(response.headers['x-powered-by']).toBeUndefined();
     });
 

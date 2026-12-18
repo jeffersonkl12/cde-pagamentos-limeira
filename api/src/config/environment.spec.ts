@@ -78,12 +78,30 @@ describe('validateEnvironment', () => {
       PUBLIC_URL: 'https://cde.limeira.eng.br',
       COOKIE_SECURE: 'true',
       SMTP_HOST: 'smtp.example.test',
+      MFA_KEY: Buffer.alloc(32, 7).toString('base64'),
     };
 
     it('accepts a safe configuration', () => {
       expect(() =>
         validateEnvironment(validEnvironment(production)),
       ).not.toThrow();
+    });
+
+    it('requires the key that encrypts the second-factor secrets', () => {
+      expect(() =>
+        validateEnvironment(
+          validEnvironment(
+            Object.fromEntries(
+              Object.entries(production).filter(([key]) => key !== 'MFA_KEY'),
+            ),
+          ),
+        ),
+      ).toThrow(/MFA_KEY/);
+      expect(() =>
+        validateEnvironment(
+          validEnvironment({ ...production, MFA_KEY: 'short' }),
+        ),
+      ).toThrow(/MFA_KEY/);
     });
 
     it('refuses an insecure cookie', () => {

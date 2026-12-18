@@ -8,6 +8,8 @@ import { ProfileController } from './profile.controller';
 import { AuthService } from './services/auth.service';
 import { BootstrapService } from './services/bootstrap.service';
 import { InvitationService } from './services/invitation.service';
+import { MfaCipher } from './services/mfa-cipher.service';
+import { MfaService } from './services/mfa.service';
 import { PasswordHasher } from './services/password-hasher.service';
 import { ProfileService } from './services/profile.service';
 import { RateLimiter } from './services/rate-limiter.service';
@@ -20,6 +22,8 @@ import { SessionService } from './services/session.service';
     AuthService,
     BootstrapService,
     InvitationService,
+    MfaCipher,
+    MfaService,
     PasswordHasher,
     ProfileService,
     RateLimiter,

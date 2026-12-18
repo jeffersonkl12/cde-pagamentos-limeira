@@ -19,7 +19,6 @@ import type { Discipline } from '@domain';
 
 const TEXT_MAX_LENGTH = 2000;
 const MAX_ITEMS = 200;
-const MAX_SHEETS = 500;
 
 /** One IFC file of a model revision, tagged with the discipline it belongs to. */
 export class IfcFileDto {
@@ -82,7 +81,7 @@ export class CreateSheetSetDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(MAX_SHEETS)
+  @ArrayMaxSize(MAX_ITEMS)
   @ValidateNested({ each: true })
   @Type(() => SheetDto)
   sheets!: SheetDto[];

@@ -14,6 +14,7 @@
     "^@common$": "<rootDir>/../src/common",
     "^@config$": "<rootDir>/../src/config",
     "^@health$": "<rootDir>/../src/modules/health",
+    "^@metrics$": "<rootDir>/../src/modules/metrics",
     "^@domain$": "<rootDir>/../src/domain",
     "^@database$": "<rootDir>/../src/database",
     "^@infra$": "<rootDir>/../src/infra",
