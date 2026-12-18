@@ -1,0 +1,26 @@
+{
+  "name": "leitor-ifc-limeira",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Leitor IFC com notas BCF — Limeira Engenharia (That Open Engine)",
+  "scripts": {
+    "wasm": "node scripts/copiar-wasm.mjs",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@thatopen/components": "3.6.0",
+    "@thatopen/components-front": "3.6.1",
+    "@thatopen/fragments": "3.6.1",
+    "camera-controls": "^3.1.2",
+    "three": "0.185.0",
+    "web-ifc": "0.0.77"
+  },
+  "devDependencies": {
+    "@types/three": "0.185.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0"
+  }
+}

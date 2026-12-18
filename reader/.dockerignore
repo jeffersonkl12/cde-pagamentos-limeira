@@ -1,0 +1,9 @@
+node_modules
+dist
+public/wasm
+.git
+Dockerfile
+.dockerignore
+docs
+teste-portal
+*.md

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leitor IFC · Limeira Engenharia</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6e63'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='17' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/estilo.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="barra">
+        <div class="marca">
+          <span class="logo">L</span>
+          <div class="marca-texto">
+            <strong>Leitor IFC</strong>
+            <small>Limeira Engenharia</small>
+          </div>
+        </div>
+
+        <div class="acoes">
+          <button id="bt-abrir" class="primario" title="Abrir um ou mais arquivos IFC (federação)">Abrir IFC</button>
+          <button id="bt-abrir-frag" title="Abrir modelos já convertidos (.frag), carregam bem mais rápido">Abrir .frag</button>
+          <span class="sep"></span>
+          <button id="bt-ajustar" title="Enquadrar todos os modelos">Enquadrar</button>
+          <button id="bt-corte" aria-pressed="false" title="Duplo clique num elemento cria um plano de corte; Delete apaga o plano sob o mouse">Corte</button>
+          <button id="bt-limpar-cortes" title="Remover todos os planos de corte">Limpar cortes</button>
+          <button id="bt-mostrar" title="Reexibir elementos ocultos pelo isolamento">Mostrar tudo</button>
+          <span class="sep so-compacto"></span>
+          <button id="bt-painel-esq" class="so-compacto" aria-pressed="false" aria-controls="esq" title="Modelos e propriedades do elemento selecionado">Propriedades <span id="qtd-selecao-bt" class="contador">0</span></button>
+          <button id="bt-painel-dir" class="so-estreito" aria-pressed="false" aria-controls="dir" title="Notas">Notas</button>
+        </div>
+
+        <label class="autor">
+          <span>Autor das notas</span>
+          <input id="in-autor" type="email" placeholder="seu.email@limeira.eng.br" autocomplete="email" />
+        </label>
+      </header>
+
+      <aside id="esq" class="painel">
+        <section class="bloco">
+          <h2>Modelos <span id="qtd-modelos" class="contador">0</span></h2>
+          <ul id="lista-modelos" class="lista-modelos"></ul>
+          <p id="sem-modelos" class="vazio-texto">Nenhum modelo aberto. Use “Abrir IFC” ou arraste os arquivos para a tela.</p>
+        </section>
+
+        <section class="bloco bloco-props">
+          <h2>Propriedades <span id="qtd-selecao" class="contador">0</span></h2>
+          <div id="props">
+            <p class="vazio-texto">Clique num elemento do modelo para ver seus dados. Ctrl + clique seleciona vários.</p>
+          </div>
+        </section>
+      </aside>
+
+      <main id="container">
+        <div id="vazio" class="vazio-cena">
+          <div>
+            <strong>Arraste arquivos aqui</strong>
+            <span>.ifc, .frag ou .bcf — vários IFC ao mesmo tempo formam o modelo federado</span>
+          </div>
+        </div>
+        <div id="dica-corte" class="dica" hidden>Modo corte: duplo clique numa face cria o plano · arraste a seta para mover · Delete apaga</div>
+      </main>
+
+      <aside id="dir" class="painel">
+        <div class="cabecalho-notas">
+          <h2>Notas BCF <span id="qtd-notas" class="contador">0</span></h2>
+          <button id="bt-nova-nota" class="primario pequeno">+ Nova nota</button>
+        </div>
+
+        <form id="form-nota" class="form-nota" hidden>
+          <input id="nf-titulo" type="text" placeholder="Título da nota" required maxlength="140" />
+          <textarea id="nf-descricao" rows="3" placeholder="Descrição"></textarea>
+          <div class="linha-2">
+            <label>Tipo <select id="nf-tipo"></select></label>
+            <label>Prioridade <select id="nf-prioridade"></select></label>
+          </div>
+          <div class="linha-2">
+            <label>Status <select id="nf-status"></select></label>
+            <label>Fase <select id="nf-fase"></select></label>
+          </div>
+          <div class="linha-2">
+            <label>Responsável <input id="nf-responsavel" type="email" list="lista-usuarios" placeholder="email" /></label>
+            <label>Prazo <input id="nf-prazo" type="date" /></label>
+          </div>
+          <fieldset class="disciplinas">
+            <legend>Disciplinas</legend>
+            <div id="nf-disciplinas" class="chips"></div>
+          </fieldset>
+          <label class="check">
+            <input id="nf-vincular" type="checkbox" checked />
+            <span id="nf-vincular-texto">Vincular elementos selecionados</span>
+          </label>
+          <p class="nota-ajuda">A câmera atual e uma captura da tela são gravadas junto com a nota.</p>
+          <div class="botoes">
+            <button type="button" id="nf-cancelar">Cancelar</button>
+            <button type="submit" class="primario">Criar nota</button>
+          </div>
+        </form>
+
+        <div id="area-lista">
+          <div class="filtros">
+            <select id="filtro-status"></select>
+            <input id="filtro-texto" type="search" placeholder="Buscar nas notas" />
+          </div>
+          <ul id="lista-notas" class="lista-notas"></ul>
+          <p id="sem-notas" class="vazio-texto">Nenhuma nota ainda. Selecione um elemento e clique em “+ Nova nota”.</p>
+        </div>
+
+        <div id="detalhe-nota" class="detalhe" hidden></div>
+
+        <footer class="rodape-notas">
+          <button id="bt-importar-bcf">Importar .bcf</button>
+          <button id="bt-exportar-bcf">Exportar .bcf</button>
+        </footer>
+      </aside>
+    </div>
+
+    <datalist id="lista-usuarios"></datalist>
+
+    <div id="carregando" class="carregando" hidden>
+      <div class="caixa-carregando">
+        <strong id="carregando-titulo">Carregando…</strong>
+        <div class="barra-progresso"><span id="carregando-barra"></span></div>
+        <small id="carregando-detalhe"></small>
+      </div>
+    </div>
+
+    <div id="avisos" class="avisos" aria-live="polite"></div>
+
+    <input id="arq-ifc" type="file" accept=".ifc" multiple hidden />
+    <input id="arq-frag" type="file" accept=".frag" multiple hidden />
+    <input id="arq-bcf" type="file" accept=".bcf,.bcfzip" hidden />
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
