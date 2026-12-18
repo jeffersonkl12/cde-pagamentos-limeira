@@ -131,7 +131,7 @@ In development the Compose override adds a Mailpit container: every e-mail the w
 
 | Variable | Purpose |
 | --- | --- |
-| `READER_DIR` | Folder (inside the container) with the reader's build, served under `/leitor/`. Empty means not served. With Compose set `READER_DIR=/srv/reader` and point `READER_DIST` to the folder with `leitor-ifc/dist` (default `infra/reader`). |
+| `READER_DIR` | Folder (inside the container) with the reader's build, served under `/leitor/`. Empty means not served. With Compose set `READER_DIR=/srv/reader` and build the reader with `docker build --target dist --output infra/reader ./reader` (or point `READER_DIST` to another folder with the build; default `infra/reader`). |
 | `CONVERTER_MEM_LIMIT` | Production memory limit of the `converter` container (default `4g`). |
 
 The `converter` container (Compose profile `ifc`) converts the IFC files linked to revisions into `.frag`, one at a time, from the `model_conversions` queue. Start it with `docker compose --profile ifc up -d converter`. Without it the models stay `pending` and the reader opens the IFC itself. Its tests need Node's `--experimental-vm-modules` (set in `npm run test:e2e`).

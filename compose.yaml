@@ -146,7 +146,7 @@ services:
     environment: *app-environment
     volumes:
       - files_data:/data/files
-      # The built IFC reader (`leitor-ifc/dist`), served under /leitor/ when READER_DIR=/srv/reader (spec INF-14).
+      # The built IFC reader (built from `reader/`), served under /leitor/ when READER_DIR=/srv/reader (spec INF-14).
       - ${READER_DIST:-./infra/reader}:/srv/reader:ro
     depends_on:
       db:

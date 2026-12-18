@@ -1436,7 +1436,7 @@ O leitor (`leitor-ifc`, That Open + web-ifc, BCF 2.1/3.0) abre em moldura do por
 - persistir **notas** que vêm do leitor com: `vp` (ponto de vista), `guids` (elementos IFC), `camadas`, `corte {n, c}` (plano de corte: normal e constante), e **âncora de PDF**; validação de tamanho e de tipos (SEG-08);
 - (Fase 7) armazenar `.frag`/miniaturas e tópicos BCF.
 
-> **O agente deve ler** `leitor-ifc/leitor-ifc/src/portal.ts` (cabeçalho do protocolo) e `README.md` antes de qualquer trabalho da Fase 7 — este anexo é apenas um resumo.
+> **O agente deve ler** `reader/src/portal.ts` (antes `leitor-ifc/leitor-ifc/src/portal.ts`) (cabeçalho do protocolo) e `README.md` antes de qualquer trabalho da Fase 7 — este anexo é apenas um resumo.
 
 ### 18.8 Esqueleto de `docker-compose.yml` (ilustrativo e neutro)
 

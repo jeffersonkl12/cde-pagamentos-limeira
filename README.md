@@ -8,6 +8,10 @@ Back-end of the Limeira Engenharia CDE portal. Each top-level folder is a servic
 │   ├── Dockerfile            # stages: dev, build, runtime
 │   ├── docs/RULER.md         # rules for this service
 │   └── src/ test/ ...
+├── reader/                   # IFC viewer (static bundle, built with Docker, served by the api)
+│   ├── Dockerfile            # stages: deps, build, dist (exports the bundle)
+│   ├── docs/RULER.md         # rules for this module
+│   └── src/ teste-portal/ ...
 ├── <future-service>/         # any stack: its own Dockerfile and docs/RULER.md
 ├── infra/<name>/             # config for off-the-shelf containers, only when needed
 ├── compose.yaml              # base definition (production-shaped)
@@ -49,7 +53,13 @@ The API is published on `127.0.0.1:${API_HOST_PORT}` (default `38201`); the data
 docker compose --profile ifc up -d converter   # converts IFC files to .frag in the background
 ```
 
-To serve the IFC reader from the api, copy its build (`leitor-ifc/dist`) to `infra/reader/` (or set `READER_DIST`) and set `READER_DIR=/srv/reader` in `.env`; it is then available under `/leitor/`.
+To serve the IFC reader from the api, build it from the repository root and set `READER_DIR=/srv/reader` in `.env`; it is then available under `/leitor/`:
+
+```bash
+docker build --target dist --output infra/reader ./reader
+```
+
+The folder can be changed with `READER_DIST` (default `infra/reader`).
 
 ## Tests
 

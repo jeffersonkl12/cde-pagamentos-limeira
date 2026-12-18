@@ -45,6 +45,7 @@ Keep this table up to date when a service is added or removed.
 | Folder | Stack | Role | Port inside the container |
 | --- | --- | --- | --- |
 | `api` | NestJS 11, Node 24, TypeScript | HTTP API | `38201` |
+| `reader` (build only) | Vite 7, TypeScript, That Open Engine | IFC viewer, static bundle served by `api` under `/leitor/`; exported with `docker build --target dist` | none |
 | `db` (infrastructure) | PostgreSQL 17 | Relational database, `internal` data network only | `54871` |
 | `migrate` (one-shot) | same image as `api` | Applies migrations with the DDL role, then exits | none |
 | `worker` | same image as `api` | Scheduled jobs and delivery of the outbox, no HTTP | none |
