@@ -50,6 +50,10 @@ docker compose run --rm api node dist/cli/archive-expired.js    # archives proje
 docker compose --profile scan run --rm api node dist/cli/scan-files.js   # needs CLAMAV_ENABLED=true and the clamav service
 ```
 
+```bash
+docker compose run --rm api node dist/cli/reset-mfa.js --email person@limeira.eng.br   # a person lost the authenticator and the recovery codes (confirm who they are first)
+```
+
 ## Endpoints
 
 All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1` and a matching `Origin`. Errors use `{ "error": { "code", "rule?", "message", "details?" } }`. The full contract is in [`docs/openapi.json`](docs/openapi.json) (and `/docs` outside production).
@@ -57,7 +61,9 @@ All routes live under `/api/v1` except the liveness probe. Writes need `X-CDE: 1
 | Method | Path | Who | Description |
 | --- | --- | --- | --- |
 | `GET` | `/health` | public | Liveness probe used by the container healthcheck |
-| `GET` | `/api/v1/health/deep` | Limeira master | Database round trip and the outbox (`pending`, `oldestMinutes`, `dead`, `alarm`) |
+| `GET` | `/api/v1/health/deep` | Limeira master | Database round trip, the outbox (`pending`, `oldestMinutes`, `dead`, `alarm`) and the disk (`usedPercent`, `freeBytes`, `alarm` at 80%) |
+| `POST` | `/api/v1/auth/mfa/verify` | public | Second step of a sign-in: `{challenge, code}` or `{challenge, recoveryCode}` |
+| `POST` | `/api/v1/auth/mfa/setup`, `/confirm`, `/disable`, `/recovery-codes` | signed in | Set the second factor up (QR secret, then the first code, which answers the recovery codes), turn it off, new recovery codes |
 | `GET` | `/api/v1/notices[?unread=true]`, `/api/v1/notices/unread-count` · `POST /api/v1/notices/{id}/read`, `/api/v1/notices/read-all` | any signed-in person | The bell: notices addressed to the person's profile or to them |
 | `GET` | `/api/v1/projects/{id}/pendings` | who sees the project | Whose turn it is: what waits for the client and what waits for Limeira |
 | `POST` | `/api/v1/auth/login` | public | Sign in; sets the `cde_session` cookie |
@@ -129,3 +135,15 @@ In development the Compose override adds a Mailpit container: every e-mail the w
 | `CONVERTER_MEM_LIMIT` | Production memory limit of the `converter` container (default `4g`). |
 
 The `converter` container (Compose profile `ifc`) converts the IFC files linked to revisions into `.frag`, one at a time, from the `model_conversions` queue. Start it with `docker compose --profile ifc up -d converter`. Without it the models stay `pending` and the reader opens the IFC itself. Its tests need Node's `--experimental-vm-modules` (set in `npm run test:e2e`).
+
+## Second factor and metrics (phase 8)
+
+| Variable | Purpose |
+| --- | --- |
+| `MFA_KEY` | 32 random bytes in base64 (`openssl rand -base64 32`). Encrypts the TOTP secrets. **Required in production**; keep a copy outside the server and the backups. |
+| `MFA_GRACE_DAYS` | Days a Limeira master or manager may sign in without a second factor (default 7). |
+| `MFA_ISSUER` | Name shown next to the account in authenticator apps. |
+| `METRICS_PORT` | Port of the internal-only `GET /metrics` (default 38202; empty turns it off). Never published: scrape it from the `data` network. |
+| `LOG_MAX_SIZE`, `LOG_MAX_FILES` | Docker log rotation per service (root `.env`). |
+
+With a second factor set up, `POST /auth/login` answers `200 {"mfaRequired": true, "challenge": "...", "expiresAt": "..."}` and sets no cookie; send the challenge and the six digits (or a recovery code) to `POST /auth/mfa/verify` to get the session. `GET /auth/me` has `mfa {enabled, mandatory, setupRequired, graceEndsAt}`. The rules are S-59 and S-60 in [`../docs/SUPOSICOES.md`](../docs/SUPOSICOES.md).

@@ -206,3 +206,14 @@ The specification (`docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md`) is written in p
 | Vista da nota | `view` | Camera, selected elements, layers, section plane and PDF anchor of a note |
 | Origem da nota | `origin` | Author, date and file of the BCF a note was imported from |
 | BCF | `bcf` | The exchange format of notes between modeling tools (`.bcfzip`, versions 2.1 and 3.0) |
+
+## Hardening (confirmed in Phase 8)
+
+| pt-BR (spec) | Identifier | Meaning |
+| --- | --- | --- |
+| Segundo fator (MFA) | `mfa` | The one-time code of an authenticator app (TOTP) asked after the password |
+| Desafio | `challenge` | The short-lived token the api answers to a right password when a second factor is set up; it is exchanged for a session with a code |
+| Código de recuperação | `recovery code` | One of ten single-use codes that replace the six digits when the device is lost |
+| Período de carência | `grace period` | The days (`MFA_GRACE_DAYS`) a Limeira master or manager may sign in without a second factor |
+| Sessão só de cadastro | `setup-only session` | A session that may only set the second factor up, for a mandatory person past the grace period |
+| Métricas | `metrics` | The Prometheus figures read on the internal port `METRICS_PORT` |

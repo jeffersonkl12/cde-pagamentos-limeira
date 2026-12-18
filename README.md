@@ -67,6 +67,16 @@ docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 
 `compose.prod.yaml` expects the external Docker network `proxy` and the Traefik already running on the VPS. It requires `DOMAIN`, `TRAEFIK_ENTRYPOINT` and `TRAEFIK_CERTRESOLVER` in `.env`.
 
+### Backup, restore and deploy
+
+```bash
+./scripts/backup.sh                      # database + files, checksums, 14 days kept
+./scripts/restore.sh backups/<folder>    # rehearsal into a scratch database (monthly); add --production to replace the live data
+./scripts/deploy.sh                      # production: back up, build, migrate, start, check
+```
+
+Set `COMPOSE_CMD="docker compose -f compose.yaml -f compose.prod.yaml"` for the first two in production (`deploy.sh` does it by itself). The procedures for incidents (restore, secrets, SMTP, outbox, disk, lost authenticator, security incident, rollback) are in [`docs/runbooks/`](docs/runbooks/README.md). `.env` needs `MFA_KEY` in production (`./scripts/init-env.sh` generates one).
+
 ## Add a service
 
 Create a new top-level folder with its own `Dockerfile` and `docs/RULER.md`, then add it to the Compose files. The checklist is in [`docs/RULER.md`](docs/RULER.md), section 4; in Claude Code, ask for it or run the `new-service` skill.
