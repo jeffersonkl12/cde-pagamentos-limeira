@@ -43,6 +43,14 @@ curl http://127.0.0.1:38201/health
 
 The API is published on `127.0.0.1:${API_HOST_PORT}` (default `38201`); the database is never published (use `docker compose exec db psql -p 54871 -U cde_migrator cde`). Stop with `docker compose down`. Do not add `-v` unless you want to delete the data volumes.
 
+## IFC converter and reader (optional)
+
+```bash
+docker compose --profile ifc up -d converter   # converts IFC files to .frag in the background
+```
+
+To serve the IFC reader from the api, copy its build (`leitor-ifc/dist`) to `infra/reader/` (or set `READER_DIST`) and set `READER_DIR=/srv/reader` in `.env`; it is then available under `/leitor/`.
+
 ## Tests
 
 ```bash

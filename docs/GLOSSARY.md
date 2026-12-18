@@ -194,3 +194,15 @@ The specification (`docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md`) is written in p
 | Pendências | `pendings` | Whose turn it is on a project: `client` and `limeira` lists |
 | Worker | `worker` | The container that runs the scheduled jobs and delivers the outbox |
 | Adaptador de pagamento | `PaymentGateway` | Port with `manual` and `simulated` implementations (RN-CTR-11) |
+
+## IFC on the server (confirmed in Phase 7)
+
+| pt-BR (spec) | Identifier | Meaning |
+| --- | --- | --- |
+| Fragmentos (`.frag`) | `fragments` | The model converted from IFC, which the reader opens fast |
+| Conversão | `model_conversions` | The queue of IFC files waiting to become `.frag` (`pending`, `running`, `done`, `failed`) |
+| Conversor | `converter` | The container (profile `ifc`) that converts the IFC files |
+| Miniatura | `thumbnail` | The picture of a revision, drawn by the reader and linked to it |
+| Vista da nota | `view` | Camera, selected elements, layers, section plane and PDF anchor of a note |
+| Origem da nota | `origin` | Author, date and file of the BCF a note was imported from |
+| BCF | `bcf` | The exchange format of notes between modeling tools (`.bcfzip`, versions 2.1 and 3.0) |

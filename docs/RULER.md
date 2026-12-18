@@ -47,6 +47,8 @@ Keep this table up to date when a service is added or removed.
 | `api` | NestJS 11, Node 24, TypeScript | HTTP API | `38201` |
 | `db` (infrastructure) | PostgreSQL 17 | Relational database, `internal` data network only | `54871` |
 | `migrate` (one-shot) | same image as `api` | Applies migrations with the DDL role, then exits | none |
+| `worker` | same image as `api` | Scheduled jobs and delivery of the outbox, no HTTP | none |
+| `converter` (profile `ifc`) | same image as `api` | Converts IFC models to `.frag`, own memory limit, `data` network only | none |
 
 ## 2. Docker Compose
 
