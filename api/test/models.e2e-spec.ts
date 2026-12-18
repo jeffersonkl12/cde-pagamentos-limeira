@@ -4,6 +4,7 @@ import { toBusinessDate } from '@domain';
 import { AppConfig } from '@config';
 import { FileStorage } from '@files';
 import {
+  CONVERSION_MAX_ATTEMPTS,
   ConversionQueue,
   ConversionRunner,
   ConverterHeartbeat,
@@ -387,6 +388,36 @@ describe('IFC on the server (e2e)', () => {
         .expect(200);
       expect(bodyOf(status).status).toBe('failed');
       expect(bodyOf(status).error).toBe('broken model');
+    });
+  });
+
+  describe('a converter that dies', () => {
+    it('gives up on a model that already stopped the converter as many times as the attempts allow', async () => {
+      const ifc = Buffer.from(
+        'ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\n#1=IFCWALL(;\nENDSEC;\nEND-ISO-10303-21;\n',
+      );
+      const { fileId } = await withRevision(ifc);
+      const model = text(fileId);
+      await dataSource.query(
+        `UPDATE model_conversions
+            SET status = 'running', started_at = now() - interval '3 hours', attempts = $2
+          WHERE file_id = $1`,
+        [model, CONVERSION_MAX_ATTEMPTS],
+      );
+      const queue = app.get(ConversionQueue);
+
+      const claimed = await queue.claim();
+
+      // Other suites leave their own fake models in the queue: a claim of one of those is fine.
+      expect(claimed?.fileId).not.toBe(model);
+      if (claimed !== null) {
+        await queue.fail(claimed, 'not mine');
+      }
+      const rows: { status: string }[] = await dataSource.query(
+        `SELECT status FROM model_conversions WHERE file_id = $1`,
+        [model],
+      );
+      expect(rows[0]?.status).toBe('failed');
     });
   });
 

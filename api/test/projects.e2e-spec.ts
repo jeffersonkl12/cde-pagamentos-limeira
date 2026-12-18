@@ -453,6 +453,77 @@ describe('Projects (e2e)', () => {
     });
   });
 
+  describe('a coordinator who loses access (RN-CAD-05, RN-CAD-06)', () => {
+    const versionOfUser = async (id: string): Promise<string> => {
+      const rows: { version: number }[] = await dataSource.query(
+        'SELECT version FROM users WHERE id = $1',
+        [id],
+      );
+      return String(rows[0]?.version);
+    };
+
+    it('passes the Limeira coordination to the master who removes the access, in the same transaction', async () => {
+      const project = await startedProject(cast);
+      const coordinator = await world.limeiraPerson(cast.limeira, 'staff');
+      await cast.limeira
+        .put(`/api/v1/projects/${project.id}/coordination/limeira`)
+        .send({ userId: coordinator.id })
+        .expect(200);
+
+      await cast.limeira
+        .patch(`/api/v1/staff/${coordinator.id}`)
+        .set('If-Match', await versionOfUser(coordinator.id))
+        .send({ active: false })
+        .expect(200);
+
+      const me = await cast.limeira.get('/api/v1/auth/me').expect(200);
+      const view = await cast.limeira
+        .get(`/api/v1/projects/${project.id}`)
+        .expect(200);
+      expect(record(bodyOf(view).coordLimeira).id).toBe(bodyOf(me).id);
+      // The project is still writable: a database guard refuses any update when the coordinator is inactive.
+      await cast.limeira
+        .post(`/api/v1/projects/${project.id}/cancel`)
+        .send({ reason: 'Teste' })
+        .expect(200);
+    });
+
+    it('leaves the client without a coordinator, to be named again, when the coordinator is deactivated', async () => {
+      const project = await startedProject(cast);
+      const domain: { email_domain: string }[] = await dataSource.query(
+        'SELECT email_domain FROM clients WHERE id = $1',
+        [cast.clientId],
+      );
+      const coordinator = await world.clientPerson(
+        cast.limeira,
+        {
+          id: cast.clientId,
+          domain: text(domain[0]?.email_domain),
+        },
+        'staff',
+      );
+      const url = `/api/v1/projects/${project.id}`;
+      await cast.master.agent
+        .put(`${url}/assignments/${coordinator.id}`)
+        .send({ role: 'coord' })
+        .expect(200);
+
+      await cast.master.agent
+        .patch(`/api/v1/people/${coordinator.id}`)
+        .set('If-Match', await versionOfUser(coordinator.id))
+        .send({ active: false })
+        .expect(200);
+
+      const view = await cast.master.agent.get(url).expect(200);
+      expect(bodyOf(view).coordClient).toBeNull();
+      const named = await cast.master.agent
+        .put(`${url}/assignments/${cast.staff.id}`)
+        .send({ role: 'coord' })
+        .expect(200);
+      expect(record(bodyOf(named).coordClient).id).toBe(cast.staff.id);
+    });
+  });
+
   describe('cancelling (RN-PRJ-04, RN-PRJ-07)', () => {
     it('is done by the Limeira master with a reason, archives the project and ends every write', async () => {
       const project = await startedProject(cast);

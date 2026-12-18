@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DataSource } from 'typeorm';
-import { addBusinessDays, toBusinessDate } from '@domain';
+import { addBusinessDays, addDays, toBusinessDate } from '@domain';
 import { Test } from '@nestjs/testing';
 import { configureApp } from '@common';
 import {
@@ -267,6 +267,24 @@ describe('Scheduled jobs, reminders and pendings (e2e, M12)', () => {
         `SELECT key FROM rate_limit_hits`,
       );
       expect(left.map((row) => row.key)).toEqual(['recent']);
+    });
+  });
+
+  describe('schedule: the client wait (spec 18.3.4)', () => {
+    it('counts an approval the client let expire as the client wait, not as Limeira delay', async () => {
+      const project = await sharedConceptual();
+      const url = `/api/v1/projects/${project.id}/schedule`;
+      const onTime = await cast.master.agent.get(url).expect(200);
+      expect(bodyOf(onTime).clientWaitBusinessDays).toBe(0);
+      await dataSource.query(
+        `UPDATE project_phases SET approval_due_on = $2 WHERE project_id = $1 AND phase = 'conceptual'`,
+        [project.id, addDays(today(), -14)],
+      );
+
+      const late = await cast.master.agent.get(url).expect(200);
+
+      expect(bodyOf(late).paused).toBe(false);
+      expect(bodyOf(late).clientWaitBusinessDays).toBeGreaterThan(0);
     });
   });
 

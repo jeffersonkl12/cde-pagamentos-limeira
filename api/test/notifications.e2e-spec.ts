@@ -14,6 +14,7 @@ import { bodyOf, itemsOf, list, record } from './support/json';
 import { World, unique } from './support/world';
 
 interface Hook {
+  readonly url: string;
   readonly headers: IncomingHttpHeaders;
   readonly body: string;
 }
@@ -31,6 +32,7 @@ describe('Outbox delivery and the bell (e2e, M12)', () => {
   const sent: MailMessage[] = [];
   const mail = { sent, failFor: new Set<string>() };
   let hookStatus = 200;
+  let hookRedirect: string | null = null;
 
   const fakeMailer = {
     enabled: true,
@@ -49,9 +51,16 @@ describe('Outbox delivery and the bell (e2e, M12)', () => {
       request.on('data', (chunk: Buffer) => chunks.push(chunk));
       request.on('end', () => {
         hooks.push({
+          url: request.url ?? '',
           headers: request.headers,
           body: Buffer.concat(chunks).toString('utf8'),
         });
+        if (hookRedirect !== null) {
+          response.statusCode = 302;
+          response.setHeader('Location', hookRedirect);
+          response.end();
+          return;
+        }
         response.statusCode = hookStatus;
         response.end('{}');
       });
@@ -249,6 +258,30 @@ describe('Outbox delivery and the bell (e2e, M12)', () => {
       expect(
         events.some((event) => String(event.type).startsWith('login')),
       ).toBe(false);
+    });
+
+    it('does not follow a redirect, so the shared secret never travels to another address', async () => {
+      await drain();
+      await cast.limeira
+        .post('/api/v1/staff')
+        .send({
+          name: 'Redirect Person',
+          email: `redirect-${unique()}@${world.companyDomain}`,
+          role: 'staff',
+          canAddPeople: false,
+        })
+        .expect(201);
+      hooks.length = 0;
+      hookRedirect = '/elsewhere';
+
+      try {
+        const result = await dispatcher.dispatch(500);
+
+        expect(result.failed).toBeGreaterThan(0);
+        expect(hooks.map((hook) => hook.url)).toEqual(['/hook']);
+      } finally {
+        hookRedirect = null;
+      }
     });
 
     it('keeps the events when n8n is down and sends them once it is back', async () => {

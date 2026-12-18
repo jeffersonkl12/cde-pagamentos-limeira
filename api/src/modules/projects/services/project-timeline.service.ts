@@ -6,11 +6,15 @@ import {
   Clock,
   StagePhase,
   TimelineRow,
+  addDays,
+  approvalDeadline,
   buildTimeline,
   isApprovalPhase,
   waitedBusinessDays,
 } from '@domain';
-import type { StageFacts } from '@domain';
+import type { ApprovalPhase, Interval, StageFacts } from '@domain';
+import type { EntityManager } from 'typeorm';
+import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectAccessService } from './project-access.service';
 import { PaymentStateService } from './payment-state.service';
 import { WaitingService } from './waiting.service';
@@ -83,12 +87,44 @@ export class ProjectTimelineService {
     response.paused = pauses.some(
       (interval) => interval.from <= today && today < interval.to,
     );
+    // Both kinds of client wait can overlap: the union is counted, never the sum (spec 18.3.3).
+    const overdue = await this.overdueApprovals(manager, project, today);
     response.clientWaitBusinessDays = waitedBusinessDays(
-      pauses,
+      [...pauses, ...overdue],
       PAUSE_COUNTING_START,
       today,
     );
     return response;
+  }
+
+  /**
+   * The days after the client's approval deadline, counting what Limeira made the
+   * client wait, while nothing was answered (spec 18.3.4: "aprovação vencida").
+   * A refused revision stops the client's clock until Limeira shares a new one.
+   */
+  private async overdueApprovals(
+    manager: EntityManager,
+    project: ProjectEntity,
+    today: string,
+  ): Promise<Interval[]> {
+    const rows: { phase: ApprovalPhase; approval_due_on: string }[] =
+      await manager.query(
+        `SELECT phase, approval_due_on::text FROM project_phases
+          WHERE project_id = $1 AND approved_at IS NULL AND approval_due_on IS NOT NULL
+            AND response_action IS DISTINCT FROM 'refuse'`,
+        [project.id],
+      );
+    const intervals: Interval[] = [];
+    for (const row of rows) {
+      const wait = await this.waiting.limeiraWait(manager, project, row.phase);
+      const dueOn = approvalDeadline(row.approval_due_on, 0, wait);
+      const from = addDays(dueOn, 1);
+      const to = addDays(today, 1);
+      if (from < to) {
+        intervals.push({ from, to });
+      }
+    }
+    return intervals;
   }
 
   /** The days the client waited for Limeira on the notes of the stage in progress (spec 18.3.3). */

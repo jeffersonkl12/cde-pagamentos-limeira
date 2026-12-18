@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { AuditService } from '@audit';
 import {
   DomainError,
@@ -14,11 +14,12 @@ import { AppConfig } from '@config';
 import { TransactionService } from '@database';
 import { Actor, emailDomain } from '@domain';
 import { InvitationService, SessionService, UserEntity } from '@identity';
+import { ProjectLogService } from '@projects';
 import { CreateStaffDto } from '../dto/create-staff.dto';
 import { UpdateStaffDto } from '../dto/update-staff.dto';
 import { UserResponse } from '../dto/user-response.dto';
 import { translateDatabaseError } from './unique-conflicts';
-import { refuseMeaninglessFlag } from './user-rules';
+import { mayCoordinate, refuseMeaninglessFlag } from './user-rules';
 
 const USER_UNIQUES = [
   { constraint: 'users_email_key', field: 'email', rule: 'RN-CAD-08' },
@@ -36,6 +37,7 @@ export class StaffService {
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
     private readonly config: AppConfig,
+    private readonly projectLog: ProjectLogService,
   ) {}
 
   async list(query: PageQuery): Promise<Page<UserResponse>> {
@@ -156,6 +158,9 @@ export class StaffService {
         user.invitationExpiresAt = null;
       }
       await manager.save(user);
+      if (!mayCoordinate(role, active)) {
+        await this.handCoordinationOver(manager, actor, user.id);
+      }
 
       if (!active) {
         // Deactivating ends every session of the person (spec RF-ACE-06, RN-CAD-07).
@@ -175,5 +180,32 @@ export class StaffService {
         .findOneByOrFail({ id: user.id });
       return UserResponse.from(saved);
     });
+  }
+
+  /**
+   * A person who can no longer coordinate leaves their projects to the master
+   * who made the change, in the same transaction (spec RN-CAD-05). A project
+   * with an inactive coordinator would also refuse every later update.
+   */
+  private async handCoordinationOver(
+    manager: EntityManager,
+    actor: Actor,
+    userId: string,
+  ): Promise<void> {
+    // The CTE makes the driver return plain rows: a bare UPDATE ... RETURNING comes back as [rows, count].
+    const moved: { id: string }[] = await manager.query(
+      `WITH moved AS (UPDATE projects SET coord_limeira_id = $2 WHERE coord_limeira_id = $1 RETURNING id)
+       SELECT id FROM moved`,
+      [userId, actor.id],
+    );
+    for (const project of moved) {
+      await this.projectLog.record(
+        manager,
+        project.id,
+        actor,
+        'permission',
+        'Limeira coordination passed to the master',
+      );
+    }
   }
 }

@@ -22,6 +22,8 @@ export class WebhookSender {
         'X-CDE-Assinatura': signBody(body, settings.secret),
       },
       body,
+      // A redirect would carry the shared secret header to whatever address answers.
+      redirect: 'error',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {

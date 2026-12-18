@@ -46,6 +46,16 @@ export class ConversionQueue {
    * several converters work side by side.
    */
   async claim(): Promise<ClaimedConversion | null> {
+    // A converter killed every time it opens this model (out of memory) never reaches `fail`:
+    // without this, the abandoned run would be taken again forever.
+    await this.dataSource.query(
+      `UPDATE model_conversions
+          SET status = 'failed', finished_at = now(),
+              last_error = 'The converter stopped while working on this model too many times'
+        WHERE status = 'running' AND attempts >= $2
+          AND started_at < now() - make_interval(mins => $1)`,
+      [STALE_RUN_MINUTES, CONVERSION_MAX_ATTEMPTS],
+    );
     const rows: ClaimedRow[] = await this.dataSource.query(
       `WITH next AS (
          SELECT c.file_id FROM model_conversions c JOIN files f ON f.id = c.file_id

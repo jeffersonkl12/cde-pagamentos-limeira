@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { AuditService } from '@audit';
 import {
   DomainError,
@@ -13,12 +13,13 @@ import {
 import { TransactionService } from '@database';
 import { Actor, can, emailDomain } from '@domain';
 import { InvitationService, SessionService, UserEntity } from '@identity';
+import { ProjectLogService } from '@projects';
 import { CreatePersonDto } from '../dto/create-person.dto';
 import { UpdatePersonDto } from '../dto/update-person.dto';
 import { UserResponse } from '../dto/user-response.dto';
 import { ClientEntity } from '../entities/client.entity';
 import { translateDatabaseError } from './unique-conflicts';
-import { refuseMeaninglessFlag } from './user-rules';
+import { mayCoordinate, refuseMeaninglessFlag } from './user-rules';
 
 const USER_UNIQUES = [
   { constraint: 'users_email_key', field: 'email', rule: 'RN-CAD-08' },
@@ -36,6 +37,7 @@ export class PeopleService {
     private readonly invitations: InvitationService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly projectLog: ProjectLogService,
   ) {}
 
   async list(clientId: string, query: PageQuery): Promise<Page<UserResponse>> {
@@ -178,6 +180,9 @@ export class PeopleService {
         user.invitationExpiresAt = null;
       }
       await manager.save(user);
+      if (!mayCoordinate(role, active)) {
+        await this.dropCoordination(manager, actor, user.id);
+      }
 
       if (!active) {
         await this.sessions.revokeAllOf(manager, user.id);
@@ -197,5 +202,32 @@ export class PeopleService {
         .findOneByOrFail({ id: user.id });
       return UserResponse.from(saved);
     });
+  }
+  /**
+   * A person who can no longer coordinate stops being the coordinator of their
+   * projects; the client master names another (spec RN-CAD-06, "coordenador a
+   * indicar"). Leaving the stale row would block naming a new one: the database
+   * refuses to touch an assignment of an inactive person.
+   */
+  private async dropCoordination(
+    manager: EntityManager,
+    actor: Actor,
+    userId: string,
+  ): Promise<void> {
+    // The CTE makes the driver return plain rows: a bare DELETE ... RETURNING comes back as [rows, count].
+    const dropped: { project_id: string }[] = await manager.query(
+      `WITH gone AS (DELETE FROM project_assignments WHERE user_id = $1 AND role = 'coord' RETURNING project_id)
+       SELECT project_id FROM gone`,
+      [userId],
+    );
+    for (const project of dropped) {
+      await this.projectLog.record(
+        manager,
+        project.project_id,
+        actor,
+        'permission',
+        'Client coordinator removed: to be named again',
+      );
+    }
   }
 }
