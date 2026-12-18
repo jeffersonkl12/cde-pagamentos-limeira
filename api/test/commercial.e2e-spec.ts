@@ -105,6 +105,9 @@ describe('Commercial: requests, proposals and contracting (e2e)', () => {
       .post(`/api/v1/proposals/${id}/contract/send`)
       .expect(200);
     for (const signatory of list(bodyOf(sent).signatories).map(record)) {
+      if (signatory.signedAt !== null) {
+        continue;
+      }
       await scenario.limeira
         .post(
           `/api/v1/proposals/${id}/contract/signatories/${text(signatory.id)}/confirm`,
@@ -581,6 +584,10 @@ describe('Commercial: requests, proposals and contracting (e2e)', () => {
         (item) => record(item).side,
       );
       expect(sides.sort()).toEqual(['client', 'limeira']);
+      // The sender signs by sending; only the client masters are pending (RN-CTR-03).
+      for (const item of list(bodyOf(sent).signatories).map(record)) {
+        expect(item.signedAt === null).toBe(item.side === 'client');
+      }
       const twice = await scenario.limeira.post(url).expect(409);
       expect(errorRule(twice)).toBe('RN-CTR-02');
     });
@@ -637,23 +644,62 @@ describe('Commercial: requests, proposals and contracting (e2e)', () => {
       expect(replies[0]?.n).toBe('1');
     });
 
+    it('refuses a signature or a change request after the deadline until Limeira sends it again (RN-CTR-04)', async () => {
+      const id = await approvedProposal();
+      const base = `/api/v1/proposals/${id}/contract`;
+      const sent = await scenario.limeira.post(`${base}/send`).expect(200);
+      const pending = text(
+        list(bodyOf(sent).signatories)
+          .map(record)
+          .find((item) => item.side === 'client')?.id,
+      );
+      await dataSource.query(
+        `UPDATE contracts SET signature_due_on = '2020-01-01' WHERE proposal_id = $1`,
+        [id],
+      );
+
+      const late = await scenario.limeira
+        .post(`${base}/signatories/${pending}/confirm`)
+        .expect(409);
+      expect(errorRule(late)).toBe('RN-CTR-04');
+      const lateChange = await scenario.master
+        .post(`${base}/request-change`)
+        .send({ text: 'Tarde demais' })
+        .expect(409);
+      expect(errorRule(lateChange)).toBe('RN-CTR-04');
+
+      const resent = await scenario.limeira
+        .post(`${base}/resend`)
+        .send({ reason: 'Novo prazo' })
+        .expect(200);
+      const renewed = text(
+        list(bodyOf(resent).signatories)
+          .map(record)
+          .find((item) => item.side === 'client')?.id,
+      );
+      const signed = await scenario.limeira
+        .post(`${base}/signatories/${renewed}/confirm`)
+        .expect(200);
+      expect(bodyOf(signed).stage).toBe('payment');
+    });
+
     it('releases installment 1 with a charge when everyone has signed (RN-CTR-07, RN-FIN-01)', async () => {
       const id = await approvedProposal();
       const base = `/api/v1/proposals/${id}/contract`;
       const sent = await scenario.limeira.post(`${base}/send`).expect(200);
-      const [first, second] = list(bodyOf(sent).signatories).map((item) =>
-        text(record(item).id),
+      const signatories = list(bodyOf(sent).signatories).map(record);
+      const sender = text(
+        signatories.find((item) => item.side === 'limeira')?.id,
+      );
+      const second = text(
+        signatories.find((item) => item.side === 'client')?.id,
       );
 
       await scenario.master
-        .post(`${base}/signatories/${first}/confirm`)
+        .post(`${base}/signatories/${second}/confirm`)
         .expect(403);
-      const partly = await scenario.limeira
-        .post(`${base}/signatories/${first}/confirm`)
-        .expect(200);
-      expect(bodyOf(partly).stage).toBe('signature');
       const repeat = await scenario.limeira
-        .post(`${base}/signatories/${first}/confirm`)
+        .post(`${base}/signatories/${sender}/confirm`)
         .expect(409);
       expect(errorRule(repeat)).toBe('RN-CTR-07');
       await scenario.limeira

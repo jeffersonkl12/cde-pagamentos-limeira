@@ -95,6 +95,9 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
       await fetchFile(cast.other.master, contractFile).expect(404);
 
       for (const signatory of list(bodyOf(sent).signatories).map(record)) {
+        if (signatory.signedAt !== null) {
+          continue;
+        }
         await cast.limeira
           .post(
             `/api/v1/proposals/${id}/contract/signatories/${text(signatory.id)}/confirm`,

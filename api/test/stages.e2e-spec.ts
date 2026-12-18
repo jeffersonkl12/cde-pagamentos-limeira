@@ -477,6 +477,44 @@ describe('Stages, approvals and replannings (e2e)', () => {
         .expect(403);
     });
 
+    it('refuses to approve a replanning whose stage was concluded in the meantime (RN-PRJ-02)', async () => {
+      const project = await startedProject(cast, { startOn: today() });
+      const body = {
+        reason: 'Site visit moved',
+        ...(await proposal(project, 14)),
+      };
+      const url = `/api/v1/projects/${project.id}/replannings`;
+      const id = text(
+        bodyOf(await cast.limeiraStaff.agent.post(url).send(body).expect(201))
+          .id,
+      );
+      const before: { end_on: string }[] = await dataSource.query(
+        `SELECT end_on::text FROM project_stages WHERE project_id = $1 AND phase = 'delivery'`,
+        [project.id],
+      );
+      await dataSource.query(
+        `UPDATE project_stages SET real_end_on = $2 WHERE project_id = $1 AND phase = 'delivery'`,
+        [project.id, today()],
+      );
+
+      const refused = await cast.limeiraManager.agent
+        .post(`/api/v1/replannings/${id}/decide`)
+        .send({ decision: 'approve' })
+        .expect(409);
+
+      expect(errorRule(refused)).toBe('RN-PRJ-02');
+      const after: { end_on: string }[] = await dataSource.query(
+        `SELECT end_on::text FROM project_stages WHERE project_id = $1 AND phase = 'delivery'`,
+        [project.id],
+      );
+      expect(after[0]?.end_on).toBe(before[0]?.end_on);
+      // The request stays pending, so the manager can still refuse it.
+      await cast.limeiraManager.agent
+        .post(`/api/v1/replannings/${id}/decide`)
+        .send({ decision: 'refuse' })
+        .expect(200);
+    });
+
     it('applies the new dates when the manager approves, and the client acknowledges once', async () => {
       const project = await startedProject(cast, { startOn: today() });
       const body = {

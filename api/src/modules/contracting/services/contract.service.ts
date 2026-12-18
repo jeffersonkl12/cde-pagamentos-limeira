@@ -127,6 +127,7 @@ export class ContractService {
       );
       const contract = await this.contracting.lockContract(manager, id);
       this.requireSigning(contract);
+      this.requireWithinDeadline(contract);
       if (contract.changeRequest !== null) {
         throw new DomainError('conflict', { rule: 'RN-CTR-04' });
       }
@@ -165,6 +166,7 @@ export class ContractService {
       );
       const contract = await this.contracting.lockContract(manager, id);
       this.requireSigning(contract);
+      this.requireWithinDeadline(contract);
       if (contract.changeRequest !== null) {
         throw new DomainError('conflict', { rule: 'RN-CTR-04' });
       }
@@ -232,7 +234,23 @@ export class ContractService {
     }
   }
 
-  /** Writes version `n` with the signatories of today: the sender and every active client master (spec RN-CTR-03). */
+  /**
+   * Past the signature deadline nobody on the client side signs or asks for a
+   * change; Limeira sends the contract again with a new deadline (spec RN-CTR-04).
+   */
+  private requireWithinDeadline(contract: ContractEntity): void {
+    if (
+      contract.signatureDueOn !== null &&
+      this.clock.today() > contract.signatureDueOn
+    ) {
+      throw new DomainError('conflict', { rule: 'RN-CTR-04' });
+    }
+  }
+
+  /**
+   * Writes version `n` with the signatories of today: the sender, who signs by
+   * sending, and every active client master (spec RN-CTR-03).
+   */
   private async publishVersion(
     manager: EntityManager,
     proposal: ProposalEntity,
@@ -256,10 +274,12 @@ export class ContractService {
       });
     }
     await manager.query(
-      `INSERT INTO contract_signatories (proposal_id, version_n, user_id, name, email, side)
-       SELECT $1, $2, u.id, u.name, u.email, u.side FROM users u
+      `INSERT INTO contract_signatories (proposal_id, version_n, user_id, name, email, side, signed_at)
+       SELECT $1, $2, u.id, u.name, u.email, u.side,
+              CASE WHEN u.id = $3 THEN $5::timestamptz END
+         FROM users u
         WHERE u.id = $3 OR (u.client_id = $4 AND u.role = 'master' AND u.active)`,
-      [proposal.id, n, actor.id, proposal.clientId],
+      [proposal.id, n, actor.id, proposal.clientId, this.clock.now()],
     );
     contract.sentAt = this.clock.now();
     contract.signatureDueOn = addBusinessDays(

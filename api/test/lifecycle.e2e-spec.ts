@@ -172,6 +172,9 @@ describe('Project lifecycle, from request to archive (T-E2E)', () => {
       .post(`${proposal()}/contract/send`)
       .expect(200);
     for (const signatory of list(bodyOf(sent).signatories).map(record)) {
+      if (signatory.signedAt !== null) {
+        continue;
+      }
       await cast.limeira
         .post(
           `${proposal()}/contract/signatories/${text(signatory.id)}/confirm`,

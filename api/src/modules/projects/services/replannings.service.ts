@@ -170,6 +170,7 @@ export class ReplanningsService {
       const row = await this.lockPending(manager, replanningId);
       const approve = input.decision === 'approve';
       if (approve) {
+        await this.requireStillApplicable(manager, projectId, row.stages);
         await this.applyDates(manager, projectId, row.stages);
       }
       await manager.query(
@@ -317,6 +318,36 @@ export class ReplanningsService {
     const last = current[current.length - 1];
     const changed = stages.find((stage) => stage.phase === last?.phase);
     return changed?.newEndOn ?? last?.end_on ?? '';
+  }
+
+  /**
+   * The request was checked when it was made, but days can pass before it is
+   * decided. A stage approved in the meantime keeps its planned dates (they
+   * measure its delay, RN-PRJ-02), and a final delivery that is now in the past
+   * is refused like it would have been at the request (RN-PRJ-03). The manager
+   * refuses it and the coordinator proposes again.
+   */
+  private async requireStillApplicable(
+    manager: EntityManager,
+    projectId: string,
+    stages: StoredStage[],
+  ): Promise<void> {
+    const current: StageRow[] = await manager.query(
+      `SELECT phase, start_on::text, end_on::text, real_end_on::text
+         FROM project_stages WHERE project_id = $1 ORDER BY ord`,
+      [projectId],
+    );
+    const concluded = stages.some((stage) =>
+      current.some(
+        (row) => row.phase === stage.phase && row.real_end_on !== null,
+      ),
+    );
+    if (concluded) {
+      throw new DomainError('conflict', { rule: 'RN-PRJ-02' });
+    }
+    if (this.finalEnd(current, stages) < this.clock.today()) {
+      throw new DomainError('conflict', { rule: 'RN-PRJ-03' });
+    }
   }
 
   /** The planned dates move only here, with the guard of the stage table opened for this transaction (spec RN-PRJ-02). */

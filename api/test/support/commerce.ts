@@ -74,6 +74,9 @@ export async function proposalReadyToStart(
     .post(`/api/v1/proposals/${id}/contract/send`)
     .expect(200);
   for (const signatory of list(bodyOf(sent).signatories).map(record)) {
+    if (signatory.signedAt !== null) {
+      continue;
+    }
     await cast.limeira
       .post(
         `/api/v1/proposals/${id}/contract/signatories/${text(signatory.id)}/confirm`,
