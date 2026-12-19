@@ -1,0 +1,2 @@
+# Keep LF on Windows checkouts: Biome, .editorconfig and the Docker builds expect it.
+* text=auto eol=lf

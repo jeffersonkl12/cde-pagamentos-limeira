@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+.git
+.env
+.env.*
+npm-debug.log*
+Dockerfile
+.dockerignore
+nginx.conf
+docs
+*.md
+.agents
+.claude
+.vscode
+skills-lock.json

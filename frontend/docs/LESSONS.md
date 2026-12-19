@@ -1,0 +1,109 @@
+# LESSONS — Known Problems of the `frontend` service
+
+Relevant problems already found and how they were solved. Read this before implementing something related.
+
+- Add an entry only after the developer approves it.
+- Record significant problems and non-obvious causes, not typos.
+- Newest entries go first. Update an existing entry instead of duplicating it.
+- Write in English.
+- Problems of the repository, Compose or other services live in the `docs/LESSONS.md` of the repository root or of that service.
+
+## Entry template
+
+```md
+## Short title of the problem
+
+- **Status:** Resolved | Pending
+- **Description:** what happened and why.
+- **Resolution:** what to do.
+```
+
+---
+
+## Windows checkouts turn the files into CRLF and Biome fails
+
+- **Status:** Resolved
+- **Description:** with `core.autocrlf=true` (the Git for Windows default) the working tree has CRLF line endings. `bun run lint` then reports a formatting error on almost every file, and the Docker build copies the CRLF files into the image.
+- **Resolution:** `frontend/.gitattributes` sets `* text=auto eol=lf`, so every checkout uses LF. If files were checked out before the rule, re-checkout them (or convert them to LF) once.
+
+## Google Fonts breaks the strict CSP and leaks the visitor's address
+
+- **Status:** Resolved
+- **Description:** the project first loaded Inter from `fonts.googleapis.com`. The portal is served with `default-src 'self'` (`nginx.conf`), which blocks it, and allowing it would send every client's IP address to a third party.
+- **Resolution:** Inter is self-hosted with `@fontsource-variable/inter`; the font family is `"Inter Variable"` in `src/style.css`. Do not add an external stylesheet, font or script: change the CSP deliberately instead (RULER section 15).
+
+## Biome does not re-include a folder after ignoring the parent directory
+
+- **Status:** Resolved
+- **Description:** `"!src/components/ui"` followed by `"src/components/ui/typography/**"` kept ignoring the subfolder, without a warning.
+- **Resolution:** use `"!src/components/ui/*"` and then `"src/components/ui/<name>"`. Check that the file count of `bun run lint` went up.
+
+## Lenis scrolls the page behind modals
+
+- **Status:** Resolved
+- **Description:** Reka UI locks the scroll with `overflow: hidden` on `body`, but Lenis ignores the lock and scrolls the background while a dialog is open.
+- **Resolution:** the `prevent` option in `src/boot/lenis.boot.ts`. Do not remove it; `allowNestedScroll` keeps the inner scroll of overlays.
+
+## Biome flags as unused what only appears in the `<template>`
+
+- **Status:** Resolved
+- **Description:** without full Vue support, an autofix may delete component imports.
+- **Resolution:** keep `html.experimentalFullSupportEnabled: true` in `biome.json`. Because it is experimental, review the diff after `lint:fix`.
+
+## A Biome override replaces the `noRestrictedImports` options
+
+- **Status:** Resolved
+- **Description:** the block of each layer in `overrides` does not inherit the global patterns (`@/` and `../`).
+- **Resolution:** when creating or changing an override, repeat the global patterns inside it.
+
+## Build fails in `CarouselContent.vue` (TS6133)
+
+- **Status:** Resolved
+- **Description:** the shadcn-vue registry file uses `ref="carouselRef"` and `vue-tsc`, with `noUnusedLocals`, reports `carouselRef` as unused, which breaks `bun run build`.
+- **Resolution:** replace it with a ref function. `shadcn-vue add --overwrite` undoes the fix: reapply it in that case.
+
+```vue
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+
+const { carouselRef, orientation } = useCarousel()
+
+function setCarouselRef(element: Element | ComponentPublicInstance | null): void {
+  carouselRef.value = element instanceof HTMLElement ? element : undefined
+}
+</script>
+
+<template>
+  <div :ref="setCarouselRef">
+</template>
+```
+
+## Vite demo CSS conflicts with the theme
+
+- **Status:** Resolved
+- **Description:** the starter styles beat the Tailwind classes, centered the text, mixed light and dark themes and kept the Inter font from being applied.
+- **Resolution:** `src/style.css` keeps only tokens, base and typography. Dark mode depends on the `.dark` class on `html`; do not follow `prefers-color-scheme` in loose CSS.
+
+## `cn()` removes typography tokens with the `text-` prefix
+
+- **Status:** Resolved (naming rule)
+- **Description:** `cn('text-title-sm', 'text-muted-foreground')` returns only `text-muted-foreground`, because the custom name is treated as a color.
+- **Resolution:** create them with `@utility` and without the prefix (`title-sm`, `body-sm`).
+
+## The `@types` alias breaks the build (TS6137)
+
+- **Status:** Resolved (naming rule)
+- **Description:** TypeScript reserves `@types/...` for declaration packages.
+- **Resolution:** use the `@typings` alias for `src/types/`.
+
+## `shadcn-vue add --all` does not install every dependency
+
+- **Status:** Resolved
+- **Description:** `chart` and `calendar` import packages that the CLI did not add to `package.json`.
+- **Resolution:** `bun add @unovis/vue @unovis/ts @internationalized/date`. After adding components, run `bun run build`.
+
+## Tailwind and the `@` alias missing in Vite
+
+- **Status:** Resolved
+- **Description:** `vite.config.ts` had neither the `@tailwindcss/vite` plugin nor the `@` alias; components were neither styled nor resolved.
+- **Resolution:** register `tailwindcss()` in `plugins`. Aliases live in `tsconfig.paths.json`, read by Vite with `resolve.tsconfigPaths: true`; do not duplicate them in `resolve.alias`.
