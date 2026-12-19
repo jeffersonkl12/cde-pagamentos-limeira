@@ -1,7 +1,7 @@
 # RULER — Repository Rules for AI Agents
 
 Mandatory rules for any AI agent (Claude, Cursor, Copilot, etc.) working on this repository.
-This is a multi-container backend: **each top-level folder is one container**. This file covers what is shared by all of them (layout, Docker Compose, environment, git). Rules for the code inside a service live in that service's own `docs/RULER.md`.
+This is a multi-container repository (back end and front end): **each top-level folder is one container**. This file covers what is shared by all of them (layout, Docker Compose, environment, git). Rules for the code inside a service live in that service's own `docs/RULER.md`.
 
 ## 0. Core rules
 
@@ -45,6 +45,7 @@ Keep this table up to date when a service is added or removed.
 | Folder | Stack | Role | Port inside the container |
 | --- | --- | --- | --- |
 | `api` | NestJS 11, Node 24, TypeScript | HTTP API | `38201` |
+| `frontend` | Vue 3, Vite 8, TypeScript, Bun, nginx | The portal: a single-page app served as static files. Same origin as the `api`: Traefik sends `/api/v1`, `/leitor` and `/health` to the `api` and everything else here | `38301` |
 | `reader` (build only) | Vite 7, TypeScript, That Open Engine | IFC viewer, static bundle served by `api` under `/leitor/`; exported with `docker build --target dist` | none |
 | `db` (infrastructure) | PostgreSQL 17 | Relational database, `internal` data network only | `54871` |
 | `migrate` (one-shot) | same image as `api` | Applies migrations with the DDL role, then exits | none |
@@ -132,9 +133,9 @@ Then run the checks listed in the `docs/RULER.md` of each service you changed. I
 
 When you find a significant bug or error (wrong behavior, data or security risk, build or runtime failure, or a non-obvious cause), **ask the user whether to record it**. Cross-service and infrastructure lessons go in `docs/LESSONS.md`; lessons about one service go in that service's `docs/LESSONS.md`. Do not write without approval. Use the entry template at the top of the file.
 
-## 10. Project context (CDE back-end)
+## 10. Project context (CDE back end and front end)
 
-This repository is the back-end of the Limeira Engenharia CDE portal (client area, proposals, contracts, projects, files).
+This repository holds the back end (`api` and its workers) and the front end (`frontend`) of the Limeira Engenharia CDE portal (client area, proposals, contracts, projects, files). The `frontend` has its own stack and rules in `frontend/docs/RULER.md` (ADR 0003).
 
 - **Requirements:** `docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md` (pt-BR). Before implementing a domain feature, read the sections it covers (functional requirements, business rules `RN-*`, data model, API contract). Do not invent business rules: when the spec is silent, apply its default, record the assumption in `docs/SUPOSICOES.md`, and ask when it matters.
 - **Pilot (read-only reference):** the existing implementation is in `../cde-backend/` (outside this repository). Use it to understand current behavior; never copy code from it, and never edit it.

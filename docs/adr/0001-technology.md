@@ -11,6 +11,7 @@
 3. **Origin:** the layout comes from the `template-api-v1` repository (NestJS template adapted to the container-per-folder concept).
 4. **Environment:** Docker and Traefik on the existing VPS, as required by the spec (section 13). Production Compose labels live in `compose.prod.yaml`.
 5. **Naming language (decided 2026-12-16):** code, identifiers, database, API paths and environment variables are in **English**. Portuguese business terms from the spec are mapped in `docs/GLOSSARY.md`; a term must be added there before it is used in code. The spec's Portuguese names (for example `propostas`, `DOMINIO`) are illustrative, not binding.
+6. **Front end:** decided in ADR 0003 (Vue 3 and Bun, in `frontend/`, served by nginx on the same origin as the `api`).
 
 ## Consequences
 
