@@ -17,7 +17,9 @@ services:
     environment:
       NODE_ENV: development
       APP_ENV: development
-      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      # The portal's address, not the api's: the browser sends it as `Origin`, which the CSRF check compares
+      # with PUBLIC_URL (spec SEG-04), and the invitation e-mail links to it (`/definir-senha`).
+      PUBLIC_URL: http://127.0.0.1:${FRONTEND_HOST_PORT:-38301}
       COOKIE_SECURE: "false"
       SMTP_HOST: mailpit
       SMTP_PORT: "35025"
@@ -39,7 +41,7 @@ services:
     environment:
       NODE_ENV: development
       APP_ENV: development
-      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      PUBLIC_URL: http://127.0.0.1:${FRONTEND_HOST_PORT:-38301}
       COOKIE_SECURE: "false"
       SMTP_HOST: mailpit
       SMTP_PORT: "35025"
@@ -55,10 +57,36 @@ services:
     environment:
       NODE_ENV: development
       APP_ENV: development
-      PUBLIC_URL: http://127.0.0.1:${API_HOST_PORT:-38201}
+      PUBLIC_URL: http://127.0.0.1:${FRONTEND_HOST_PORT:-38301}
       COOKIE_SECURE: "false"
     volumes:
       - ./api/src:/app/src
+
+  # Vite dev server with hot reload. It forwards /api and /leitor to the api, so the browser stays on one origin,
+  # exactly as behind Traefik in production. Open http://127.0.0.1:38301.
+  frontend:
+    build:
+      target: dev
+    init: true
+    read_only: false
+    environment:
+      NODE_ENV: development
+      TZ: America/Sao_Paulo
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+      API_PROXY_TARGET: http://api:${API_PORT:-38201}
+      # Bind mounts from Windows and macOS hosts emit no file events, so Vite polls.
+      WATCH_POLLING: "true"
+    ports:
+      # Bound to loopback only.
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-38301}:38301"
+    volumes:
+      # Only the sources are mounted, so node_modules stays the one built into the image.
+      # Changes to package.json, bun.lock, index.html, vite.config.ts, tsconfig or the Dockerfile need `docker compose build frontend`.
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    depends_on:
+      api:
+        condition: service_healthy
 
   # A mailbox that catches every e-mail the system sends while developing (never used in production).
   # Open http://127.0.0.1:38025 to read them.

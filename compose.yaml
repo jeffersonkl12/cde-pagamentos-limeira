@@ -5,10 +5,10 @@
 #
 # Network layout (nothing here is published to the host; see the override and prod files):
 #   data      internal-only bridge (no internet): db, migrate, api, converter (profile `ifc`)
-#   internal  service-to-service plus outbound access (SMTP, webhooks): api, clamav (profile `scan`)
-#   proxy     external, production only: api, so that Traefik can reach it
+#   internal  service-to-service plus outbound access (SMTP, webhooks): api, frontend, clamav (profile `scan`)
+#   proxy     external, production only: api and frontend, so that Traefik can reach them
 # Ports are deliberately uncommon so they do not collide with other stacks or Docker Desktop:
-#   api 38201 (+ 38202 for /metrics, internal only), postgres 54871 (all are in-container ports).
+#   api 38201 (+ 38202 for /metrics, internal only), frontend 38301, postgres 54871 (all are in-container ports).
 name: ${COMPOSE_PROJECT_NAME:-backend}
 
 x-api-image: &api-image
@@ -205,6 +205,21 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  # The portal front end (see frontend/docs/RULER.md): nginx serving the static Vite build. No application code
+  # and no data run here. The browser reaches the api on the same origin, through the reverse proxy (production)
+  # or the Vite dev server (compose.override.yaml), so the container needs no database and no api address.
+  frontend:
+    logging: *logging
+    build:
+      context: ./frontend
+      target: runtime
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+    image: ${COMPOSE_PROJECT_NAME:-backend}-frontend:local
+    <<: *hardening
+    restart: unless-stopped
+    networks: [internal]
 
 networks:
   data:
