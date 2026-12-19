@@ -43,10 +43,30 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
-      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.rule=Host(`${DOMAIN:?DOMAIN is required in production}`)
+      # One domain, one origin: the api answers only its own paths and everything else is the portal (see `frontend`).
+      # `/health` stays here because the external monitor and the runbooks call it on the domain.
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.rule=Host(`${DOMAIN:?DOMAIN is required in production}`) && (PathPrefix(`/api/v1`) || PathPrefix(`/leitor`) || Path(`/health`))
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.priority=100
       - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.entrypoints=${TRAEFIK_ENTRYPOINT:?TRAEFIK_ENTRYPOINT is required in production}
       - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:?TRAEFIK_CERTRESOLVER is required in production}
       - traefik.http.services.${COMPOSE_PROJECT_NAME:-backend}-api.loadbalancer.server.port=${API_PORT:-38201}
+
+  # The portal: a catch-all for the domain, so the api router above must keep the higher priority.
+  frontend:
+    mem_limit: ${FRONTEND_MEM_LIMIT:-128m}
+    networks:
+      internal: {}
+      proxy:
+        # Unique alias, for the same reason as the api's.
+        aliases: ["${COMPOSE_PROJECT_NAME:-backend}-frontend"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-frontend.rule=Host(`${DOMAIN:?DOMAIN is required in production}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-frontend.priority=1
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-frontend.entrypoints=${TRAEFIK_ENTRYPOINT:?TRAEFIK_ENTRYPOINT is required in production}
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-backend}-frontend.tls.certresolver=${TRAEFIK_CERTRESOLVER:?TRAEFIK_CERTRESOLVER is required in production}
+      - traefik.http.services.${COMPOSE_PROJECT_NAME:-backend}-frontend.loadbalancer.server.port=38301
 
 networks:
   proxy:

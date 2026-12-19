@@ -1,0 +1,234 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!src/components/ui/*",
+      "src/components/ui/typography",
+      "!src/lib",
+      "!.agents",
+      "!.claude",
+      "!docs",
+      "!public",
+      "!**/*.md",
+      "!**/*.svg",
+      "!skills-lock.json"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "tailwind": {
+    "stylesheet": "./src/style.css"
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "warn"
+      },
+      "style": {
+        "noEnum": "error",
+        "noNamespace": "error",
+        "noNonNullAssertion": "error",
+        "noParameterProperties": "error",
+        "useImportType": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["@/**"],
+                "message": "Use the folder alias (@services, @components, ...) instead of @/."
+              },
+              {
+                "group": ["../**"],
+                "message": "Use a folder alias instead of a parent relative path."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noTsIgnore": "error"
+      },
+      "nursery": {
+        "noTailwindArbitraryValue": {
+          "level": "error",
+          "options": {
+            "allowedCategories": ["spacing", "layout"]
+          }
+        },
+        "noTailwindConflictingClasses": "error",
+        "noTailwindRawColors": "error",
+        "useTailwindSortedClasses": {
+          "level": "warn",
+          "fix": "safe"
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/**"],
+                    "message": "Use the folder alias (@services, @components, ...) instead of @/."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use a folder alias instead of a parent relative path."
+                  },
+                  {
+                    "group": ["@services/**", "@stores/**", "@boot/**", "axios"],
+                    "message": "Components only render: receive props and emit events."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/composables/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/**"],
+                    "message": "Use the folder alias (@services, @components, ...) instead of @/."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use a folder alias instead of a parent relative path."
+                  },
+                  {
+                    "group": ["@components/**", "@boot/http.boot", "axios"],
+                    "message": "Composables orchestrate: requests belong in services."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/services/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/**"],
+                    "message": "Use the folder alias (@services, @components, ...) instead of @/."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use a folder alias instead of a parent relative path."
+                  },
+                  {
+                    "group": [
+                      "vue",
+                      "pinia",
+                      "@vueuse/**",
+                      "@stores/**",
+                      "@composables/**",
+                      "@components/**"
+                    ],
+                    "message": "Services are plain TypeScript."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/utils/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/**"],
+                    "message": "Use the folder alias (@services, @components, ...) instead of @/."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use a folder alias instead of a parent relative path."
+                  },
+                  {
+                    "group": [
+                      "vue",
+                      "pinia",
+                      "@stores/**",
+                      "@services/**",
+                      "@composables/**",
+                      "@components/**"
+                    ],
+                    "message": "Utils are pure and generic."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}
