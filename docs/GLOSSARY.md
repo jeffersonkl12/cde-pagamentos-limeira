@@ -217,3 +217,15 @@ The specification (`docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md`) is written in p
 | Período de carência | `grace period` | The days (`MFA_GRACE_DAYS`) a Limeira master or manager may sign in without a second factor |
 | Sessão só de cadastro | `setup-only session` | A session that may only set the second factor up, for a mandatory person past the grace period |
 | Métricas | `metrics` | The Prometheus figures read on the internal port `METRICS_PORT` |
+
+## Portal screens (front end)
+
+| pt-BR (UI) | Identifier | Meaning |
+| --- | --- | --- |
+| Início | `home` | The first screen: what the person has to do now, their projects and recent notices |
+| Tarefa / "O que fazer agora" | `task` | One pending item shown on the home, built from the `pendings` of the api (`Task`) |
+| Próximo passo | `next step` | The most urgent `task`, highlighted on the home |
+| Trilha de etapas | `stage trail` | The five stages of a project drawn as a horizontal trail (done, current, locked) |
+| Assistente de pedido | `request wizard` | The step-by-step form to ask for a proposal |
+| Acompanhamento | `tracking` | Limeira screen that compares expected and delivered progress of every project |
+| Modo de demonstração | `mock phase` | While the front end has no api: the services read an in-memory database in `services/mocks/` |
