@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import HomeIntro from '@sections/home/HomeIntro.section.vue'
+import HomeGreeting from '@sections/home/HomeGreeting.section.vue'
+import HomeProjects from '@sections/home/HomeProjects.section.vue'
+import HomeTasks from '@sections/home/HomeTasks.section.vue'
 </script>
 
 <template>
-  <main>
-    <HomeIntro />
-  </main>
+  <HomeGreeting />
+  <HomeTasks />
+  <HomeProjects />
 </template>

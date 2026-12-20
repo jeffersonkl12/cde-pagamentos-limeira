@@ -2,11 +2,13 @@
 
 The portal of the Limeira Engenharia CDE (client area, proposals, contracts, projects, files). It is the `frontend` container of this repository: a Vue 3 single-page app, served as static files by nginx. It has no server code and no database; it talks to the [`api`](../api) over HTTP, on the same origin.
 
+> **Mock phase.** The screens already cover the client area and the Limeira area, but there is **no api connection yet**: the services read an in-memory database (`src/services/mocks/`) that resets on reload. On the login screen, pick a demo profile (password `demonstracao`). Real 3D (IFC) and PDF viewers are placeholders for now.
+
 Rules for anyone changing it: [`docs/RULER.md`](docs/RULER.md). Known problems: [`docs/LESSONS.md`](docs/LESSONS.md).
 
 ## Stack
 
-Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (all components) · Pinia · VueUse · Axios · Lenis · Biome. Package manager: **Bun**.
+Vue 3 · TypeScript · Vite · Vue Router · Tailwind CSS v4 · shadcn-vue (all components) · Pinia · VueUse · vee-validate · Unovis · Axios · Lenis · Biome. Package manager: **Bun**.
 
 ## Run it
 
@@ -56,9 +58,9 @@ src/
 ├── layout/       # page shells
 ├── lib/          # shadcn-vue support
 ├── pages/        # screens
-├── router/       # routes
+├── router/       # routes, guards by side and profile
 ├── sections/     # blocks that compose each screen
-├── services/     # API and business rules
+├── services/     # API and business rules (mocks/ = demo database)
 ├── stores/       # Pinia state
 └── utils/        # pure functions
 ```

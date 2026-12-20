@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { lenisOptions } from '@boot/lenis.boot'
-import HomeStart from '@pages/home/HomeStart.page.vue'
+import { Toaster } from '@components/ui/sonner'
 import { VueLenis } from 'lenis/vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
   <VueLenis root :options="lenisOptions" />
-  <HomeStart />
+  <RouterView />
+  <Toaster position="top-right" rich-colors />
 </template>

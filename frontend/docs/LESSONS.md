@@ -20,6 +20,12 @@ Relevant problems already found and how they were solved. Read this before imple
 
 ---
 
+## `structuredClone` fails on Vue reactive proxies (mock phase)
+
+- **Status:** Resolved
+- **Description:** form values from vee-validate (`values`, `defineField`) are reactive proxies. The mock services copied their input with `structuredClone`, which throws `DataCloneError` on a proxy, so submitting the proposal request wizard showed the generic error message while every other screen worked.
+- **Resolution:** `clone()` in `src/services/mocks/clock.mock.ts` copies through JSON, which accepts proxies. Do not call `structuredClone` on data that came from a component or composable; when the mocks are replaced by the api, the problem disappears because Axios serializes to JSON as well.
+
 ## Windows checkouts turn the files into CRLF and Biome fails
 
 - **Status:** Resolved
@@ -29,8 +35,8 @@ Relevant problems already found and how they were solved. Read this before imple
 ## Google Fonts breaks the strict CSP and leaks the visitor's address
 
 - **Status:** Resolved
-- **Description:** the project first loaded Inter from `fonts.googleapis.com`. The portal is served with `default-src 'self'` (`nginx.conf`), which blocks it, and allowing it would send every client's IP address to a third party.
-- **Resolution:** Inter is self-hosted with `@fontsource-variable/inter`; the font family is `"Inter Variable"` in `src/style.css`. Do not add an external stylesheet, font or script: change the CSP deliberately instead (RULER section 15).
+- **Description:** the project first loaded its font (then Inter) from `fonts.googleapis.com`. The portal is served with `default-src 'self'` (`nginx.conf`), which blocks it, and allowing it would send every client's IP address to a third party.
+- **Resolution:** the font (now Arimo) is self-hosted with `@fontsource-variable/arimo`; the font family is `"Arimo Variable"` in `src/style.css`. Do not add an external stylesheet, font or script: change the CSP deliberately instead (RULER section 15).
 
 ## Biome does not re-include a folder after ignoring the parent directory
 
