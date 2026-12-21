@@ -20,6 +20,18 @@ Relevant problems already found and how they were solved. Read this before imple
 
 ---
 
+## A `200` with the portal page was accepted as a signed-in user
+
+- **Status:** Resolved
+- **Description:** `nginx.conf` falls back to `index.html` for any unknown path. If an api path reaches the portal container (no proxy in front, or Traefik dropping the router of an unhealthy `api`), `GET /api/v1/auth/me` answers `200 text/html`. The auth service took the HTML as the current user, so the portal opened as signed in and failed with console errors. Every earlier test had an api behind the portal, so none showed it.
+- **Resolution:** `toSignedInPerson` in `src/services/auth.service.ts` refuses anything that is not a person, and `nginx.conf` answers `404` on `/api`, `/leitor` and `/health`. Do not trust a `200` to mean the expected body; when a route is added to the api router in `compose.prod.yaml`, add it to that `location` too.
+
+## The production image did not build: `nginx.conf` was in `.dockerignore`
+
+- **Status:** Resolved
+- **Description:** the `runtime` stage copies `nginx.conf`, but `.dockerignore` removed it from the build context (`"/nginx.conf": not found`). Development builds only the `dev` stage, so nothing failed there.
+- **Resolution:** the line is gone from `.dockerignore`. After changing the `Dockerfile`, `.dockerignore` or `nginx.conf`, build the last stage too (`docker build ./frontend`) and run it; a working dev stack does not prove the production image builds.
+
 ## `structuredClone` fails on Vue reactive proxies (mock phase)
 
 - **Status:** Resolved
