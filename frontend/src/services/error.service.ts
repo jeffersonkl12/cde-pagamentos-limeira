@@ -21,10 +21,13 @@ function readBody(error: unknown): ErrorBody | null {
   const response = error.response
   if (typeof response !== 'object' || response === null || !('data' in response)) return null
   const data = response.data
-  if (typeof data !== 'object' || data === null) return null
+  // The api wraps every failure: `{ error: { code, rule?, message, details? } }`.
+  if (typeof data !== 'object' || data === null || !('error' in data)) return null
+  const body = data.error
+  if (typeof body !== 'object' || body === null) return null
   return {
-    code: 'code' in data && typeof data.code === 'string' ? data.code : undefined,
-    message: 'message' in data && typeof data.message === 'string' ? data.message : undefined,
+    code: 'code' in body && typeof body.code === 'string' ? body.code : undefined,
+    message: 'message' in body && typeof body.message === 'string' ? body.message : undefined,
   }
 }
 

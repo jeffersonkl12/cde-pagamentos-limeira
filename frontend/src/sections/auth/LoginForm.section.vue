@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import DemoAccountList from '@components/auth/DemoAccountList.component.vue'
 import { Alert, AlertDescription } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@components/ui/field'
@@ -7,13 +6,22 @@ import { Input } from '@components/ui/input'
 import { Spinner } from '@components/ui/spinner'
 import { TypographySubtitle, TypographyTitle } from '@components/ui/typography'
 import { useLoginForm } from '@composables/login-form.composable'
+import MfaStep from '@sections/auth/MfaStep.section.vue'
 
-const { email, password, errors, submit, signInAs, isPending, errorMessage, demoAccounts } =
+const { email, password, errors, submit, challenge, goNext, restart, isPending, errorMessage } =
   useLoginForm()
 </script>
 
 <template>
-  <section class="flex flex-col gap-6">
+  <MfaStep
+    v-if="challenge"
+    :challenge="challenge"
+    @verified="goNext"
+    @expired="restart"
+    @cancel="restart"
+  />
+
+  <section v-else class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
       <TypographyTitle as="h1" size="lg">Entrar no portal</TypographyTitle>
       <TypographySubtitle>Use o e-mail e a senha que você recebeu da Limeira.</TypographySubtitle>
@@ -53,7 +61,5 @@ const { email, password, errors, submit, signInAs, isPending, errorMessage, demo
         Entrar
       </Button>
     </form>
-
-    <DemoAccountList :accounts="demoAccounts" :disabled="isPending" @pick="signInAs" />
   </section>
 </template>

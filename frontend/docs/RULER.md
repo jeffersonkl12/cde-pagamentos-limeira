@@ -46,7 +46,7 @@ When two rules conflict, the one higher in this list wins. Beyond this list:
 
 The source of truth is `package.json`. `vue-router` is installed (`router/`, `boot/router.boot.ts`): do not build custom routing.
 
-**Mock phase.** While the portal has no api connection, every function in `services/` reads and writes the in-memory database of `services/mocks/` (relative dates, simulated latency). The signatures follow the OpenAPI contract, so integrating means changing only the bodies of the service functions to call `http`; composables, sections and components stay as they are. Remove `services/mocks/` once nothing uses it.
+**Mock phase.** Only `services/auth.service.ts` talks to the api. Every other function in `services/` reads and writes the in-memory database of `services/mocks/` (relative dates, simulated latency), acting as the person the api signed in (`session.mock.ts`). The signatures follow the OpenAPI contract, so integrating means changing only the bodies of the service functions to call `http`; composables, sections and components stay as they are. Remove `services/mocks/` once nothing uses it.
 
 ## 2. Code principles
 

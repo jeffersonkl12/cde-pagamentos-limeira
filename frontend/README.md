@@ -2,7 +2,9 @@
 
 The portal of the Limeira Engenharia CDE (client area, proposals, contracts, projects, files). It is the `frontend` container of this repository: a Vue 3 single-page app, served as static files by nginx. It has no server code and no database; it talks to the [`api`](../api) over HTTP, on the same origin.
 
-> **Mock phase.** The screens already cover the client area and the Limeira area, but there is **no api connection yet**: the services read an in-memory database (`src/services/mocks/`) that resets on reload. On the login screen, pick a demo profile (password `demonstracao`). Real 3D (IFC) and PDF viewers are placeholders for now.
+> **Mock phase.** Sign-in, sign-out, the session, the second factor, the password link and the profile preferences use the `api`. **Everything else is still fictitious**: the other services read an in-memory database (`src/services/mocks/`) that resets on reload, so a Limeira master or manager sees made-up records, while coordinators and client people see empty lists. Real 3D (IFC) and PDF viewers are placeholders for now.
+>
+> To sign in locally, create the first person with the command in [`api/README.md`](../api/README.md#first-administrator) and open `/definir-senha?token=…` with the token it prints.
 
 Rules for anyone changing it: [`docs/RULER.md`](docs/RULER.md). Known problems: [`docs/LESSONS.md`](docs/LESSONS.md).
 

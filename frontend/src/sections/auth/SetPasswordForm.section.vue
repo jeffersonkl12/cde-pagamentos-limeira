@@ -6,14 +6,34 @@ import { Input } from '@components/ui/input'
 import { Spinner } from '@components/ui/spinner'
 import { TypographySubtitle, TypographyTitle } from '@components/ui/typography'
 import { useSetPasswordForm } from '@composables/set-password-form.composable'
+import MfaStep from '@sections/auth/MfaStep.section.vue'
 import { RouterLink } from 'vue-router'
 
-const { token, password, confirmation, errors, submit, isPending, errorMessage, minLength } =
-  useSetPasswordForm()
+const {
+  token,
+  password,
+  confirmation,
+  errors,
+  submit,
+  challenge,
+  goHome,
+  goToLogin,
+  isPending,
+  errorMessage,
+  minLength,
+} = useSetPasswordForm()
 </script>
 
 <template>
-  <section class="flex flex-col gap-6">
+  <MfaStep
+    v-if="challenge"
+    :challenge="challenge"
+    @verified="goHome"
+    @expired="goToLogin"
+    @cancel="goToLogin"
+  />
+
+  <section v-else class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
       <TypographyTitle as="h1" size="lg">Crie a sua senha</TypographyTitle>
       <TypographySubtitle
@@ -36,7 +56,9 @@ const { token, password, confirmation, errors, submit, isPending, errorMessage, 
         <Field :data-invalid="Boolean(errors.password)">
           <FieldLabel for="new-password">Nova senha</FieldLabel>
           <Input id="new-password" v-model="password" type="password" autocomplete="new-password" />
-          <FieldDescription>Pelo menos {{ minLength }} caracteres.</FieldDescription>
+          <FieldDescription
+            >Pelo menos {{ minLength }} caracteres, com letras e números.</FieldDescription
+          >
           <FieldError :errors="[errors.password]" />
         </Field>
         <Field :data-invalid="Boolean(errors.confirmation)">

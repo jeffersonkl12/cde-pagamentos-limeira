@@ -1,12 +1,9 @@
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
-import { listDemoAccounts } from '@services/auth.service'
 import { isValidEmail } from '@utils/format.utils'
 import { useForm } from 'vee-validate'
+import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-
-/** The password every demo profile accepts (mock phase only). */
-const DEMO_PASSWORD = 'demonstracao'
 
 interface LoginValues {
   email: string
@@ -17,8 +14,10 @@ export function useLoginForm() {
   const router = useRouter()
   const route = useRoute()
   const { signIn } = useAuth()
+  /** Set when the password was right and the second factor is still due. */
+  const challenge = ref<string | null>(null)
 
-  const { defineField, handleSubmit, errors } = useForm<LoginValues>({
+  const { defineField, handleSubmit, errors, resetField } = useForm<LoginValues>({
     initialValues: { email: '', password: '' },
     validationSchema: {
       email: (value: unknown) =>
@@ -36,7 +35,11 @@ export function useLoginForm() {
 
   const login = useAction(
     async (values: LoginValues) => {
-      await signIn(values)
+      const pending = await signIn(values)
+      if (pending) {
+        challenge.value = pending.challenge
+        return
+      }
       await goNext()
     },
     { toastError: false },
@@ -44,8 +47,9 @@ export function useLoginForm() {
 
   const submit = handleSubmit((values) => login.run(values))
 
-  function signInAs(accountEmail: string): Promise<boolean> {
-    return login.run({ email: accountEmail, password: DEMO_PASSWORD })
+  function restart(): void {
+    challenge.value = null
+    resetField('password')
   }
 
   return {
@@ -53,9 +57,10 @@ export function useLoginForm() {
     password,
     errors,
     submit,
-    signInAs,
+    challenge,
+    goNext,
+    restart,
     isPending: login.isPending,
     errorMessage: login.errorMessage,
-    demoAccounts: listDemoAccounts(),
   }
 }

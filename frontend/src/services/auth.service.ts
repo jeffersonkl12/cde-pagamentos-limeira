@@ -1,106 +1,96 @@
-import { ROLE_LABEL } from '@constants/access.constants'
-import { ApiError } from '@services/error.service'
-import { clone, wait } from '@services/mocks/clock.mock'
-import { db } from '@services/mocks/db.mock'
-import { defaultPreferences } from '@services/mocks/people.mock'
-import { findMockUser, requireMockUser, setMockUser } from '@services/mocks/session.mock'
-import type { DemoAccount, LoginInput, Me, NotificationPreferences } from '@typings/auth.types'
-import type { Person } from '@typings/people.types'
+import { http } from '@boot/http.boot'
+import { getErrorCode } from '@services/error.service'
+import { setMockActor } from '@services/mocks/session.mock'
+import { toActor } from '@services/permission.service'
+import type {
+  LoginInput,
+  Me,
+  MeResponse,
+  MfaAnswer,
+  MfaChallenge,
+  NotificationPreferences,
+  SignInResult,
+} from '@typings/auth.types'
 
-const preferences = new Map<string, NotificationPreferences>()
-
-function toMe(person: Person): Me {
-  const client = db.clients.find((item) => item.id === person.clientId)
-  return {
-    id: person.id,
-    side: person.side,
-    role: person.role,
-    name: person.name,
-    email: person.email,
-    phone: person.phone,
-    professionalRegistration: person.professionalRegistration,
-    canAddPeople: person.canAddPeople,
-    notificationPreferences: preferences.get(person.id) ?? defaultPreferences,
-    client: client ? { id: client.id, tradeName: client.tradeName } : null,
-  }
+// A preference nobody has chosen yet is shown as on (docs/SUPOSICOES.md, S-80).
+const UNSET_PREFERENCES: NotificationPreferences = {
+  email: true,
+  whats: true,
+  pend: true,
+  rev: true,
+  resp: true,
 }
 
-export async function login(input: LoginInput): Promise<Me> {
-  await wait()
-  const person = db.users.find(
-    (item) => item.email.toLowerCase() === input.email.trim().toLowerCase() && item.active,
-  )
-  if (!person || !input.password || !person.hasPassword) {
-    throw new ApiError('invalid_credentials', 'E-mail ou senha incorretos.')
+/** Every answer that says who is signed in goes through here, so the mocked screens see that person. */
+function toSignedInPerson(body: MeResponse): Me {
+  const me: Me = {
+    ...body,
+    phone: body.phone ?? '',
+    professionalRegistration: body.professionalRegistration ?? '',
+    notificationPreferences: { ...UNSET_PREFERENCES, ...body.notificationPreferences },
   }
-  setMockUser(person.id)
-  return toMe(person)
+  setMockActor(toActor(me))
+  return me
 }
 
+function toSignInResult(body: MeResponse | MfaChallenge): SignInResult {
+  return 'mfaRequired' in body ? body : toSignedInPerson(body)
+}
+
+/** `POST /auth/login`. */
+export async function login(input: LoginInput): Promise<SignInResult> {
+  const { data } = await http.post<MeResponse | MfaChallenge>('/auth/login', input)
+  return toSignInResult(data)
+}
+
+/** `POST /auth/mfa/verify`: the second step of a sign-in. */
+export async function verifyMfa(challenge: string, answer: MfaAnswer): Promise<Me> {
+  const { data } = await http.post<MeResponse>('/auth/mfa/verify', { challenge, ...answer })
+  return toSignedInPerson(data)
+}
+
+/** `POST /auth/logout`. A session that is already gone counts as signed out. */
 export async function logout(): Promise<void> {
-  await wait(80)
-  setMockUser(null)
+  try {
+    await http.post('/auth/logout')
+  } catch (error) {
+    if (getErrorCode(error) !== 'unauthenticated') throw error
+  }
+  setMockActor(null)
 }
 
 /** `GET /auth/me`: who is signed in, or nobody. */
 export async function fetchMe(): Promise<Me | null> {
-  const person = findMockUser()
-  return person ? toMe(person) : null
+  try {
+    const { data } = await http.get<MeResponse>('/auth/me')
+    return toSignedInPerson(data)
+  } catch (error) {
+    if (getErrorCode(error) === 'unauthenticated') return null
+    throw error
+  }
 }
 
 /** `POST /auth/password`: sets the password from an invitation link and signs the person in. */
-export async function setPassword(token: string, password: string): Promise<Me> {
-  await wait()
-  if (!token) throw new ApiError('invalid_token', 'O link expirou. Peça um novo convite.')
-  if (password.length < 10)
-    throw new ApiError('weak_password', 'A senha precisa ter ao menos 10 caracteres.')
-  const person = db.users.find((item) => item.invitationPending) ?? requireMockUser()
-  person.hasPassword = true
-  person.invitationPending = false
-  setMockUser(person.id)
-  return toMe(person)
+export async function setPassword(token: string, password: string): Promise<SignInResult> {
+  const { data } = await http.post<MeResponse | MfaChallenge>('/auth/password', { token, password })
+  return toSignInResult(data)
 }
 
 /** `POST /auth/forgot`: always answers the same, so nobody can discover which e-mails exist. */
-export async function requestPasswordReset(_email: string): Promise<void> {
-  await wait()
+export async function requestPasswordReset(email: string): Promise<void> {
+  await http.post('/auth/forgot', { email })
 }
 
+/** `PATCH /me/preferences`. */
 export async function updateProfile(input: { phone: string }): Promise<Me> {
-  await wait()
-  const person = requireMockUser()
-  person.phone = input.phone
-  return toMe(person)
+  const { data } = await http.patch<MeResponse>('/me/preferences', input)
+  return toSignedInPerson(data)
 }
 
+/** `PATCH /me/preferences`. */
 export async function updatePreferences(next: NotificationPreferences): Promise<Me> {
-  await wait(120)
-  const person = requireMockUser()
-  preferences.set(person.id, clone(next))
-  return toMe(person)
-}
-
-/** Mock only: the profiles the demo login offers. */
-export function listDemoAccounts(): DemoAccount[] {
-  const picks: [string, string][] = [
-    ['u-ana', 'Aprova etapas e propostas, coordena o Jardim Oceânico'],
-    ['u-carlos', 'Coordena o Alvorada e só acompanha o resto'],
-    ['u-bruno', 'Cuida de propostas e pagamentos'],
-    ['u-marcos', 'Só acompanha, sem valores'],
-    ['s-pedro', 'Vê tudo: clientes, projetos e financeiro'],
-    ['s-rafael', 'Coordena o Alvorada'],
-  ]
-  return picks.flatMap(([id, hint]) => {
-    const person = db.users.find((item) => item.id === id)
-    if (!person) return []
-    return [
-      {
-        email: person.email,
-        name: person.name,
-        side: person.side,
-        roleLabel: ROLE_LABEL[person.side][person.role] ?? person.role,
-        hint,
-      },
-    ]
+  const { data } = await http.patch<MeResponse>('/me/preferences', {
+    notificationPreferences: next,
   })
+  return toSignedInPerson(data)
 }

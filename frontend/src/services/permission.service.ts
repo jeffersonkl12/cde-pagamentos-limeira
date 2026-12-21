@@ -1,8 +1,21 @@
 import { SIDE, USER_ROLE } from '@constants/access.constants'
+import type { Me } from '@typings/auth.types'
 import type { Actor } from '@typings/people.types'
 import type { Project } from '@typings/project.types'
 
 /** Permission rules of the portal (spec section 4.2). The server enforces them too; the UI only hides what is not allowed. */
+
+/** What the permission rules need to know about the signed-in person. */
+export function toActor(me: Me): Actor {
+  return {
+    id: me.id,
+    side: me.side,
+    role: me.role,
+    name: me.name,
+    clientId: me.client?.id ?? null,
+    canAddPeople: me.canAddPeople,
+  }
+}
 
 export function isTeam(actor: Actor): boolean {
   return actor.side === SIDE.limeira

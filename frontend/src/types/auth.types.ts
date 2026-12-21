@@ -8,7 +8,15 @@ export interface NotificationPreferences {
   resp: boolean
 }
 
-/** `GET /auth/me`. */
+export interface MfaStatus {
+  enabled: boolean
+  mandatory: boolean
+  /** The grace period is over: the api refuses everything until the second factor is set up. */
+  setupRequired: boolean
+  graceEndsAt: string | null
+}
+
+/** The signed-in person, as the screens use it. */
 export interface Me {
   id: string
   side: Side
@@ -20,18 +28,31 @@ export interface Me {
   canAddPeople: boolean
   notificationPreferences: NotificationPreferences
   client: { id: string; tradeName: string } | null
+  mfa: MfaStatus
 }
+
+/** `MeResponse` of the api: what a person never filled in comes as `null` or is missing. */
+export type MeResponse = Omit<
+  Me,
+  'phone' | 'professionalRegistration' | 'notificationPreferences'
+> & {
+  phone: string | null
+  professionalRegistration: string | null
+  notificationPreferences: Partial<NotificationPreferences>
+}
+
+/** The password was right and a second factor is set up: no session until this is answered. */
+export interface MfaChallenge {
+  mfaRequired: true
+  challenge: string
+  expiresAt: string
+}
+
+export type SignInResult = Me | MfaChallenge
+
+export type MfaAnswer = { code: string } | { recoveryCode: string }
 
 export interface LoginInput {
   email: string
   password: string
-}
-
-/** A demo profile offered by the mocked login screen only. */
-export interface DemoAccount {
-  email: string
-  name: string
-  side: Side
-  roleLabel: string
-  hint: string
 }

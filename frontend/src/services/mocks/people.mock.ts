@@ -1,4 +1,3 @@
-import type { NotificationPreferences } from '@typings/auth.types'
 import type { Client, Designer, Person } from '@typings/people.types'
 import { day } from './clock.mock'
 
@@ -154,14 +153,3 @@ export const designers: Designer[] = [
     active: true,
   },
 ]
-
-export const defaultPreferences: NotificationPreferences = {
-  email: true,
-  whats: true,
-  pend: true,
-  rev: true,
-  resp: true,
-}
-
-/** Demo login: any password is accepted. */
-export const DEMO_PASSWORD_HINT = 'qualquer senha'

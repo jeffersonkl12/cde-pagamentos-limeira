@@ -1,23 +1,16 @@
-import type { Person } from '@typings/people.types'
-import { users } from './people.mock'
+import type { Actor } from '@typings/people.types'
 
-/** Mock-only: remembers who signed in so a page reload does not log the demo out. */
-const STORAGE_KEY = 'cde-mock-user'
+/**
+ * Mock only: who the mocked services act as. The identity comes from the api; the data around it does
+ * not, so a real client (whose ids match nothing here) sees empty lists.
+ */
+let currentActor: Actor | null = null
 
-let currentUserId: string | null = window.localStorage.getItem(STORAGE_KEY)
-
-export function setMockUser(userId: string | null): void {
-  currentUserId = userId
-  if (userId) window.localStorage.setItem(STORAGE_KEY, userId)
-  else window.localStorage.removeItem(STORAGE_KEY)
+export function setMockActor(actor: Actor | null): void {
+  currentActor = actor
 }
 
-export function findMockUser(): Person | null {
-  return users.find((user) => user.id === currentUserId && user.active) ?? null
-}
-
-export function requireMockUser(): Person {
-  const user = findMockUser()
-  if (!user) throw new Error('unauthenticated')
-  return user
+export function requireMockUser(): Actor {
+  if (!currentActor) throw new Error('unauthenticated')
+  return currentActor
 }

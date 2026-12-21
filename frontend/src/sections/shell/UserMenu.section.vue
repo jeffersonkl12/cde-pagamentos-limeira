@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
 import { TypographyText } from '@components/ui/typography'
+import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
 import { useCurrentUser } from '@composables/current-user.composable'
 import { LogOutIcon, UserRoundIcon } from '@lucide/vue'
@@ -20,10 +21,11 @@ const router = useRouter()
 const { me, roleLabel, companyLabel } = useCurrentUser()
 const { signOut } = useAuth()
 
-async function leave(): Promise<void> {
+// A failed sign-out keeps the person on the screen: the session is still open on the server.
+const { run: leave } = useAction(async () => {
   await signOut()
   await router.push({ name: 'login' })
-}
+})
 </script>
 
 <template>
@@ -51,7 +53,7 @@ async function leave(): Promise<void> {
         <UserRoundIcon />
         Meu perfil
       </DropdownMenuItem>
-      <DropdownMenuItem @select="leave">
+      <DropdownMenuItem @select="leave()">
         <LogOutIcon />
         Sair
       </DropdownMenuItem>
