@@ -1,5 +1,5 @@
 import { http } from '@boot/http.boot'
-import { getErrorCode } from '@services/error.service'
+import { ApiError, getErrorCode } from '@services/error.service'
 import { setMockActor } from '@services/mocks/session.mock'
 import { toActor } from '@services/permission.service'
 import type {
@@ -21,8 +21,19 @@ const UNSET_PREFERENCES: NotificationPreferences = {
   resp: true,
 }
 
+// A 200 is not proof of a person: if the proxy loses the api, its paths can answer with the portal page.
+function isPerson(body: unknown): boolean {
+  return typeof body === 'object' && body !== null && 'id' in body && 'role' in body
+}
+
 /** Every answer that says who is signed in goes through here, so the mocked screens see that person. */
 function toSignedInPerson(body: MeResponse): Me {
+  if (!isPerson(body)) {
+    throw new ApiError(
+      'invalid_response',
+      'Não foi possível falar com o servidor. Tente novamente em instantes.',
+    )
+  }
   const me: Me = {
     ...body,
     phone: body.phone ?? '',
