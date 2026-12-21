@@ -7,7 +7,6 @@ dist-ssr
 npm-debug.log*
 Dockerfile
 .dockerignore
-nginx.conf
 docs
 *.md
 .agents
