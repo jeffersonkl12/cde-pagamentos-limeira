@@ -1,11 +1,10 @@
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
-import { APP_CODE_PATTERN } from '@constants/auth.constants'
 import { beginMfaSetup, confirmMfaSetup } from '@services/auth.service'
 import { getErrorCode } from '@services/error.service'
 import { useSessionStore } from '@stores/session.store'
 import type { MfaSetup } from '@typings/auth.types'
-import { compactCode } from '@utils/code.utils'
+import { checkAppCode, compactCode } from '@utils/code.utils'
 import { toSafePath } from '@utils/route.utils'
 import { useClipboard } from '@vueuse/core'
 import { useForm } from 'vee-validate'
@@ -33,11 +32,7 @@ export function useMfaEnrollment() {
 
   const { defineField, handleSubmit, errors } = useForm<{ code: string }>({
     initialValues: { code: '' },
-    validationSchema: {
-      code: (value: unknown) =>
-        (typeof value === 'string' && APP_CODE_PATTERN.test(compactCode(value))) ||
-        'Digite os 6 números do aplicativo.',
-    },
+    validationSchema: { code: checkAppCode },
   })
   const [code] = defineField('code')
 
@@ -67,10 +62,8 @@ export function useMfaEnrollment() {
   const confirm = useAction(
     async (value: string) => {
       recoveryCodes.value = await confirmMfaSetup(value)
-      if (!session.me) return
       // The api lifted the restriction of this session; the guards must see it too.
-      const mfa = { ...session.me.mfa, enabled: true, setupRequired: false, graceEndsAt: null }
-      session.setMe({ ...session.me, mfa })
+      session.updateMfa({ enabled: true, setupRequired: false, graceEndsAt: null })
     },
     { toastError: false },
   )

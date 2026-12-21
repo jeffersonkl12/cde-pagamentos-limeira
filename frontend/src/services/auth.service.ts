@@ -73,6 +73,25 @@ export async function confirmMfaSetup(code: string): Promise<string[]> {
   return data.recoveryCodes
 }
 
+/** `POST /auth/mfa/recovery-codes`: a new set; the previous codes stop working. */
+export async function regenerateRecoveryCodes(code: string): Promise<string[]> {
+  const { data } = await http.post<{ recoveryCodes: string[] }>('/auth/mfa/recovery-codes', {
+    code,
+  })
+  return data.recoveryCodes
+}
+
+/** `POST /auth/mfa/disable`: only for roles the rule does not oblige. */
+export async function disableMfa(password: string, code: string): Promise<void> {
+  try {
+    await http.post('/auth/mfa/disable', { password, code })
+  } catch (error) {
+    if (getErrorCode(error) !== 'invalid_mfa_code') throw error
+    // The api answers the same for a wrong password and a wrong code.
+    throw new ApiError('invalid_mfa_code', 'Senha ou código incorreto.')
+  }
+}
+
 /** `POST /auth/logout`. A session that is already gone counts as signed out. */
 export async function logout(): Promise<void> {
   try {

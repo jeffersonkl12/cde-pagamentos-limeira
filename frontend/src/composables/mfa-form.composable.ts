@@ -1,8 +1,7 @@
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
-import { APP_CODE_PATTERN } from '@constants/auth.constants'
 import { getErrorCode } from '@services/error.service'
-import { compactCode } from '@utils/code.utils'
+import { checkAppCode, compactCode } from '@utils/code.utils'
 import { useForm } from 'vee-validate'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -22,9 +21,9 @@ export function useMfaForm(challenge: () => string, handlers: MfaHandlers) {
     initialValues: { code: '' },
     validationSchema: {
       code: (value: unknown) => {
+        if (!isRecovery.value) return checkAppCode(value)
         const text = typeof value === 'string' ? compactCode(value) : ''
-        if (isRecovery.value) return text !== '' || 'Digite o código de recuperação.'
-        return APP_CODE_PATTERN.test(text) || 'Digite os 6 números do aplicativo.'
+        return text !== '' || 'Digite o código de recuperação.'
       },
     },
   })

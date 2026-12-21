@@ -58,7 +58,7 @@ router.beforeEach(async (to) => {
     return { name: 'login', query }
   }
   if (to.name === 'login') return { name: 'home' }
-  if (to.name === 'mfa-setup') return me.mfa.mandatory && !me.mfa.enabled ? true : { name: 'home' }
+  if (to.name === 'mfa-setup') return me.mfa.enabled ? { name: 'home' } : true
   // Past the grace period the api refuses everything else, so every private screen leads to the enrolment.
   if (me.mfa.setupRequired && !to.meta.public) return { name: 'mfa-setup', query }
   return isAllowed(to, actor) ? true : { name: 'home' }

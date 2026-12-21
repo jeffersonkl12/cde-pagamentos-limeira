@@ -1,5 +1,5 @@
 import { toActor } from '@services/permission.service'
-import type { Me } from '@typings/auth.types'
+import type { Me, MfaStatus } from '@typings/auth.types'
 import type { Actor } from '@typings/people.types'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -16,5 +16,10 @@ export const useSessionStore = defineStore('session', () => {
     isRestored.value = true
   }
 
-  return { me, actor, isRestored, setMe }
+  /** After a change to the second factor that this portal just made. */
+  function updateMfa(change: Partial<MfaStatus>): void {
+    if (me.value) me.value = { ...me.value, mfa: { ...me.value.mfa, ...change } }
+  }
+
+  return { me, actor, isRestored, setMe, updateMfa }
 })

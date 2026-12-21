@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecoveryCodeList from '@components/account/RecoveryCodeList.component.vue'
 import { Alert, AlertDescription } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@components/ui/field'
@@ -40,15 +41,7 @@ const {
     <Alert>
       <AlertDescription>Eles não serão mostrados de novo.</AlertDescription>
     </Alert>
-    <ul class="grid grid-cols-2 gap-2 rounded-xl border bg-card p-4" aria-label="Códigos">
-      <li v-for="recoveryCode in recoveryCodes" :key="recoveryCode" class="text-center">
-        <TypographyText as="span" class="font-mono">{{ recoveryCode }}</TypographyText>
-      </li>
-    </ul>
-    <Button variant="outline" @click="copy(recoveryCodes.join('\n'))">
-      <CopyIcon />
-      {{ isCopied ? 'Copiado' : 'Copiar códigos' }}
-    </Button>
+    <RecoveryCodeList :codes="recoveryCodes" />
     <Button size="lg" @click="goNext">Já guardei os códigos</Button>
   </section>
 
