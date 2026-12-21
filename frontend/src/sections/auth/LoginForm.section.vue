@@ -7,6 +7,7 @@ import { Spinner } from '@components/ui/spinner'
 import { TypographySubtitle, TypographyTitle } from '@components/ui/typography'
 import { useLoginForm } from '@composables/login-form.composable'
 import MfaStep from '@sections/auth/MfaStep.section.vue'
+import { RouterLink } from 'vue-router'
 
 const { email, password, errors, submit, challenge, goNext, restart, isPending, errorMessage } =
   useLoginForm()
@@ -61,5 +62,9 @@ const { email, password, errors, submit, challenge, goNext, restart, isPending, 
         Entrar
       </Button>
     </form>
+
+    <Button as-child variant="link" size="sm" class="self-start px-0">
+      <RouterLink :to="{ name: 'forgot-password' }">Esqueci minha senha</RouterLink>
+    </Button>
   </section>
 </template>

@@ -36,21 +36,25 @@ const {
   <section v-else class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
       <TypographyTitle as="h1" size="lg">Crie a sua senha</TypographyTitle>
-      <TypographySubtitle
-        >Você foi convidado para o portal. Escolha uma senha para entrar.</TypographySubtitle
-      >
+      <TypographySubtitle>Escolha uma senha para entrar no portal.</TypographySubtitle>
     </div>
 
     <Alert v-if="!token" variant="destructive">
       <AlertDescription>
-        Este link está incompleto ou expirou. Peça um novo convite à Limeira ou
+        Este link está incompleto.
+        <RouterLink :to="{ name: 'forgot-password' }" class="underline">Peça um novo</RouterLink> ou
         <RouterLink to="/entrar" class="underline">volte para o início</RouterLink>.
       </AlertDescription>
     </Alert>
 
     <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <Alert v-if="errorMessage" variant="destructive">
-        <AlertDescription>{{ errorMessage }}</AlertDescription>
+        <AlertDescription>
+          {{ errorMessage }}
+          <RouterLink :to="{ name: 'forgot-password' }" class="underline"
+            >Pedir um novo link</RouterLink
+          >
+        </AlertDescription>
       </Alert>
       <FieldGroup>
         <Field :data-invalid="Boolean(errors.password)">

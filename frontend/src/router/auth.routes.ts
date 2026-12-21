@@ -14,4 +14,10 @@ export const authRoutes: RouteRecordRaw[] = [
     component: () => import('@pages/auth/AuthSetPassword.page.vue'),
     meta: { public: true, title: 'Definir senha' },
   },
+  {
+    path: '/recuperar-senha',
+    name: 'forgot-password',
+    component: () => import('@pages/auth/AuthForgotPassword.page.vue'),
+    meta: { public: true, title: 'Recuperar senha' },
+  },
 ]
