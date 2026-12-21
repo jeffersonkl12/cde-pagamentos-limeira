@@ -5,6 +5,7 @@ import { TypographyText } from '@components/ui/typography'
 import { useCurrentUser } from '@composables/current-user.composable'
 import { useTeamTheme } from '@composables/team-theme.composable'
 import AppSidebar from '@sections/shell/AppSidebar.section.vue'
+import MfaGraceNotice from '@sections/shell/MfaGraceNotice.section.vue'
 import NoticeBell from '@sections/shell/NoticeBell.section.vue'
 import UserMenu from '@sections/shell/UserMenu.section.vue'
 import { RouterView, useRoute } from 'vue-router'
@@ -30,6 +31,7 @@ useTeamTheme(isTeam)
         </div>
       </header>
       <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 md:p-6">
+        <MfaGraceNotice />
         <RouterView />
       </main>
     </SidebarInset>

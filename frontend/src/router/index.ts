@@ -49,14 +49,18 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const { restoreSession } = useAuth()
   await restoreSession()
-  const actor = useSessionStore().actor
+  const { me, actor } = useSessionStore()
+  const query = to.fullPath === '/' ? {} : { next: to.fullPath }
 
   if (to.name === 'not-found') return true
-  if (!actor) {
+  if (!me || !actor) {
     if (to.meta.public) return true
-    return { name: 'login', query: to.fullPath === '/' ? {} : { next: to.fullPath } }
+    return { name: 'login', query }
   }
   if (to.name === 'login') return { name: 'home' }
+  if (to.name === 'mfa-setup') return me.mfa.mandatory && !me.mfa.enabled ? true : { name: 'home' }
+  // Past the grace period the api refuses everything else, so every private screen leads to the enrolment.
+  if (me.mfa.setupRequired && !to.meta.public) return { name: 'mfa-setup', query }
   return isAllowed(to, actor) ? true : { name: 'home' }
 })
 

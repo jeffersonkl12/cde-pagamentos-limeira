@@ -1,6 +1,7 @@
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
 import { isValidEmail } from '@utils/format.utils'
+import { toSafePath } from '@utils/route.utils'
 import { useForm } from 'vee-validate'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -29,8 +30,7 @@ export function useLoginForm() {
   const [password] = defineField('password')
 
   async function goNext(): Promise<void> {
-    const next = typeof route.query.next === 'string' ? route.query.next : '/'
-    await router.push(next.startsWith('/') ? next : '/')
+    await router.push(toSafePath(route.query.next))
   }
 
   const login = useAction(

@@ -1,11 +1,11 @@
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
+import { APP_CODE_PATTERN } from '@constants/auth.constants'
 import { getErrorCode } from '@services/error.service'
+import { compactCode } from '@utils/code.utils'
 import { useForm } from 'vee-validate'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
-
-const APP_CODE_PATTERN = /^\d{6}$/
 
 interface MfaHandlers {
   onVerified: () => void
@@ -18,14 +18,11 @@ export function useMfaForm(challenge: () => string, handlers: MfaHandlers) {
   const { completeMfa } = useAuth()
   const isRecovery = ref(false)
 
-  // Authenticator apps show the digits in two groups; the api takes them without the space.
-  const compact = (value: string): string => value.replace(/\s/g, '')
-
   const { defineField, handleSubmit, errors, resetForm } = useForm<{ code: string }>({
     initialValues: { code: '' },
     validationSchema: {
       code: (value: unknown) => {
-        const text = typeof value === 'string' ? compact(value) : ''
+        const text = typeof value === 'string' ? compactCode(value) : ''
         if (isRecovery.value) return text !== '' || 'Digite o código de recuperação.'
         return APP_CODE_PATTERN.test(text) || 'Digite os 6 números do aplicativo.'
       },
@@ -48,7 +45,7 @@ export function useMfaForm(challenge: () => string, handlers: MfaHandlers) {
     { toastError: false },
   )
 
-  const submit = handleSubmit((values) => verify.run(compact(values.code)))
+  const submit = handleSubmit((values) => verify.run(compactCode(values.code)))
 
   function toggleRecovery(): void {
     isRecovery.value = !isRecovery.value

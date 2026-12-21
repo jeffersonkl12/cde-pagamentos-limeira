@@ -8,6 +8,7 @@ import type {
   MeResponse,
   MfaAnswer,
   MfaChallenge,
+  MfaSetup,
   NotificationPreferences,
   SignInResult,
 } from '@typings/auth.types'
@@ -58,6 +59,18 @@ export async function login(input: LoginInput): Promise<SignInResult> {
 export async function verifyMfa(challenge: string, answer: MfaAnswer): Promise<Me> {
   const { data } = await http.post<MeResponse>('/auth/mfa/verify', { challenge, ...answer })
   return toSignedInPerson(data)
+}
+
+/** `POST /auth/mfa/setup`: a new secret, replacing any that was not confirmed. */
+export async function beginMfaSetup(): Promise<MfaSetup> {
+  const { data } = await http.post<MfaSetup>('/auth/mfa/setup')
+  return data
+}
+
+/** `POST /auth/mfa/confirm`: turns the factor on; the recovery codes come only in this answer. */
+export async function confirmMfaSetup(code: string): Promise<string[]> {
+  const { data } = await http.post<{ recoveryCodes: string[] }>('/auth/mfa/confirm', { code })
+  return data.recoveryCodes
 }
 
 /** `POST /auth/logout`. A session that is already gone counts as signed out. */

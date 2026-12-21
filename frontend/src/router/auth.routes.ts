@@ -20,4 +20,11 @@ export const authRoutes: RouteRecordRaw[] = [
     component: () => import('@pages/auth/AuthForgotPassword.page.vue'),
     meta: { public: true, title: 'Recuperar senha' },
   },
+  {
+    // Outside the shell: after the grace period the api refuses the calls its screens make (spec SEG-16).
+    path: '/verificacao-em-duas-etapas',
+    name: 'mfa-setup',
+    component: () => import('@pages/auth/AuthMfaSetup.page.vue'),
+    meta: { title: 'Verificação em duas etapas' },
+  },
 ]

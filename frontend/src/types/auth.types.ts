@@ -48,6 +48,14 @@ export interface MfaChallenge {
   expiresAt: string
 }
 
+/** A second factor being set up: it counts only after a code from the app confirms it. */
+export interface MfaSetup {
+  /** Base32, for typing into the authenticator app. */
+  secret: string
+  /** The `otpauth://` link an authenticator app on the same device opens. */
+  otpauthUri: string
+}
+
 export type SignInResult = Me | MfaChallenge
 
 export type MfaAnswer = { code: string } | { recoveryCode: string }
