@@ -19,8 +19,18 @@ import type {
   StageContent,
 } from '@typings/project-view.types'
 
-const props = defineProps<{ stage: StageContent; projectId: string }>()
-const emit = defineEmits<{ ask: [dialog: ProjectDialog]; revision: [code: string] }>()
+const props = defineProps<{
+  stage: StageContent
+  projectId: string
+  isPhone: boolean
+  isDrawing: boolean
+}>()
+const emit = defineEmits<{
+  ask: [dialog: ProjectDialog]
+  revision: [code: string]
+  /** Opens the model of the selected revision, here or in a window of its own. */
+  model: [options: { ownWindow?: boolean; showNotes?: boolean; noteCode?: string }]
+}>()
 
 const CLIENT_SEND = 'A Limeira confere o que você enviar.'
 const TEAM_SEND = 'O cliente é avisado assim que você enviar.'
@@ -38,7 +48,7 @@ function addNote(sheetCode: string | null): void {
 }
 
 function onNote(kind: 'reply' | 'address' | 'close', note: NoteView): void {
-  const titles = { reply: 'Responder', address: 'Marcar como atendida', close: 'Encerrar' }
+  const titles = { reply: 'Responder', address: 'Atender na próxima revisão', close: 'Encerrar' }
   emit('ask', { kind, noteId: note.id, title: `${titles[kind]}: ${note.code}` })
 }
 
@@ -137,6 +147,11 @@ function onSheets(set: SheetSetView): void {
     <ModelCard
       v-if="stage.model"
       :model="stage.model"
+      :is-phone="isPhone"
+      :is-drawing="isDrawing"
+      @open="emit('model', {})"
+      @open-window="emit('model', { ownWindow: true })"
+      @show-notes="emit('model', { showNotes: true })"
       @select="emit('revision', $event)"
       @upload="stage.model.publishing && sendModel(stage.model.publishing, $event)"
       @publish="stage.model.publishing && publish(stage.model.publishing)"
@@ -182,6 +197,8 @@ function onSheets(set: SheetSetView): void {
       :notes="stage.notes"
       :title="stage.key === 'executive' ? 'Comentários nas pranchas' : 'Notas desta etapa'"
       :can-create="stage.canWriteNotes && stage.key !== 'executive'"
+      :can-show-in-model="!isPhone && !!stage.model?.viewer"
+      @show="emit('model', { noteCode: $event.code })"
       @create="addNote(null)"
       @reply="onNote('reply', $event)"
       @address="onNote('address', $event)"

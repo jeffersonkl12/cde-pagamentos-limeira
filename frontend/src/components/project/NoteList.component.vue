@@ -4,12 +4,19 @@ import { TypographyText, TypographyTitle } from '@components/ui/typography'
 import { PlusIcon } from '@lucide/vue'
 import type { NoteView } from '@typings/project-view.types'
 
-defineProps<{ notes: NoteView[]; title: string; canCreate: boolean }>()
+defineProps<{
+  notes: NoteView[]
+  title: string
+  canCreate: boolean
+  /** The stage has a model that opens on this device. */
+  canShowInModel: boolean
+}>()
 const emit = defineEmits<{
   create: []
   reply: [note: NoteView]
   address: [note: NoteView]
   close: [note: NoteView]
+  show: [note: NoteView]
 }>()
 </script>
 
@@ -35,7 +42,7 @@ const emit = defineEmits<{
           >
         </div>
         <h4 class="body-sm font-bold break-words">{{ note.title }}</h4>
-        <TypographyText size="sm" class="break-words whitespace-pre-line">{{
+        <TypographyText v-if="note.body" size="sm" class="break-words whitespace-pre-line">{{
           note.body
         }}</TypographyText>
         <span class="caption text-muted-foreground">{{ note.meta }}</span>
@@ -46,12 +53,25 @@ const emit = defineEmits<{
             <span class="body-sm break-words whitespace-pre-line">{{ reply.text }}</span>
           </li>
         </ul>
-        <div v-if="note.canReply || note.canAddress || note.canClose" class="flex flex-wrap gap-2">
+        <div
+          v-if="
+            note.canReply || note.canAddress || note.canClose || (canShowInModel && note.isOnModel)
+          "
+          class="flex flex-wrap gap-2"
+        >
+          <Button
+            v-if="canShowInModel && note.isOnModel"
+            variant="outline"
+            size="sm"
+            @click="emit('show', note)"
+          >
+            Ver no modelo
+          </Button>
           <Button v-if="note.canReply" variant="outline" size="sm" @click="emit('reply', note)">
             Responder
           </Button>
           <Button v-if="note.canAddress" variant="outline" size="sm" @click="emit('address', note)">
-            Marcar como atendida
+            Atender na próxima revisão
           </Button>
           <Button v-if="note.canClose" variant="ghost" size="sm" @click="emit('close', note)">
             Encerrar

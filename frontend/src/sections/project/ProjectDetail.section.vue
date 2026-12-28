@@ -15,15 +15,21 @@ import ScheduleOverview from '@components/project/ScheduleOverview.component.vue
 import SendFilesDialog from '@components/project/SendFilesDialog.component.vue'
 import SheetUploadDialog from '@components/project/SheetUploadDialog.component.vue'
 import StageMenu from '@components/project/StageMenu.component.vue'
+import ReaderDialog from '@components/reader/ReaderDialog.component.vue'
+import ReaderFrame from '@components/reader/ReaderFrame.component.vue'
 import { Alert, AlertDescription, AlertTitle } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
 import { Tabs, TabsContent } from '@components/ui/tabs'
 import { TypographyText } from '@components/ui/typography'
+import { useModelThumbnail } from '@composables/model-thumbnail.composable'
 import { useProjectActions } from '@composables/project-actions.composable'
 import { useProjectView } from '@composables/project-view.composable'
+import { useReader } from '@composables/reader.composable'
+import { PHONE_QUERY } from '@constants/reader.constants'
 import { DownloadIcon } from '@lucide/vue'
 import ProjectStage from '@sections/project/ProjectStage.section.vue'
 import type { StageKey } from '@typings/project-view.types'
+import { useMediaQuery } from '@vueuse/core'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -32,6 +38,9 @@ const router = useRouter()
 
 const {
   view,
+  bundle,
+  viewer,
+  userName,
   isTeam,
   isLoading,
   errorMessage,
@@ -59,6 +68,32 @@ const {
 } = useProjectActions(() => props.projectId, reload)
 
 const isMenuCollapsed = ref(false)
+const isPhone = useMediaQuery(PHONE_QUERY)
+
+const reader = useReader({
+  bundle: () => bundle.value,
+  viewer: () => viewer.value,
+  userName: () => userName.value,
+  reload,
+})
+const thumbnail = useModelThumbnail({
+  bundle: () => bundle.value,
+  viewer: () => viewer.value,
+  model: () => view.value?.stage.model?.viewer ?? null,
+  isPaused: () => reader.dialog.value !== null,
+  reload,
+})
+// Refs inside an object are not unwrapped by the template.
+const readerDialog = reader.dialog
+const isDrawing = thumbnail.isDrawing
+
+function openModel(options: { ownWindow?: boolean; showNotes?: boolean; noteCode?: string }): void {
+  const model = view.value?.stage.model?.viewer
+  if (!model) return
+  const request = { phase: model.phase, revision: model.revision, ...options }
+  if (options.ownWindow) reader.openWindow(request)
+  else reader.open(request)
+}
 
 function openStage(stage: StageKey): void {
   router.push({ name: 'project-phase', params: { projectId: props.projectId, phase: stage } })
@@ -132,7 +167,10 @@ function openProject(projectId: string): void {
             <ProjectStage
               :stage="view.stage"
               :project-id="projectId"
+              :is-phone="isPhone"
+              :is-drawing="isDrawing"
               @ask="open"
+              @model="openModel"
               @revision="revision = $event"
             />
           </div>
@@ -194,6 +232,23 @@ function openProject(projectId: string): void {
         :error="actionError"
         @update:open="close"
         @confirm="confirm()"
+      />
+      <ReaderDialog
+        :open="readerDialog !== null"
+        :title="readerDialog?.title ?? ''"
+        :subtitle="readerDialog?.subtitle ?? ''"
+        @close="reader.close"
+        @detach="reader.detach"
+        @frame="reader.attachFrame"
+      />
+      <!-- Out of sight but drawn: the reader needs a sized frame to take the picture. -->
+      <ReaderFrame
+        v-if="isDrawing"
+        title="Leitor IFC (imagens)"
+        class="pointer-events-none fixed top-0 -left-[200rem] h-[50rem] w-[80rem] opacity-0"
+        aria-hidden="true"
+        tabindex="-1"
+        @frame="thumbnail.attachFrame"
       />
       <NoteCreateDialog
         :open="dialog?.kind === 'note'"

@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import ModelViewerCard from '@components/reader/ModelViewerCard.component.vue'
 import { Button } from '@components/ui/button'
 import { TypographyText, TypographyTitle } from '@components/ui/typography'
 import { DownloadIcon, UploadIcon } from '@lucide/vue'
 import type { ModelView } from '@typings/project-view.types'
 
-defineProps<{ model: ModelView }>()
+defineProps<{ model: ModelView; isPhone: boolean; isDrawing: boolean }>()
 const emit = defineEmits<{
   select: [code: string]
   /** Sends IFC files, of one discipline when it is named. */
   upload: [discipline: string | null]
   publish: []
+  open: []
+  openWindow: []
+  showNotes: []
 }>()
 </script>
 
@@ -38,6 +42,15 @@ const emit = defineEmits<{
         </Button>
       </fieldset>
       <TypographyText size="sm" tone="muted">{{ model.info }}</TypographyText>
+      <ModelViewerCard
+        v-if="model.viewer"
+        :viewer="model.viewer"
+        :is-phone="isPhone"
+        :is-drawing="isDrawing"
+        @open="emit('open')"
+        @open-window="emit('openWindow')"
+        @show-notes="emit('showNotes')"
+      />
       <div class="flex flex-wrap gap-2">
         <Button v-for="file in model.downloads" :key="file.href" as-child variant="outline">
           <a :href="file.href" download><DownloadIcon />{{ file.label }}</a>

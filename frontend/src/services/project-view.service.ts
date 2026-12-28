@@ -4,6 +4,7 @@ import type {
   ApiDocument,
   ApiLogEntry,
   ApiNote,
+  ApiNoteView,
   ApiPhaseDetail,
   ApiProjectDetail,
   ApiReplanning,
@@ -101,7 +102,14 @@ export async function acknowledgeReplanning(replanningId: string): Promise<void>
 
 export async function createNote(
   projectId: string,
-  note: { kind: string; title: string; body: string; phase: string; sheetCode?: string },
+  note: {
+    kind: string
+    title: string
+    body: string
+    phase: string
+    sheetCode?: string
+    view?: ApiNoteView
+  },
 ): Promise<void> {
   await http.post(`/projects/${projectId}/notes`, note)
 }

@@ -18,6 +18,7 @@ import type {
   DocumentBlock,
   DocumentLine,
   ModelView,
+  ModelViewer,
   NoteView,
   ProjectBundle,
   ProjectViewer,
@@ -42,6 +43,11 @@ import { fileUrl, setZipUrl } from './project-view.service'
 
 /** Answer time of Limeira to notes, in business days. */
 const ANSWER_DAYS = { model: 2, sheets: 5 }
+
+/** The model a stage shows, when it has one. */
+export function modelContainer(stage: StageKey) {
+  return stage === 'complementary' ? undefined : CONTAINERS[stage]
+}
 
 /** Revisions of the conceptual and the basic stages share one model container. */
 const CONTAINERS: Partial<Record<Phase, { code: string; title: string; phases: Phase[] }>> = {
@@ -142,6 +148,30 @@ export function buildModelView(
       ? 'Nenhuma revisão compartilhada ainda.'
       : 'Assim que a Limeira compartilhar a primeira revisão, ela aparece aqui. O aviso chega pelo sininho.',
     publishing: buildModelPublishing(bundle, viewer, detail),
+    viewer: selected ? buildModelViewer(bundle, viewer, stage, selected) : null,
+  }
+}
+
+function buildModelViewer(
+  bundle: ProjectBundle,
+  viewer: ProjectViewer,
+  stage: StageKey,
+  revision: ApiRevision,
+): ModelViewer | null {
+  if (revision.files.length === 0) return null
+  const notes = bundle.notes.filter((note) => note.phase === stage && !note.sheetCode)
+  const disciplines = revision.files.flatMap((file) =>
+    file.discipline ? [DISCIPLINE_NAME[file.discipline] ?? file.discipline] : [],
+  )
+  return {
+    phase: stage,
+    revision: revision.code,
+    title: `${stageName(stage)} · revisão ${revision.code}`,
+    disciplines: disciplines.join(' · ') || (modelContainer(stage)?.title ?? ''),
+    thumbnail: revision.thumbnailFileId ? fileUrl(revision.thumbnailFileId, true) : null,
+    needsThumbnail: !revision.thumbnailFileId && isActive(bundle) && coordinates(bundle, viewer),
+    noteCount: notes.length,
+    yourTurnCount: notes.filter((note) => note.actions.yourTurn).length,
   }
 }
 
@@ -333,7 +363,7 @@ export function buildSheetSets(bundle: ProjectBundle, viewer: ProjectViewer): Sh
 }
 
 /** "nota" is feminine and "comentário" (on sheets) is masculine. */
-function noteStatus(note: ApiNote): string {
+export function noteStatus(note: ApiNote): string {
   const ending = note.phase === 'executive' ? 'o' : 'a'
   if (note.status === 'open') return `Abert${ending}`
   if (note.status === 'answered') return `Respondid${ending}`
@@ -343,43 +373,47 @@ function noteStatus(note: ApiNote): string {
   return `Atendid${ending}${revision}`
 }
 
-export function buildNotes(bundle: ProjectBundle, stage: StageKey): NoteView[] {
+/** What waits for the viewer first, what is closed last, newest first inside each. */
+export function sortNotes(notes: ApiNote[]): ApiNote[] {
   const rank = (note: ApiNote) => {
     if (note.status === 'closed') return 2
     return note.actions.yourTurn ? 0 : 1
   }
-  return bundle.notes
-    .filter((note) => note.phase === stage)
-    .sort((a, b) => rank(a) - rank(b) || b.createdAt.localeCompare(a.createdAt))
-    .map((note) => {
-      const where = note.sheetCode
-        ? `prancha ${note.sheetCode}${note.sheetTitle ? ` — ${note.sheetTitle}` : ''}`
-        : note.revisionCode && `revisão ${note.revisionCode}`
-      return {
-        id: note.id,
-        code: note.code,
-        kind: NOTE_KIND_LABEL[note.kind],
-        title: note.title,
-        body: note.body,
-        status: noteStatus(note),
-        meta: [note.authorName, formatDateTime(note.createdAt), where].filter(Boolean).join(' · '),
-        deadline:
-          note.deadline && note.status !== 'closed'
-            ? `Prazo para resposta: ${formatDate(note.deadline)} (${describeDeadline(note.deadline)})`
-            : '',
-        isClosed: note.status === 'closed',
-        isYourTurn: note.actions.yourTurn,
-        replies: note.replies.map((reply) => ({
-          key: reply.ord,
-          author: reply.authorName,
-          at: formatDateTime(reply.at),
-          text: reply.text,
-        })),
-        canReply: note.actions.reply,
-        canAddress: note.actions.address,
-        canClose: note.actions.close,
-      }
-    })
+  return [...notes].sort((a, b) => rank(a) - rank(b) || b.createdAt.localeCompare(a.createdAt))
+}
+
+export function buildNotes(bundle: ProjectBundle, stage: StageKey): NoteView[] {
+  return sortNotes(bundle.notes.filter((note) => note.phase === stage)).map((note) => {
+    const where = note.sheetCode
+      ? `prancha ${note.sheetCode}${note.sheetTitle ? ` — ${note.sheetTitle}` : ''}`
+      : note.revisionCode && `revisão ${note.revisionCode}`
+    return {
+      id: note.id,
+      code: note.code,
+      kind: NOTE_KIND_LABEL[note.kind],
+      title: note.title,
+      // A note written in the reader may have only a title, repeated as its text.
+      body: note.body === note.title ? '' : note.body,
+      status: noteStatus(note),
+      meta: [note.authorName, formatDateTime(note.createdAt), where].filter(Boolean).join(' · '),
+      deadline:
+        note.deadline && note.status !== 'closed'
+          ? `Prazo para resposta: ${formatDate(note.deadline)} (${describeDeadline(note.deadline)})`
+          : '',
+      isClosed: note.status === 'closed',
+      isYourTurn: note.actions.yourTurn,
+      replies: note.replies.map((reply) => ({
+        key: reply.ord,
+        author: reply.authorName,
+        at: formatDateTime(reply.at),
+        text: reply.text,
+      })),
+      canReply: note.actions.reply,
+      canAddress: note.actions.address,
+      canClose: note.actions.close,
+      isOnModel: !note.sheetCode,
+    }
+  })
 }
 
 export function approvalObservations(bundle: ProjectBundle, stage: StageKey): string {
@@ -589,7 +623,11 @@ function stageRemarks(bundle: ProjectBundle, stage: StageKey): string[] {
 }
 
 /** Whether the person may open a note or comment in this stage. */
-function canWriteNotes(bundle: ProjectBundle, viewer: ProjectViewer, stage: StageKey): boolean {
+export function canWriteNotes(
+  bundle: ProjectBundle,
+  viewer: ProjectViewer,
+  stage: StageKey,
+): boolean {
   const detail = phaseOf(bundle, stage)
   if (!detail || detail.phase === 'preliminary' || !isActive(bundle)) return false
   if (detail.status === 'approved' || detail.status === 'unavailable') return false

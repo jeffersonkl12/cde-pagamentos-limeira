@@ -84,6 +84,9 @@ export function useProjectView(projectId: () => string, routeStage: () => string
 
   return {
     view,
+    bundle,
+    viewer,
+    userName: computed(() => me.value?.name ?? ''),
     isTeam,
     isLoading: computed(() => isLoading.value && !bundle.value),
     errorMessage: computed(() => (bundle.value ? null : errorMessage.value)),

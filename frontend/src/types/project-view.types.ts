@@ -49,7 +49,13 @@ export interface ApiRevision {
   state: 'shared' | 'published'
   sharedOn: string
   originCode: string | null
-  files: { discipline: string | null; fileId: string }[]
+  files: {
+    discipline: string | null
+    fileId: string
+    /** Conversion to `.frag`; the reader opens the IFC itself until it is `done`. */
+    conversion: 'pending' | 'running' | 'done' | 'failed' | null
+  }[]
+  thumbnailFileId: string | null
 }
 
 export interface ApiSheetSet {
@@ -105,7 +111,23 @@ export interface ApiNote {
   addressedInRevision: string | null
   deadline: string | null
   actions: { reply: boolean; address: boolean; close: boolean; yourTurn: boolean }
-  replies: { ord: number; authorName: string; at: string; text: string; side: string }[]
+  replies: {
+    ord: number
+    authorId: string
+    authorName: string
+    at: string
+    text: string
+    side: string
+  }[]
+  view: ApiNoteView | null
+}
+
+/** Camera, elements, layers and section plane of a note on the model (spec RN-NOT-09). */
+export interface ApiNoteView {
+  camera?: { position: number[]; target: number[]; up?: number[]; fov?: number }
+  guids?: string[]
+  layers?: Record<string, number>
+  section?: { normal: number[]; constant: number }
 }
 
 export interface ApiReplanning {
@@ -301,6 +323,20 @@ export interface ModelView {
   emptyText: string
   /** Null for the client. */
   publishing: ModelPublishing | null
+  /** The 3D model of the selected revision; null while there is no file to open. */
+  viewer: ModelViewer | null
+}
+
+export interface ModelViewer {
+  phase: StageKey
+  revision: string
+  title: string
+  disciplines: string
+  thumbnail: string | null
+  /** The person may draw the picture of this revision and it has none yet. */
+  needsThumbnail: boolean
+  noteCount: number
+  yourTurnCount: number
 }
 
 export interface DocumentLine {
@@ -352,6 +388,8 @@ export interface NoteView {
   canReply: boolean
   canAddress: boolean
   canClose: boolean
+  /** A note on the model of a stage, which the reader can show. */
+  isOnModel: boolean
 }
 
 export interface GanttBar {

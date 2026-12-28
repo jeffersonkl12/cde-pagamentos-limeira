@@ -79,8 +79,8 @@ const TEXT_DIALOGS = {
 const CONFIRM_DIALOGS = {
   close: { description: 'A nota sai das pendências.', confirm: 'Encerrar' },
   address: {
-    description: 'A nota passa a constar como atendida.',
-    confirm: 'Marcar como atendida',
+    description: 'A nota fica marcada para ser atendida na próxima revisão do modelo.',
+    confirm: 'Atender na próxima revisão',
   },
   accept: { description: 'O arquivo passa a valer para o projeto.', confirm: 'Aprovar arquivo' },
   // These two bring their own description, which names what goes out.

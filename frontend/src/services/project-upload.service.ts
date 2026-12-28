@@ -14,7 +14,7 @@ import {
   requireOneFilePerDiscipline,
 } from './project-publishing.service'
 
-type Purpose = 'model' | 'sheet' | 'document'
+type Purpose = 'model' | 'sheet' | 'document' | 'thumbnail'
 
 /** The api reads `purpose` and `projectId` before the file part. */
 async function uploadFile(projectId: string, purpose: Purpose, file: File): Promise<string> {
@@ -123,4 +123,21 @@ export async function releaseSheets(
     onlyStampChanged: true,
     sheets,
   })
+}
+
+/** The picture the reader drew of a revision, as the `data:` address it sends. */
+export async function saveModelThumbnail(
+  projectId: string,
+  phase: string,
+  revision: string,
+  image: string,
+): Promise<void> {
+  const [header = '', content = ''] = image.split(',')
+  const type = header.includes('image/png') ? 'image/png' : 'image/jpeg'
+  // Decoded by hand: the content policy of the portal does not fetch `data:` addresses.
+  const bytes = Uint8Array.from(atob(content), (character) => character.charCodeAt(0))
+  const name = `thumbnail-${revision}.${type === 'image/png' ? 'png' : 'jpg'}`
+  const fileId = await uploadFile(projectId, 'thumbnail', new File([bytes], name, { type }))
+  const path = `/projects/${projectId}/models/${phase}/revisions/${revision}/thumbnail`
+  await http.post(path, { fileId })
 }
