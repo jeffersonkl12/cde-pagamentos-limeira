@@ -1,12 +1,12 @@
 /** Sends files to the api and publishes what Limeira or the client delivers. */
 import { http } from '@boot/http.boot'
-import { UPLOAD_TIMEOUT_MS } from '@constants/http.constants'
 import type {
   IfcEntry,
   NewDocumentDraft,
   ReleaseUpload,
   SheetUpload,
 } from '@typings/project-view.types'
+import { uploadFile } from './file-upload.service'
 import {
   readReleaseFiles,
   readSheetFiles,
@@ -16,20 +16,14 @@ import {
 
 type Purpose = 'model' | 'sheet' | 'document' | 'thumbnail'
 
-/** The api reads `purpose` and `projectId` before the file part. */
-async function uploadFile(projectId: string, purpose: Purpose, file: File): Promise<string> {
-  const form = new FormData()
-  form.append('purpose', purpose)
-  form.append('projectId', projectId)
-  form.append('file', file)
-  const { data } = await http.post<{ id: string }>('/files', form, { timeout: UPLOAD_TIMEOUT_MS })
-  return data.id
+function uploadProjectFile(projectId: string, purpose: Purpose, file: File): Promise<string> {
+  return uploadFile({ purpose, projectId }, file)
 }
 
 // One at a time: a failure stops the rest instead of leaving several half sent.
 async function uploadAll(projectId: string, files: File[]): Promise<string[]> {
   const ids: string[] = []
-  for (const file of files) ids.push(await uploadFile(projectId, 'document', file))
+  for (const file of files) ids.push(await uploadProjectFile(projectId, 'document', file))
   return ids
 }
 
@@ -78,7 +72,7 @@ export async function sendModelRevision(
   requireOneFilePerDiscipline(entries)
   const ifc: { discipline: string; fileId: string }[] = []
   for (const entry of entries) {
-    const fileId = await uploadFile(projectId, 'model', entry.file)
+    const fileId = await uploadProjectFile(projectId, 'model', entry.file)
     ifc.push({ discipline: entry.discipline, fileId })
   }
   await http.post(`/projects/${projectId}/models/${phase}/revisions`, { ifc })
@@ -99,7 +93,7 @@ export async function sendSheets(
 ): Promise<void> {
   const sheets = []
   for (const sheet of readSheetFiles(upload, files)) {
-    const fileId = await uploadFile(projectId, 'sheet', sheet.file)
+    const fileId = await uploadProjectFile(projectId, 'sheet', sheet.file)
     sheets.push({ code: sheet.code, title: sheet.title, fileId })
   }
   await http.post(`/projects/${projectId}/executive/sets`, {
@@ -116,7 +110,7 @@ export async function releaseSheets(
 ): Promise<void> {
   const sheets = []
   for (const sheet of readReleaseFiles(upload, files)) {
-    const fileId = await uploadFile(projectId, 'sheet', sheet.file)
+    const fileId = await uploadProjectFile(projectId, 'sheet', sheet.file)
     sheets.push({ code: sheet.code, fileId })
   }
   await http.post(`/projects/${projectId}/executive/sets/${upload.discipline}/publish-a2`, {
@@ -137,7 +131,7 @@ export async function saveModelThumbnail(
   // Decoded by hand: the content policy of the portal does not fetch `data:` addresses.
   const bytes = Uint8Array.from(atob(content), (character) => character.charCodeAt(0))
   const name = `thumbnail-${revision}.${type === 'image/png' ? 'png' : 'jpg'}`
-  const fileId = await uploadFile(projectId, 'thumbnail', new File([bytes], name, { type }))
+  const fileId = await uploadProjectFile(projectId, 'thumbnail', new File([bytes], name, { type }))
   const path = `/projects/${projectId}/models/${phase}/revisions/${revision}/thumbnail`
   await http.post(path, { fileId })
 }

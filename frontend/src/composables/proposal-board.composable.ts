@@ -18,7 +18,7 @@ const emptyBundle: ProposalBundle = {
   requests: [],
   contracts: {},
   clients: {},
-  rules: { installmentPercentages: [] },
+  rules: { installmentPercentages: [], requestAttachmentLimit: 0 },
 }
 
 /** The proposals area: what is open and what is history, with its search and situation filters. */

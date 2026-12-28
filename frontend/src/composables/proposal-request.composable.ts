@@ -1,10 +1,11 @@
 import { useAction } from '@composables/action.composable'
 import { DISCIPLINE, type Discipline } from '@constants/phase.constants'
-import { REQUEST_STEPS } from '@constants/request.constants'
-import { createProposalRequest } from '@services/proposal-view.service'
-import { useFileDialog } from '@vueuse/core'
+import { REQUEST_FILE_EXTENSIONS, REQUEST_STEPS } from '@constants/request.constants'
+import { createProposalRequest, fetchRules } from '@services/proposal-view.service'
+import { addRequestFiles } from '@services/request-files.service'
+import { useAsyncState, useFileDialog } from '@vueuse/core'
 import { useForm } from 'vee-validate'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 export interface RequestValues {
@@ -117,20 +118,36 @@ export function useProposalRequest() {
     disciplines,
   })
 
+  // The form keeps the names, for the list and the review; the files themselves stay here.
+  const attachments = shallowRef<File[]>([])
+  const fileProblem = ref('')
+  const { state: rules } = useAsyncState(fetchRules, null)
+
+  function keep(list: File[]): void {
+    attachments.value = list
+    files.value = list.map((file) => file.name)
+  }
+
   const {
     files: pickedFiles,
     open: openFilePicker,
     reset: resetPicker,
-  } = useFileDialog({ multiple: true })
+  } = useFileDialog({
+    multiple: true,
+    accept: REQUEST_FILE_EXTENSIONS.map((extension) => `.${extension}`).join(','),
+  })
   watch(pickedFiles, (list) => {
     if (!list) return
-    const names = Array.from(list, (file) => file.name)
-    files.value = [...files.value, ...names.filter((item) => !files.value.includes(item))]
+    const limit = rules.value?.requestAttachmentLimit ?? null
+    const selection = addRequestFiles(attachments.value, Array.from(list), limit)
+    keep(selection.files)
+    fileProblem.value = selection.problem
     resetPicker()
   })
 
   function removeFile(fileName: string): void {
-    files.value = files.value.filter((item) => item !== fileName)
+    keep(attachments.value.filter((file) => file.name !== fileName))
+    fileProblem.value = ''
   }
 
   /** Toggles a value in a list field (the checkbox groups). */
@@ -156,8 +173,8 @@ export function useProposalRequest() {
 
   const submitRequest = useAction(
     async () => {
-      const { disciplines: chosen, ...answers } = values
-      await createProposalRequest(chosen, answers)
+      const { disciplines: chosen, files: _names, ...answers } = values
+      await createProposalRequest(chosen, answers, attachments.value)
       await router.push('/propostas')
     },
     { success: 'Pedido enviado! A Limeira responde em breve.', toastError: false },
@@ -175,6 +192,7 @@ export function useProposalRequest() {
     toggle,
     openFilePicker,
     removeFile,
+    fileProblem,
     submit: submitRequest.run,
     isPending: submitRequest.isPending,
     errorMessage: submitRequest.errorMessage,

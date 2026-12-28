@@ -537,6 +537,7 @@ export function buildRequestDetails(
       `resposta até ${formatDate(request.responseDueOn)}`,
     ]),
     rows: rows.flatMap(([label, value]) => (label && value ? [{ label, value }] : [])),
+    files: request.files.map((file) => ({ ...file, href: fileUrl(file.id, true) })),
     reply: request.outOfScope?.message ?? null,
   }
 }

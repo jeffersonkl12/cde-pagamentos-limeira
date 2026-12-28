@@ -39,6 +39,7 @@ export interface ApiProposalRequest {
   proposalId: string | null
   outOfScope: { at: string; message: string } | null
   responseDueOn: string
+  files: { id: string; name: string }[]
 }
 
 /** The parts of `ContractResponse` these screens read. */
@@ -61,6 +62,7 @@ export interface ApiContract {
 /** The parts of `GET /rules` these screens read, so the portal keeps no copy (spec RN-PRZ-06). */
 export interface ApiRules {
   installmentPercentages: number[]
+  requestAttachmentLimit: number
 }
 
 export interface ProposalBundle {
@@ -173,5 +175,6 @@ export interface RequestDetails {
   title: string
   subtitle: string
   rows: { label: string; value: string }[]
+  files: { id: string; name: string; href: string }[]
   reply: string | null
 }

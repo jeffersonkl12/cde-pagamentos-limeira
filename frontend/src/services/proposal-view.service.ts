@@ -9,6 +9,7 @@ import type {
   ProposalBundle,
   ProposalPricing,
 } from '@typings/proposal-view.types'
+import { uploadFile } from './file-upload.service'
 import { fetchAllPages } from './pagination.service'
 import { isAwaitingContracting, readAnswers } from './proposal-card.service'
 
@@ -25,7 +26,7 @@ export async function fetchProposalBundle(isTeam: boolean): Promise<ProposalBund
   const [proposals, requests, rules, clients] = await Promise.all([
     fetchAllPages<ApiProposal>('/proposals'),
     fetchAllPages<ApiProposalRequest>('/proposal-requests'),
-    get<ApiRules>('/rules'),
+    fetchRules(),
     isTeam ? fetchAllPages<{ id: string; tradeName: string }>('/clients') : [],
   ])
   const contracting = await Promise.all(
@@ -78,11 +79,21 @@ export async function declineRequest(id: string, message: string): Promise<void>
   await http.post(`${requestPath(id)}/out-of-scope`, { message })
 }
 
+/** The files go first, one at a time; the api drops those no request ever took. */
 export async function createProposalRequest(
   disciplines: Discipline[],
   answers: object,
+  files: File[],
 ): Promise<void> {
-  await http.post('/proposal-requests', { disciplines, answers })
+  const fileIds: string[] = []
+  for (const file of files) {
+    fileIds.push(await uploadFile({ purpose: 'request_attachment' }, file))
+  }
+  await http.post('/proposal-requests', { disciplines, answers, fileIds })
+}
+
+export function fetchRules(): Promise<ApiRules> {
+  return get<ApiRules>('/rules')
 }
 
 function pricingBody(pricing: ProposalPricing) {

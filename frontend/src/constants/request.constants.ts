@@ -65,3 +65,22 @@ export const REQUEST_STEPS = [
   { key: 'timing', label: 'Prazo' },
   { key: 'review', label: 'Revisão' },
 ] as const
+
+/** The types the api takes as a file of a request. */
+export const REQUEST_FILE_EXTENSIONS = [
+  'pdf',
+  'doc',
+  'docx',
+  'xls',
+  'xlsx',
+  'csv',
+  'txt',
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'zip',
+  'dwg',
+  'dxf',
+  'ifc',
+]

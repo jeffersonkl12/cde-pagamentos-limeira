@@ -46,6 +46,7 @@ const {
   toggle,
   openFilePicker,
   removeFile,
+  fileProblem,
   submit,
   isPending,
   errorMessage,
@@ -308,11 +309,14 @@ function setDiscipline(value: Discipline, on: boolean): void {
           </FieldSet>
           <Field>
             <FieldLabel>Arquivos de apoio (opcional)</FieldLabel>
-            <FieldDescription>Fotos do terreno, matrícula, estudos anteriores…</FieldDescription>
+            <FieldDescription>
+              Fotos do terreno, matrícula, estudos anteriores… PDF, imagem, Office, DWG, IFC ou ZIP.
+            </FieldDescription>
             <Button type="button" variant="outline" class="w-fit" @click="openFilePicker()">
               <PaperclipIcon />
               Anexar arquivos
             </Button>
+            <FieldError :errors="[fileProblem]" />
             <ul v-if="form.files.length > 0" class="flex flex-col divide-y rounded-lg border">
               <li
                 v-for="file in form.files"
