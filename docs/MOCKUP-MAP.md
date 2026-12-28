@@ -327,9 +327,10 @@ Both environments, prototype next to the portal running on a stand-in api with i
 | Screen | What is left |
 | --- | --- |
 | Login | - |
-| Clients list, new client, edit client and master | S-87 |
-| People (client) | S-87 |
-| Team (LIM "Pessoas") | S-87 |
+| Clients list | S-87 |
+| New client, edit client and master | S-87; checked against the prototype source, not side by side |
+| People (client) | S-87; checked against the prototype source, not side by side |
+| Team (LIM "Pessoas") | S-87; only the top of the list side by side, editors and assignments against the source |
 | Projects list | - |
 | Proposals list (cards, tabs, filters) | contracting actions (below) |
 | New proposal request | S-85 |
