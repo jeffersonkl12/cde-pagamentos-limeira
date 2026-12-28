@@ -10,72 +10,54 @@ import {
   SelectValue,
 } from '@components/ui/select'
 import { Textarea } from '@components/ui/textarea'
-import { APPROVABLE_PHASES, PHASE_INFO, type Phase } from '@constants/phase.constants'
-import { NOTE_KIND, NOTE_KIND_LABEL, type NoteKind } from '@constants/status.constants'
-import type { NoteInput } from '@typings/note.types'
+import { NOTE_KIND_LABEL } from '@constants/stage.constants'
+import type { NoteDraft } from '@typings/project-view.types'
 import { computed, ref, watch } from 'vue'
 
-const props = defineProps<{ pending: boolean; error: string | null; defaultPhase: Phase }>()
+defineProps<{ heading: string; pending: boolean; error: string | null }>()
 const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ submit: [input: NoteInput] }>()
+const emit = defineEmits<{ submit: [note: NoteDraft] }>()
 
-const kind = ref<NoteKind>(NOTE_KIND.comment)
-const phase = ref<Phase>(props.defaultPhase)
+const kind = ref<NoteDraft['kind']>('comment')
 const title = ref('')
 const body = ref('')
-
 const canSend = computed(() => title.value.trim().length > 0 && body.value.trim().length > 0)
-const kindOptions = Object.entries(NOTE_KIND_LABEL) as [NoteKind, string][]
 
 watch(open, (isOpen) => {
   if (!isOpen) return
-  kind.value = NOTE_KIND.comment
-  phase.value = props.defaultPhase
+  kind.value = 'comment'
   title.value = ''
   body.value = ''
 })
 
 function submit(): void {
-  emit('submit', { kind: kind.value, phase: phase.value, title: title.value, body: body.value })
+  emit('submit', { kind: kind.value, title: title.value.trim(), body: body.value.trim() })
 }
 </script>
 
 <template>
   <ConfirmDialog
     v-model:open="open"
-    title="Nova nota"
-    description="Escreva uma dúvida, um comentário ou um problema que você viu. A Limeira responde no prazo combinado."
-    confirm-label="Enviar nota"
+    :title="heading"
+    description="Escreva uma dúvida, um comentário ou um problema que você viu."
+    confirm-label="Enviar"
     :pending="pending"
     :error="error"
     :disabled="!canSend"
     @confirm="submit"
   >
     <FieldGroup>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>O que é?</FieldLabel>
-          <Select v-model="kind">
-            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="[ value, label ] in kindOptions" :key="value" :value="value">{{
-                label
-              }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel>Sobre qual etapa?</FieldLabel>
-          <Select v-model="phase">
-            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="item in APPROVABLE_PHASES" :key="item" :value="item">{{
-                PHASE_INFO[item].title
-              }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
+      <Field>
+        <FieldLabel>O que é?</FieldLabel>
+        <Select v-model="kind">
+          <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="(label, value) in NOTE_KIND_LABEL" :key="value" :value="value">{{
+              label
+            }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
       <Field>
         <FieldLabel for="note-title">Resumo</FieldLabel>
         <Input id="note-title" v-model="title" placeholder="Ex.: Varanda avançando sobre o recuo" />
@@ -88,7 +70,7 @@ function submit(): void {
           rows="4"
           placeholder="Explique com suas palavras o que você viu."
         />
-        <FieldDescription>Se puder, diga em qual ambiente ou prancha está.</FieldDescription>
+        <FieldDescription>Se puder, diga em qual ambiente está.</FieldDescription>
       </Field>
     </FieldGroup>
   </ConfirmDialog>

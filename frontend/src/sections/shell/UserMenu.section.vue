@@ -13,12 +13,11 @@ import { TypographyText } from '@components/ui/typography'
 import { useAction } from '@composables/action.composable'
 import { useAuth } from '@composables/auth.composable'
 import { useCurrentUser } from '@composables/current-user.composable'
-import { LogOutIcon, UserRoundIcon } from '@lucide/vue'
 import { getInitials } from '@utils/format.utils'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const { me, roleLabel, companyLabel } = useCurrentUser()
+const { me, roleLabel } = useCurrentUser()
 const { signOut } = useAuth()
 
 // A failed sign-out keeps the person on the screen: the session is still open on the server.
@@ -31,30 +30,26 @@ const { run: leave } = useAction(async () => {
 <template>
   <DropdownMenu v-if="me">
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost" class="h-10 gap-2 px-2" aria-label="Menu da conta">
-        <Avatar class="size-8">
-          <AvatarFallback>{{ getInitials(me.name) }}</AvatarFallback>
-        </Avatar>
-        <span class="hidden min-w-0 flex-col items-start leading-tight md:flex">
-          <TypographyText as="span" size="sm" class="font-semibold">{{ me.name }}</TypographyText>
-          <TypographyText as="span" size="caption" tone="muted">{{ roleLabel }}</TypographyText>
-        </span>
+      <Button variant="avatar" size="icon" aria-label="Menu da conta">
+        {{ getInitials(me.name) }}
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-60">
-      <DropdownMenuLabel class="flex flex-col gap-0.5">
-        <TypographyText as="span" size="sm" class="font-semibold">{{ me.name }}</TypographyText>
-        <TypographyText as="span" size="caption" tone="muted"
-          >{{ companyLabel }} · {{ roleLabel }}</TypographyText
-        >
+    <DropdownMenuContent align="end" class="w-75">
+      <DropdownMenuLabel class="flex items-center gap-3">
+        <Avatar class="size-12">
+          <AvatarFallback class="bg-chip font-bold">{{ getInitials(me.name) }}</AvatarFallback>
+        </Avatar>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <TypographyText as="span" size="sm" class="font-bold">{{ me.name }}</TypographyText>
+          <TypographyText as="span" size="caption" tone="muted" class="truncate font-normal">{{
+            me.email
+          }}</TypographyText>
+          <span class="chip-text text-primary">{{ roleLabel }}</span>
+        </span>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuItem @select="router.push('/perfil')">
-        <UserRoundIcon />
-        Meu perfil
-      </DropdownMenuItem>
-      <DropdownMenuItem @select="leave()">
-        <LogOutIcon />
+      <DropdownMenuItem @select="router.push('/perfil')">Meu perfil</DropdownMenuItem>
+      <DropdownMenuItem class="font-bold text-primary focus:text-primary" @select="leave()">
         Sair
       </DropdownMenuItem>
     </DropdownMenuContent>

@@ -20,6 +20,20 @@ Relevant problems already found and how they were solved. Read this before imple
 
 ---
 
+## The base components carry the look of the client's prototype
+
+- **Status:** Resolved (reapply after an overwrite)
+- **Description:** the portal copies the client's prototype (`../docs/MOCKUP-MAP.md`), so these files in `src/components/ui/` differ from the shadcn-vue registry. `shadcn-vue add --overwrite` erases the changes without a warning, and Biome does not check these folders. Several also lost their `dark:` classes (the portal has no dark mode switch).
+  - `button`: every variant restyled; new variants `inverse` and `avatar` (top bar) and `nav` (area tabs); new size `nav`; taller sizes.
+  - `badge`: small upper-case tag; new colors for `outline`, `brand` and `muted`.
+  - `card` (`Card`, `CardHeader`, `CardContent`, `CardFooter`): almost square, no shadow, narrower padding on small screens.
+  - `input`, `textarea`, `select` (`SelectTrigger`), `native-select`: white, taller, focus from the global outline instead of a ring.
+  - `checkbox`, `label`: larger orange checkbox, bold label.
+  - `dialog` (`DialogContent`, `DialogOverlay`), `popover`, `dropdown-menu`: radius, shadow, spacing and overlay color; the close button is larger and its screen-reader text is "Fechar".
+  - `tabs`: segmented control.
+  - `sonner`: dark toast.
+- **Resolution:** after overwriting one of them, restore our version from git and bring in by hand only what the update needs. They depend on `button-text`, `chip-text` and `--shadow-float` from `src/style.css`.
+
 ## A `200` with the portal page was accepted as a signed-in user
 
 - **Status:** Resolved

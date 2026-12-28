@@ -25,29 +25,29 @@ async function openNotice(notice: Notice): Promise<void> {
 <template>
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
-      <Button variant="ghost" size="icon" class="relative" aria-label="Avisos">
-        <BellIcon />
+      <Button variant="inverse" size="icon" class="relative" aria-label="Notificações">
+        <BellIcon class="size-5" />
         <span
           v-if="unreadCount > 0"
-          class="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-brand text-brand-foreground"
+          class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-card px-1 caption font-bold text-primary ring-2 ring-primary/35"
         >
-          <span class="caption">{{ unreadCount }}</span>
+          {{ unreadCount }}
         </span>
       </Button>
     </PopoverTrigger>
-    <PopoverContent align="end" class="w-[min(24rem,calc(100vw-2rem))] p-0">
-      <div class="flex items-center justify-between gap-2 border-b p-3">
-        <TypographyText class="font-semibold">Avisos</TypographyText>
+    <PopoverContent align="end" class="w-95 max-w-[calc(100vw-1.5rem)] overflow-hidden p-0">
+      <div class="flex items-center justify-between gap-2 border-b px-4 py-3.5">
+        <TypographyText class="font-bold">Notificações</TypographyText>
         <Button v-if="unreadCount > 0" variant="ghost" size="sm" @click="markAllRead()">
-          Marcar todos como lidos
+          Marcar todas como lidas
         </Button>
       </div>
-      <div class="max-h-[24rem] overflow-y-auto">
+      <div class="max-h-[min(26.25rem,70vh)] overflow-y-auto">
         <AsyncBlock
           :is-loading="isFirstLoad"
           :error="errorMessage"
           :is-empty="notices.length === 0"
-          empty-title="Nenhum aviso"
+          empty-title="Nenhuma notificação"
           empty-text="Quando algo precisar da sua atenção, ele aparece aqui."
           :skeletons="2"
           @retry="reload"
@@ -57,7 +57,7 @@ async function openNotice(notice: Notice): Promise<void> {
       </div>
       <div class="border-t p-2 text-center">
         <Button as-child variant="link" size="sm" @click="open = false">
-          <RouterLink to="/avisos">Ver todos os avisos</RouterLink>
+          <RouterLink to="/avisos">Ver todas</RouterLink>
         </Button>
       </div>
     </PopoverContent>

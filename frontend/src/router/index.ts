@@ -43,7 +43,9 @@ export const router = createRouter({
       meta: { public: true, title: 'Página não encontrada' },
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Changing stage or tab inside a project keeps the reader where they are.
+  scrollBehavior: (to, from) =>
+    to.params.projectId && to.params.projectId === from.params.projectId ? false : { top: 0 },
 })
 
 router.beforeEach(async (to) => {

@@ -32,26 +32,23 @@ const icons: Record<NoticeKind, Component> = {
     <li v-for="notice in notices" :key="notice.id">
       <button
         type="button"
-        class="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-muted/60"
+        class="flex w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-background"
+        :class="notice.read ? '' : 'bg-brand/6'"
         @click="emit('open', notice)"
       >
         <span
-          class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+          class="mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground"
         >
-          <component :is="icons[notice.kind]" class="size-4" />
+          <component :is="icons[notice.kind]" class="size-3" />
         </span>
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <TypographyText as="span" :class="notice.read ? '' : 'font-semibold'">{{
-            notice.title
-          }}</TypographyText>
+          <TypographyText as="span" size="sm" class="font-bold">{{ notice.title }}</TypographyText>
           <TypographyText as="span" size="sm" tone="muted">{{ notice.body }}</TypographyText>
           <TypographyText as="span" size="caption" tone="muted">{{
             formatDateTime(notice.createdAt)
           }}</TypographyText>
         </span>
-        <span v-if="!notice.read" class="mt-2 size-2 shrink-0 rounded-full bg-brand">
-          <span class="sr-only">Não lido</span>
-        </span>
+        <span v-if="!notice.read" class="sr-only">Não lida</span>
       </button>
     </li>
   </ul>

@@ -46,7 +46,7 @@ When two rules conflict, the one higher in this list wins. Beyond this list:
 
 The source of truth is `package.json`. `vue-router` is installed (`router/`, `boot/router.boot.ts`): do not build custom routing.
 
-**Mock phase.** Only `services/auth.service.ts` talks to the api. Every other function in `services/` reads and writes the in-memory database of `services/mocks/` (relative dates, simulated latency), acting as the person the api signed in (`session.mock.ts`). The signatures follow the OpenAPI contract, so integrating means changing only the bodies of the service functions to call `http`; composables, sections and components stay as they are. Remove `services/mocks/` once nothing uses it.
+**Mock phase.** Only `services/auth.service.ts`, `services/pagination.service.ts`, `services/project-board.service.ts`, `services/project-view.service.ts` and `services/project-upload.service.ts` talk to the api. Every other function in `services/` reads and writes the in-memory database of `services/mocks/` (relative dates, simulated latency), acting as the person the api signed in (`session.mock.ts`). The signatures follow the OpenAPI contract, so integrating means changing only the bodies of the service functions to call `http`; composables, sections and components stay as they are. Remove `services/mocks/` once nothing uses it.
 
 ## 2. Code principles
 
@@ -127,7 +127,7 @@ src/
 │   └── user/       # domain components
 ├── composables/    # UI logic orchestration
 ├── constants/      # fixed values
-├── layout/         # page shells (header, sidebar, footer)
+├── layout/         # page shells (top bar, navigation, footer)
 ├── lib/            # shadcn-vue support (do not add domain code)
 ├── pages/          # screens: compose sections
 ├── router/         # routes
@@ -356,7 +356,7 @@ A new color is declared in `:root`, in `.dark` and exposed in `@theme inline`.
 
 ### Units
 
-- The root font is fluid (`src/style.css`): `1rem` is 16px up to 1280px of width and reaches 20px on very large screens. Everything in `rem` scales together. Do not set `font-size` on `html` or `body` anywhere else.
+- `1rem` is the browser's default (16px) at every width, as in the client's prototype (`../docs/MOCKUP-MAP.md`). Do not set `font-size` on `html` or `body`.
 - Use the Tailwind scale for spacing (`p-4` = `1rem`).
 - An arbitrary value only for spacing or a dimension with no equivalent in the scale, and **in `rem`**: `max-w-[45rem]`.
 - **`px` is not used**, except in a custom breakpoint. The native border utilities (`border`) are accepted. The lint does not detect `px`: the responsibility is the author's.

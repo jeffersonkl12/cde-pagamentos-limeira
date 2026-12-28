@@ -38,6 +38,28 @@ export function matchesText(haystack: string, query: string): boolean {
   return removeAccents(haystack.toLowerCase()).includes(removeAccents(query.trim().toLowerCase()))
 }
 
+const SEPARATORS = /[.\-/]/g
+
+/** Every word of the query is somewhere in the text; accents and ". - /" are ignored. */
+export function matchesAllWords(haystack: string, query: string): boolean {
+  const normalize = (text: string) => removeAccents(text.toLowerCase()).replace(SEPARATORS, '')
+  const text = normalize(haystack)
+  return normalize(query)
+    .split(/\s+/)
+    .every((word) => text.includes(word))
+}
+
+/** "1 nota", "3 notas". */
+export function countLabel(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`
+}
+
+/** "a, b e c". */
+export function listPt(items: string[]): string {
+  if (items.length < 2) return items.join('')
+  return `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`
+}
+
 export function newId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`
 }
