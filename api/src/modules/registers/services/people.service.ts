@@ -89,46 +89,59 @@ export class PeopleService {
       if (!client.active) {
         throw new DomainError('conflict', { rule: 'RN-CAD-03' });
       }
-      if (emailDomain(input.email) !== client.emailDomain.toLowerCase()) {
-        throw new DomainError('validation_failed', {
-          rule: 'RN-CAD-03',
-          details: { fields: [{ field: 'email', rules: ['client_domain'] }] },
-        });
-      }
-      const user = manager.getRepository(UserEntity).create({
-        side: 'client',
-        clientId,
-        name: input.name,
-        email: input.email,
-        phone: input.phone ?? null,
-        role: input.role,
-        active: true,
-        canAddPeople,
-        professionalRegistration: null,
-        notificationPreferences: {},
-        passwordHash: null,
-        invitationHash: null,
-        invitationExpiresAt: null,
-        lastLoginAt: null,
-      });
-      try {
-        await manager.save(user);
-      } catch (error) {
-        translateDatabaseError(error, USER_UNIQUES);
-      }
-      await this.invitations.issue(manager, user);
-      await this.audit.record(manager, {
-        type: 'person.created',
-        summary: 'Client person registered',
-        entity: 'user',
-        entityId: user.id,
-        clientId,
-      });
-      const saved = await manager
-        .getRepository(UserEntity)
-        .findOneByOrFail({ id: user.id });
-      return UserResponse.from(saved);
+      return this.register(manager, client, input, canAddPeople);
     });
+  }
+
+  /**
+   * Registers a person of the client and sends the invitation, inside the
+   * caller's transaction. The caller has already decided the actor may do it.
+   */
+  async register(
+    manager: EntityManager,
+    client: ClientEntity,
+    input: CreatePersonDto,
+    canAddPeople: boolean,
+  ): Promise<UserResponse> {
+    if (emailDomain(input.email) !== client.emailDomain.toLowerCase()) {
+      throw new DomainError('validation_failed', {
+        rule: 'RN-CAD-03',
+        details: { fields: [{ field: 'email', rules: ['client_domain'] }] },
+      });
+    }
+    const user = manager.getRepository(UserEntity).create({
+      side: 'client',
+      clientId: client.id,
+      name: input.name,
+      email: input.email,
+      phone: input.phone ?? null,
+      role: input.role,
+      active: true,
+      canAddPeople,
+      professionalRegistration: null,
+      notificationPreferences: {},
+      passwordHash: null,
+      invitationHash: null,
+      invitationExpiresAt: null,
+      lastLoginAt: null,
+    });
+    try {
+      await manager.save(user);
+    } catch (error) {
+      translateDatabaseError(error, USER_UNIQUES);
+    }
+    await this.invitations.issue(manager, user);
+    await this.audit.record(manager, {
+      type: 'person.created',
+      summary: 'Client person registered',
+      entity: 'user',
+      entityId: user.id,
+      clientId: client.id,
+    });
+    const saved = await manager
+      .getRepository(UserEntity)
+      .findOneByOrFail({ id: user.id });
+    return UserResponse.from(saved);
   }
 
   async update(

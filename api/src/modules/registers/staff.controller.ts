@@ -25,7 +25,7 @@ import { StaffService } from './services/staff.service';
 export class StaffController {
   constructor(private readonly staff: StaffService) {}
 
-  @Authorize('staff.manage')
+  @Authorize('staff.view')
   @Get()
   list(@Query() query: PageQuery): Promise<Page<UserResponse>> {
     return this.staff.list(query);

@@ -15,6 +15,7 @@ import {
   AssignmentDto,
   CancelProjectDto,
   CoordinationDto,
+  ResponsibleDto,
 } from './dto/project-requests.dto';
 import { LogEntryResponse, ProjectResponse } from './dto/project-response.dto';
 import {
@@ -75,6 +76,22 @@ export class ProjectsController {
     @Body() body: CoordinationDto,
   ): Promise<ProjectResponse> {
     return this.projects.changeLimeiraCoordinator(actor, id, body.userId);
+  }
+
+  @Authorize('coordination.limeira.change')
+  @Put(':id/responsibles/:discipline')
+  changeResponsible(
+    @CurrentActor() actor: Actor,
+    @Param('id') id: string,
+    @Param('discipline') discipline: string,
+    @Body() body: ResponsibleDto,
+  ): Promise<ProjectResponse> {
+    return this.projects.changeResponsible(
+      actor,
+      id,
+      discipline,
+      body.authorId,
+    );
   }
 
   @Authorize('coordination.client.change')

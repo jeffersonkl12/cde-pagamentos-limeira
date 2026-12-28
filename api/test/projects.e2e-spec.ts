@@ -17,7 +17,7 @@ import {
   record,
   text,
 } from './support/json';
-import { World } from './support/world';
+import { World, unique } from './support/world';
 
 describe('Projects (e2e)', () => {
   let app: NestExpressApplication;
@@ -450,6 +450,48 @@ describe('Projects (e2e)', () => {
       expect(record(bodyOf(changed).coordLimeira).id).toBe(
         cast.limeiraStaffOther.id,
       );
+    });
+  });
+
+  describe('discipline authors (RF-PRJ-04)', () => {
+    it('lets only the Limeira master name a staff person or a designer', async () => {
+      const project = await startedProject(cast);
+      const url = `/api/v1/projects/${project.id}/responsibles/EST`;
+      const designer = await cast.limeira
+        .post('/api/v1/designers')
+        .send({
+          name: `Eng. ${unique()}`,
+          training: 'Engenheiro(a) civil',
+          registration: 'CREA-RJ 0000000000',
+        })
+        .expect(201);
+      const designerId = text(bodyOf(designer).id);
+
+      await cast.limeiraStaff.agent
+        .put(url)
+        .send({ authorId: designerId })
+        .expect(403);
+      expect(
+        errorFields(
+          await cast.limeira
+            .put(url)
+            .send({ authorId: cast.limeiraManager.id })
+            .expect(422),
+        ),
+      ).toContain('authorId');
+
+      const changed = await cast.limeira
+        .put(url)
+        .send({ authorId: designerId })
+        .expect(200);
+      expect(list(bodyOf(changed).responsibles).map(record)).toContainEqual(
+        expect.objectContaining({ discipline: 'EST', authorId: designerId }),
+      );
+
+      const asClient = await cast.master.agent
+        .get(`/api/v1/projects/${project.id}`)
+        .expect(200);
+      expect(bodyOf(asClient).responsibles).toBeUndefined();
     });
   });
 

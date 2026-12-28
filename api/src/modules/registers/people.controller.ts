@@ -25,7 +25,7 @@ import { PeopleService } from './services/people.service';
 export class PeopleController {
   constructor(private readonly people: PeopleService) {}
 
-  @Authorize('clientUser.manage')
+  @Authorize('clientUser.view')
   @Get('clients/:clientId/people')
   list(
     @Param('clientId') clientId: string,

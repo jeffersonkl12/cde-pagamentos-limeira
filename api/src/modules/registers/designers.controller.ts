@@ -18,7 +18,7 @@ import { DesignersService } from './services/designers.service';
 export class DesignersController {
   constructor(private readonly designers: DesignersService) {}
 
-  @Authorize('designer.manage')
+  @Authorize('staff.view')
   @Get()
   list(@Query() query: PageQuery): Promise<Page<DesignerResponse>> {
     return this.designers.list(query);

@@ -14,6 +14,12 @@ export class CoordinationDto {
   userId!: string;
 }
 
+export class ResponsibleDto {
+  /** A Limeira master or staff person, or a designer. */
+  @IsUUID()
+  authorId!: string;
+}
+
 export class AssignmentDto {
   @IsIn(['coord', 'ver'])
   role!: 'coord' | 'ver';
