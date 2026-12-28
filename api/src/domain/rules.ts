@@ -33,6 +33,8 @@ export const RULES = {
   archiveAfterDays: 60,
   /** An upload that was never linked is collected after this many hours (spec RN-DOC-09). */
   pendingFileHours: 24,
+  /** How many files a proposal request may carry. */
+  requestAttachmentLimit: 10,
   /** Default length of a project and the allowed range, in weeks. */
   defaultProjectWeeks: 26,
   /** Default validity of a proposal, in calendar days. */

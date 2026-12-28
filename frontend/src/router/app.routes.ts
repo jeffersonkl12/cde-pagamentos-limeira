@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-/** Every screen that needs a signed-in person; they share the sidebar shell. */
+/** Every screen that needs a signed-in person; they share the top bar shell. */
 export const appRoutes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -10,62 +10,51 @@ export const appRoutes: RouteRecordRaw[] = [
         path: '',
         name: 'home',
         component: () => import('@pages/home/HomeStart.page.vue'),
-        meta: { title: 'Início' },
+        meta: { title: 'Início', board: true },
       },
       {
         path: 'projetos',
         name: 'projects',
         component: () => import('@pages/project/ProjectList.page.vue'),
-        meta: { title: 'Projetos' },
+        meta: { title: 'Projetos', board: true },
       },
       {
-        // The tabs of a project are child routes, so a task can link straight to one of them.
+        // One screen: the stage and the tab come from the address, so a task can link straight to them.
         path: 'projetos/:projectId',
+        name: 'project',
         component: () => import('@pages/project/ProjectDetail.page.vue'),
+        meta: { title: 'Projeto' },
         props: true,
-        children: [
-          {
-            path: '',
-            name: 'project',
-            component: () => import('@pages/project/ProjectSummary.page.vue'),
-            meta: { title: 'Projeto' },
-            props: true,
-          },
-          {
-            path: 'notas',
-            name: 'project-notes',
-            component: () => import('@pages/project/ProjectNotes.page.vue'),
-            meta: { title: 'Notas do projeto' },
-            props: true,
-          },
-          {
-            path: 'documentos',
-            name: 'project-documents',
-            component: () => import('@pages/project/ProjectDocuments.page.vue'),
-            meta: { title: 'Documentos do projeto' },
-            props: true,
-          },
-          {
-            path: 'cronograma',
-            name: 'project-schedule',
-            component: () => import('@pages/project/ProjectSchedule.page.vue'),
-            meta: { title: 'Cronograma do projeto' },
-            props: true,
-          },
-        ],
       },
       {
         path: 'projetos/:projectId/etapas/:phase',
         name: 'project-phase',
-        component: () => import('@pages/project/ProjectPhase.page.vue'),
-        meta: { title: 'Etapa do projeto' },
+        component: () => import('@pages/project/ProjectDetail.page.vue'),
+        meta: { title: 'Projeto' },
         props: true,
+      },
+      {
+        path: 'projetos/:projectId/cronograma',
+        name: 'project-schedule',
+        component: () => import('@pages/project/ProjectDetail.page.vue'),
+        meta: { title: 'Cronograma do projeto' },
+        props: (route) => ({ projectId: String(route.params.projectId), tab: 'schedule' }),
+      },
+      // Old addresses: notes now sit in their stage and documents in their own area.
+      { path: 'projetos/:projectId/notas', redirect: (to) => `/projetos/${to.params.projectId}` },
+      {
+        path: 'projetos/:projectId/documentos',
+        redirect: (to) => `/projetos/${to.params.projectId}/etapas/complementary`,
       },
       {
         path: 'propostas',
         name: 'proposals',
         component: () => import('@pages/proposal/ProposalList.page.vue'),
-        meta: { title: 'Propostas', access: ['proposals'] },
+        meta: { title: 'Propostas', board: true, access: ['proposals'] },
+        // "?pedido=" opens the details of a request.
+        props: (route) => ({
+          requestId: typeof route.query.pedido === 'string' ? route.query.pedido : undefined,
+        }),
       },
       {
         path: 'propostas/nova',
@@ -76,21 +65,22 @@ export const appRoutes: RouteRecordRaw[] = [
       {
         path: 'propostas/:proposalId',
         name: 'proposal',
-        component: () => import('@pages/proposal/ProposalDetail.page.vue'),
-        meta: { title: 'Proposta', access: ['proposals'] },
+        // The same screen as the list, with this proposal open in the reader.
+        component: () => import('@pages/proposal/ProposalList.page.vue'),
+        meta: { title: 'Proposta', board: true, access: ['proposals'] },
         props: true,
       },
       {
         path: 'pagamentos',
         name: 'payments',
         component: () => import('@pages/finance/FinancePayments.page.vue'),
-        meta: { title: 'Pagamentos', access: ['payments'] },
+        meta: { title: 'Pagamentos', board: true, access: ['payments'] },
       },
       {
         path: 'pessoas',
         name: 'people',
         component: () => import('@pages/people/PeopleList.page.vue'),
-        meta: { title: 'Pessoas', access: ['people', 'client-side'] },
+        meta: { title: 'Pessoas', board: true, access: ['people', 'client-side'] },
       },
       {
         path: 'perfil',

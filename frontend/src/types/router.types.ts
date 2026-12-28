@@ -17,5 +17,7 @@ declare module 'vue-router' {
     /** Reachable without signing in. */
     public?: boolean
     access?: RouteAccess[]
+    /** An area of the board: it shows the greeting and the area navigation, in the wider page. */
+    board?: boolean
   }
 }

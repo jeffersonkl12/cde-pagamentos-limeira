@@ -5,6 +5,14 @@ import type {
   ProposalRequestEntity,
 } from '../entities/proposal-request.entity';
 
+/** A file sent with the request; its content is read at `GET /files/{id}`. */
+export class RequestAttachmentResponse {
+  id!: string;
+  name!: string;
+  /** In bytes. */
+  size!: number;
+}
+
 export class ProposalRequestResponse {
   id!: string;
   clientId!: string;
@@ -15,10 +23,12 @@ export class ProposalRequestResponse {
   outOfScope!: OutOfScope | null;
   /** Last business day for Limeira to answer (spec RN-PRO-02). */
   responseDueOn!: string;
+  files!: RequestAttachmentResponse[];
 
   static from(
     request: ProposalRequestEntity,
     responseDueOn: string,
+    files: RequestAttachmentResponse[],
   ): ProposalRequestResponse {
     const response = new ProposalRequestResponse();
     response.id = request.id;
@@ -29,6 +39,7 @@ export class ProposalRequestResponse {
     response.proposalId = request.proposalId;
     response.outOfScope = request.outOfScope;
     response.responseDueOn = responseDueOn;
+    response.files = files;
     return response;
   }
 }

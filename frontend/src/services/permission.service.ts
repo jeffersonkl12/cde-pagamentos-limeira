@@ -59,7 +59,7 @@ export function canSeeValues(actor: Actor): boolean {
 }
 
 export function canSeeProposals(actor: Actor): boolean {
-  if (isTeam(actor)) return actor.role !== USER_ROLE.staff
+  if (isTeam(actor)) return actor.role === USER_ROLE.master
   return actor.role === USER_ROLE.master || actor.role === USER_ROLE.finance
 }
 
@@ -79,15 +79,20 @@ export function canPay(actor: Actor): boolean {
   )
 }
 
-export function canManagePeople(actor: Actor): boolean {
-  if (isTeam(actor)) return actor.role === USER_ROLE.master
+/** The master and the manager of either side follow who has access. */
+export function canSeePeople(actor: Actor): boolean {
+  return actor.role === USER_ROLE.master || actor.role === USER_ROLE.manager
+}
+
+export function canAddPeople(actor: Actor): boolean {
   return actor.role === USER_ROLE.master || (actor.role === USER_ROLE.manager && actor.canAddPeople)
+}
+
+/** Profiles and access are the master's alone. */
+export function canEditPeople(actor: Actor): boolean {
+  return actor.role === USER_ROLE.master
 }
 
 export function canManageClients(actor: Actor): boolean {
   return isTeam(actor) && actor.role === USER_ROLE.master
-}
-
-export function canSeeClients(actor: Actor): boolean {
-  return isTeam(actor) && actor.role !== USER_ROLE.staff
 }

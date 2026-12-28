@@ -16,6 +16,7 @@ import { ClientResponse } from '../dto/client-response.dto';
 import { CreateClientDto } from '../dto/create-client.dto';
 import { UpdateClientDto } from '../dto/update-client.dto';
 import { ClientEntity } from '../entities/client.entity';
+import { PeopleService } from './people.service';
 import { translateDatabaseError } from './unique-conflicts';
 
 const ID_DIGITS = 6;
@@ -28,6 +29,7 @@ export class ClientsService {
     private readonly transactions: TransactionService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
+    private readonly people: PeopleService,
   ) {}
 
   async list(query: PageQuery): Promise<Page<ClientResponse>> {
@@ -93,6 +95,16 @@ export class ClientsService {
         entityId: id,
         clientId: id,
       });
+      if (input.master !== undefined) {
+        // The company is never left without the master it was registered with.
+        const { name, email, phone } = input.master;
+        await this.people.register(
+          manager,
+          client,
+          { name, email, phone, role: 'master' },
+          false,
+        );
+      }
       return ClientResponse.from(client);
     });
   }
@@ -121,15 +133,8 @@ export class ClientsService {
         changes.emailDomain !== undefined &&
         changes.emailDomain !== client.emailDomain
       ) {
+        // People who already have access keep their e-mail; only new ones must use the new domain (S-06).
         await this.refuseFreeDomain(manager, changes.emailDomain);
-        const people: { n: number }[] = await manager.query(
-          `SELECT count(*)::int AS n FROM users WHERE client_id = $1`,
-          [id],
-        );
-        if ((people[0]?.n ?? 0) > 0) {
-          // Existing e-mails would no longer match the domain (spec RN-CAD-03).
-          throw new DomainError('conflict', { rule: 'RN-CAD-03' });
-        }
         client.emailDomain = changes.emailDomain;
       }
       client.legalName = changes.legalName ?? client.legalName;

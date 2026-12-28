@@ -125,6 +125,7 @@ export {
   isDocumentCode,
   limeiraDocumentCode,
   parseSheetFileName,
+  sheetRevisionCode,
 } from './document-codes';
 export type { DocumentCategory, SheetFileName } from './document-codes';
 export { parseByteRange } from './byte-range';

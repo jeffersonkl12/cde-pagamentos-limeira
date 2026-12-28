@@ -9,5 +9,5 @@ import 'vue-sonner/style.css'
 <template>
   <VueLenis root :options="lenisOptions" />
   <RouterView />
-  <Toaster position="top-right" rich-colors />
+  <Toaster position="bottom-center" :duration="4000" />
 </template>

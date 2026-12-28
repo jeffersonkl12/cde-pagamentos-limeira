@@ -8,6 +8,8 @@ import type {
 export class MeClient {
   id!: string;
   tradeName!: string;
+  /** Only e-mails of this domain may be registered for the company (spec RN-CAD-03). */
+  emailDomain!: string;
 }
 
 /** The signed-in person (spec 8.3 `GET /auth/me`). Never carries hashes or tokens. */

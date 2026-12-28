@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import ProjectHeader from '@sections/project/ProjectHeader.section.vue'
-import ProjectTabs from '@sections/project/ProjectTabs.section.vue'
-import { RouterView } from 'vue-router'
+import ProjectDetail from '@sections/project/ProjectDetail.section.vue'
 
-defineProps<{ projectId: string }>()
+withDefaults(defineProps<{ projectId: string; phase?: string; tab?: 'project' | 'schedule' }>(), {
+  tab: 'project',
+})
 </script>
 
 <template>
-  <ProjectHeader :project-id="projectId" />
-  <ProjectTabs :project-id="projectId" />
-  <RouterView />
+  <ProjectDetail :project-id="projectId" :phase="phase" :tab="tab" />
 </template>

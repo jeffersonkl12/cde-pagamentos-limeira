@@ -70,6 +70,92 @@ describe('Registers (e2e)', () => {
       expect(body.version).toBe(1);
     });
 
+    it('registers the company and invites its master in one call', async () => {
+      const tag = unique();
+      const emailDomain = `${tag}.example.com.br`;
+
+      const response = await master
+        .post('/api/v1/clients')
+        .send({
+          cnpj: cnpjFrom(String(Date.now() + 1).slice(-12)),
+          legalName: `Obras ${tag} Ltda`,
+          tradeName: `Obras ${tag}`,
+          emailDomain,
+          master: { name: 'Ana Lima', email: `ana@${emailDomain}` },
+        })
+        .expect(201);
+
+      const people = await master
+        .get(`/api/v1/clients/${text(bodyOf(response).id)}/people`)
+        .expect(200);
+      expect(itemsOf(people)).toEqual([
+        expect.objectContaining({
+          email: `ana@${emailDomain}`,
+          role: 'master',
+          invitationPending: true,
+        }),
+      ]);
+    });
+
+    it('registers nothing when the master has another e-mail domain', async () => {
+      const tag = unique();
+      const cnpj = cnpjFrom(String(Date.now() + 2).slice(-12));
+      const company = {
+        cnpj,
+        legalName: `Vigas ${tag} Ltda`,
+        tradeName: `Vigas ${tag}`,
+        emailDomain: `${tag}.example.com.br`,
+      };
+
+      const refused = await master
+        .post('/api/v1/clients')
+        .send({
+          ...company,
+          master: { name: 'Ana Lima', email: `ana@other-${tag}.com.br` },
+        })
+        .expect(422);
+
+      expect(errorRule(refused)).toBe('RN-CAD-03');
+      // The same CNPJ is still free: the company was rolled back with the person.
+      await master.post('/api/v1/clients').send(company).expect(201);
+    });
+
+    it('changes the domain of a company with people: they keep their e-mail, new ones use the new one', async () => {
+      const client = await world.client(master);
+      const oldEmail = `ana@${client.domain}`;
+      await master
+        .post(`/api/v1/clients/${client.id}/people`)
+        .send({ name: 'Ana Lima', email: oldEmail, role: 'master' })
+        .expect(201);
+      const current = await master
+        .get(`/api/v1/clients/${client.id}`)
+        .expect(200);
+      const newDomain = `${unique()}.example.com.br`;
+
+      await master
+        .patch(`/api/v1/clients/${client.id}`)
+        .set('If-Match', versionOf(current))
+        .send({ emailDomain: newDomain })
+        .expect(200);
+
+      await master
+        .post(`/api/v1/clients/${client.id}/people`)
+        .send({
+          name: 'Bia Reis',
+          email: `bia@${client.domain}`,
+          role: 'staff',
+        })
+        .expect(422);
+      await master
+        .post(`/api/v1/clients/${client.id}/people`)
+        .send({ name: 'Bia Reis', email: `bia@${newDomain}`, role: 'staff' })
+        .expect(201);
+      const people = await master
+        .get(`/api/v1/clients/${client.id}/people`)
+        .expect(200);
+      expect(itemsOf(people).map((person) => person.email)).toContain(oldEmail);
+    });
+
     it('accepts an alphanumeric CNPJ and stores it in upper case', async () => {
       const cnpj = cnpjFrom(
         `AB${unique()
@@ -354,7 +440,28 @@ describe('Registers (e2e)', () => {
         .send(body('manager', true))
         .expect(403);
       await plain.agent.post('/api/v1/staff').send(body('staff')).expect(403);
-      await allowed.agent.get('/api/v1/staff').expect(403);
+      // A manager reads the team; only the master changes it.
+      await plain.agent.get('/api/v1/staff').expect(200);
+    });
+
+    it('clears the professional registration with an empty text', async () => {
+      const created = await master
+        .post('/api/v1/staff')
+        .send({
+          name: `Reg ${unique()}`,
+          email: `reg-${unique()}@${world.companyDomain}`,
+          role: 'staff',
+          professionalRegistration: 'CAU A12345-6',
+        })
+        .expect(201);
+
+      const cleared = await master
+        .patch(`/api/v1/staff/${text(bodyOf(created).id)}`)
+        .set('If-Match', versionOf(created))
+        .send({ professionalRegistration: '' })
+        .expect(200);
+
+      expect(bodyOf(cleared).professionalRegistration).toBeNull();
     });
 
     it('re-sends the invitation on reactivation when the person never created a password (RN-CAD-07)', async () => {
@@ -401,7 +508,10 @@ describe('Registers (e2e)', () => {
         role: 'finance',
       });
       const me = await clientMaster.agent.get('/api/v1/auth/me').expect(200);
-      expect(bodyOf(me).client).toMatchObject({ id: client.id });
+      expect(bodyOf(me).client).toMatchObject({
+        id: client.id,
+        emailDomain: client.domain,
+      });
     });
 
     it('requires an e-mail of the client domain and a unique e-mail across the whole system (RN-CAD-08)', async () => {
@@ -424,6 +534,19 @@ describe('Registers (e2e)', () => {
         .send({ name: 'Dup', email: person.email, role: 'staff' })
         .expect(409);
       expect(errorRule(duplicate)).toBe('RN-CAD-08');
+    });
+
+    it('lets the client manager see the people of the company, and only them', async () => {
+      const client = await world.client(master);
+      const other = await world.client(master);
+      const manager = await world.clientPerson(master, client, 'manager');
+
+      await manager.agent
+        .get(`/api/v1/clients/${client.id}/people`)
+        .expect(200);
+      await manager.agent.get(`/api/v1/clients/${other.id}/people`).expect(404);
+      const staff = await world.clientPerson(master, client, 'staff');
+      await staff.agent.get(`/api/v1/clients/${client.id}/people`).expect(403);
     });
 
     it('keeps one client invisible to another: 404, the same as for an id that does not exist', async () => {
@@ -499,8 +622,8 @@ describe('Registers (e2e)', () => {
         .post(`/api/v1/clients/${client.id}/people`)
         .send(body('staff'))
         .expect(403);
-      // Adding is all they can do: no listing, no edits.
-      await adder.agent.get(`/api/v1/clients/${client.id}/people`).expect(403);
+      // They add and follow: the list is readable, edits stay with the master.
+      await adder.agent.get(`/api/v1/clients/${client.id}/people`).expect(200);
     });
 
     it('keeps the client master from demoting or deactivating themself, and ends sessions on deactivation', async () => {
@@ -643,11 +766,14 @@ describe('Registers (e2e)', () => {
       expect(rows[0]?.n).toBe(0);
     });
 
-    it('is closed to everyone but the Limeira master', async () => {
+    it('is read by the Limeira manager and changed only by the master', async () => {
       const staff = await world.limeiraPerson(master, 'staff');
+      const manager = await world.limeiraPerson(master, 'manager');
 
       await staff.agent.get('/api/v1/designers').expect(403);
       await staff.agent.post('/api/v1/designers').send({}).expect(403);
+      await manager.agent.get('/api/v1/designers').expect(200);
+      await manager.agent.post('/api/v1/designers').send({}).expect(403);
     });
   });
 

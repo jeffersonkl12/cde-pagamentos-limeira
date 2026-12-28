@@ -7,7 +7,15 @@ export { default as TypographyTitle } from './TypographyTitle.vue'
 
 export const titleVariants = cva('text-balance', {
   variants: {
-    size: { xl: 'title-xl', lg: 'title-lg', md: 'title-md', sm: 'title-sm', xs: 'title-xs' },
+    size: {
+      xl: 'title-xl',
+      lg: 'title-lg',
+      md: 'title-md',
+      sm: 'title-sm',
+      xs: 'title-xs',
+      hero: 'title-sm sm:title-hero',
+      step: 'title-sm sm:title-step',
+    },
   },
   defaultVariants: { size: 'lg' },
 })

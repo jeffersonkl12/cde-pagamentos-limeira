@@ -1,180 +1,185 @@
 import { useAction } from '@composables/action.composable'
-import { DISCIPLINE, type Discipline } from '@constants/phase.constants'
-import { REQUEST_STEPS } from '@constants/request.constants'
-import { createProposalRequest } from '@services/proposal.service'
-import { useFileDialog } from '@vueuse/core'
-import { useForm } from 'vee-validate'
-import { computed, reactive, ref, watch } from 'vue'
+import { useCurrentUser } from '@composables/current-user.composable'
+import { useRequestDraft } from '@composables/request-draft.composable'
+import type { Discipline } from '@constants/phase.constants'
+import {
+  PARKING,
+  REQUEST_FILE_EXTENSIONS,
+  REQUEST_STEPS,
+  SEARCH_LAND_STEP,
+} from '@constants/request.constants'
+import {
+  createProposalRequest,
+  fetchKnownPlaces,
+  fetchRules,
+} from '@services/proposal-view.service'
+import {
+  applicableAnswers,
+  hasLand,
+  mapsHref,
+  offeredItems,
+  requestName,
+  requestSentence,
+  stepProblem,
+  summaryRows,
+  workKind,
+} from '@services/request-answers.service'
+import { addRequestFiles } from '@services/request-files.service'
+import { useRequestDraftStore } from '@stores/request-draft.store'
+import type { RequestAnswers } from '@typings/request.types'
+import { formatDate } from '@utils/date.utils'
+import { useAsyncState, useFileDialog } from '@vueuse/core'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-export interface RequestValues {
-  name: string
-  kind: string
-  parking: string
-  floors: number
-  standard: string
-  items: string[]
-  installations: string[]
-  landOwnership: 'own' | 'search'
-  address: string
-  landAreaM2: number | null
-  existingBuilding: 'yes' | 'no'
-  demolition: string
-  timing: string
-  notes: string
-  files: string[]
-  disciplines: Discipline[]
-}
-
-type StepFields = (keyof RequestValues)[]
-
-const STEP_FIELDS: StepFields[] = [
-  ['name', 'kind', 'parking', 'floors', 'standard'],
-  ['address', 'landAreaM2'],
-  ['disciplines'],
-  ['timing'],
-  [],
-]
-
-const isFilled = (value: unknown): boolean => typeof value === 'string' && value.trim().length > 0
-
-/** The step-by-step form to ask for a proposal. Each step is checked before the next one opens. */
+/** The step-by-step request for a proposal. A step opens once the one before it is answered. */
 export function useProposalRequest() {
   const router = useRouter()
-  const stepIndex = ref(0)
+  const { me } = useCurrentUser()
+  useRequestDraft()
+  const draft = useRequestDraftStore()
+  // A request already sent is over: coming back starts another.
+  if (draft.sent) draft.reset()
+  draft.isStarted = true
 
-  const { defineField, errors, validateField, values } = useForm<RequestValues>({
-    initialValues: {
-      name: '',
-      kind: '',
-      parking: '',
-      floors: 1,
-      standard: '',
-      items: [],
-      installations: [],
-      landOwnership: 'own',
-      address: '',
-      landAreaM2: null,
-      existingBuilding: 'no',
-      demolition: 'Não se aplica',
-      timing: '',
-      notes: '',
-      files: [],
-      disciplines: [DISCIPLINE.ARQ],
-    },
-    validationSchema: {
-      name: (value: unknown) => isFilled(value) || 'Dê um nome para a obra.',
-      kind: (value: unknown) => isFilled(value) || 'Escolha o tipo de obra.',
-      parking: (value: unknown) => isFilled(value) || 'Escolha uma opção.',
-      floors: (value: unknown) =>
-        (typeof value === 'number' && Number.isInteger(value) && value >= 1) ||
-        'Informe quantos pavimentos (1 ou mais).',
-      standard: (value: unknown) => isFilled(value) || 'Escolha o padrão do acabamento.',
-      address: (value: unknown) => isFilled(value) || 'Informe o endereço ou a região do terreno.',
-      landAreaM2: (value: unknown) =>
-        value === null ||
-        (typeof value === 'number' && value > 0) ||
-        'A área precisa ser maior que zero.',
-      disciplines: (value: unknown) =>
-        (Array.isArray(value) && value.length > 0) || 'Escolha pelo menos um projeto.',
-      timing: (value: unknown) => isFilled(value) || 'Diga quando pretende começar.',
-    },
+  const { state: rules } = useAsyncState(fetchRules, null)
+  const { state: places } = useAsyncState(fetchKnownPlaces, [])
+  const problem = ref('')
+  const fileProblem = ref('')
+
+  const answers = computed(() => draft.answers)
+  const applicable = computed(() => applicableAnswers(draft.answers))
+  const stepIndex = computed(() => draft.step)
+  const isLastStep = computed(() => draft.step === REQUEST_STEPS.length - 1)
+  const step = computed(() => {
+    const current = REQUEST_STEPS[draft.step] ?? REQUEST_STEPS[0]
+    const searching = draft.answers.landOwnership === 'search'
+    return current.key === 'land' && searching ? { ...current, ...SEARCH_LAND_STEP } : current
   })
+  const missing = computed(() => stepProblem(step.value.key, draft.answers, draft.disciplines))
 
-  const [name] = defineField('name')
-  const [kind] = defineField('kind')
-  const [parking] = defineField('parking')
-  const [floors] = defineField('floors')
-  const [standard] = defineField('standard')
-  const [items] = defineField('items')
-  const [installations] = defineField('installations')
-  const [landOwnership] = defineField('landOwnership')
-  const [address] = defineField('address')
-  const [landAreaM2] = defineField('landAreaM2')
-  const [existingBuilding] = defineField('existingBuilding')
-  const [demolition] = defineField('demolition')
-  const [timing] = defineField('timing')
-  const [notes] = defineField('notes')
-  const [files] = defineField('files')
-  const [disciplines] = defineField('disciplines')
-
-  const form = reactive({
-    name,
-    kind,
-    parking,
-    floors,
-    standard,
-    items,
-    installations,
-    landOwnership,
-    address,
-    landAreaM2,
-    existingBuilding,
-    demolition,
-    timing,
-    notes,
-    files,
-    disciplines,
+  const fileNames = computed(() => draft.files.map((file) => file.name))
+  const rows = computed(() => summaryRows(applicable.value, draft.disciplines, draft.files.length))
+  const answered = computed(() => rows.value.filter((row) => row.value))
+  const reviewRows = computed(() => {
+    const notes = applicable.value.notes
+    return notes
+      ? [...answered.value, { step: 5, label: 'Observações', value: notes }]
+      : answered.value
   })
+  const sender = computed(() =>
+    [me.value?.name, me.value?.client?.tradeName].filter(Boolean).join(' · '),
+  )
+
+  function update(patch: Partial<RequestAnswers>): void {
+    const next = { ...draft.answers, ...patch }
+    if (patch.parking === PARKING.basement) next.basements ??= 1
+    draft.answers = next
+    problem.value = ''
+  }
+
+  function setDisciplines(chosen: Discipline[]): void {
+    draft.disciplines = chosen
+    problem.value = ''
+  }
+
+  /** Going back is always allowed; going forward needs the current step answered. */
+  function goTo(index: number): void {
+    if (index < 0 || index >= REQUEST_STEPS.length) return
+    if (index > draft.step && missing.value) {
+      problem.value = missing.value
+      return
+    }
+    problem.value = ''
+    draft.step = index
+  }
 
   const {
     files: pickedFiles,
     open: openFilePicker,
     reset: resetPicker,
-  } = useFileDialog({ multiple: true })
+  } = useFileDialog({
+    multiple: true,
+    accept: REQUEST_FILE_EXTENSIONS.map((extension) => `.${extension}`).join(','),
+  })
   watch(pickedFiles, (list) => {
     if (!list) return
-    const names = Array.from(list, (file) => file.name)
-    files.value = [...files.value, ...names.filter((item) => !files.value.includes(item))]
+    const limit = rules.value?.requestAttachmentLimit ?? null
+    const selection = addRequestFiles(draft.files, Array.from(list), limit)
+    draft.files = selection.files
+    fileProblem.value = selection.problem
     resetPicker()
   })
 
   function removeFile(fileName: string): void {
-    files.value = files.value.filter((item) => item !== fileName)
+    draft.files = draft.files.filter((file) => file.name !== fileName)
+    fileProblem.value = ''
   }
 
-  /** Toggles a value in a list field (the checkbox groups). */
-  function toggle(list: string[], value: string, on: boolean): string[] {
-    return on ? [...list, value] : list.filter((item) => item !== value)
-  }
-
-  const isLastStep = computed(() => stepIndex.value === REQUEST_STEPS.length - 1)
-
-  async function next(): Promise<void> {
-    const fields = STEP_FIELDS[stepIndex.value] ?? []
-    const results = await Promise.all(fields.map((field) => validateField(field)))
-    if (results.every((result) => result.valid)) stepIndex.value += 1
-  }
-
-  function back(): void {
-    if (stepIndex.value > 0) stepIndex.value -= 1
-  }
-
-  function goTo(index: number): void {
-    if (index < stepIndex.value) stepIndex.value = index
+  function searchMap(): void {
+    const query = encodeURIComponent(draft.answers.address || 'Rio de Janeiro, RJ')
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener')
   }
 
   const submitRequest = useAction(
     async () => {
-      const { disciplines: chosen, ...answers } = values
-      await createProposalRequest({ answers, disciplines: chosen })
-      await router.push('/propostas')
+      const { files: _legacy, ...body } = applicable.value
+      const request = await createProposalRequest(draft.disciplines, body, draft.files)
+      draft.sent = {
+        name: requestName(applicable.value),
+        sentAt: request.createdAt,
+        sentBy: me.value?.name ?? '',
+        dueOn: request.responseDueOn,
+      }
+      draft.files = []
     },
-    { success: 'Pedido enviado! A Limeira responde em breve.', toastError: false },
+    { toastError: false },
   )
 
+  const sent = computed(() =>
+    draft.sent
+      ? {
+          ...draft.sent,
+          sentOn: formatDate(draft.sent.sentAt),
+          dueOn: formatDate(draft.sent.dueOn),
+        }
+      : null,
+  )
+
+  /** The draft stays for later; a request already sent does not. */
+  async function leave(): Promise<void> {
+    if (draft.sent) draft.reset()
+    await router.push({ name: 'proposals' })
+  }
+
   return {
-    form,
-    errors,
-    values,
+    answers,
+    disciplines: computed(() => draft.disciplines),
+    originId: computed(() => draft.origin?.id ?? null),
+    step,
     stepIndex,
     isLastStep,
-    next,
-    back,
+    canContinue: computed(() => !missing.value),
+    problem,
+    update,
+    setDisciplines,
     goTo,
-    toggle,
+    kind: computed(() => workKind(draft.answers)),
+    items: computed(() => offeredItems(draft.answers)),
+    hasLand: computed(() => hasLand(draft.answers)),
+    places,
+    searchMap,
+    fileNames,
+    fileProblem,
     openFilePicker,
     removeFile,
+    rows,
+    reviewRows,
+    sentence: computed(() => requestSentence(applicable.value, draft.disciplines)),
+    mapsHref: computed(() => mapsHref(applicable.value.mapsLink)),
+    sender,
+    sent,
+    leave,
     submit: submitRequest.run,
     isPending: submitRequest.isPending,
     errorMessage: submitRequest.errorMessage,

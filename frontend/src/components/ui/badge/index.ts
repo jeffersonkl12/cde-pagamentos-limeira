@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority"
 export { default as Badge } from "./Badge.vue"
 
 export const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "chip-text inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border px-2 py-1 whitespace-nowrap aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
@@ -15,12 +15,12 @@ export const badgeVariants = cva(
         destructive:
          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
-          "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+          "border-border bg-card text-muted-foreground [a&]:hover:text-foreground",
         success: "border-transparent bg-success/12 text-success",
         warning: "border-transparent bg-warning/12 text-warning",
         info: "border-transparent bg-info/12 text-info",
-        brand: "border-transparent bg-brand/12 text-primary",
-        muted: "border-transparent bg-muted text-muted-foreground",
+        brand: "border-transparent bg-highlight text-primary",
+        muted: "border-transparent bg-chip text-foreground",
       },
     },
     defaultVariants: {

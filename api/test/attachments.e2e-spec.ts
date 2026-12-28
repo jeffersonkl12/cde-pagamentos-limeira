@@ -218,6 +218,81 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
     });
   });
 
+  describe('files of a proposal request (RN-PRO-01)', () => {
+    const body = { disciplines: ['ARQ'], answers: { floors: 2 } };
+
+    const send = async (
+      agent: typeof cast.limeira,
+      name: string,
+    ): Promise<string> =>
+      text(
+        bodyOf(
+          await upload(agent, { purpose: 'request_attachment', name }).expect(
+            201,
+          ),
+        ).id,
+      );
+
+    it('links the files to the request, readable by who reads the request', async () => {
+      const fileId = await send(cast.master.agent, 'terreno.pdf');
+      // Not linked yet: only the sender and the Limeira master see it.
+      await fetchFile(cast.finance, fileId).expect(404);
+
+      const created = await cast.master.agent
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(201);
+      const id = text(bodyOf(created).id);
+      expect(list(bodyOf(created).files).map(record)).toEqual([
+        { id: fileId, name: 'terreno.pdf', size: pdf('terreno.pdf').length },
+      ]);
+
+      const read = await cast.limeira
+        .get(`/api/v1/proposal-requests/${id}`)
+        .expect(200);
+      expect(list(bodyOf(read).files).map((item) => record(item).id)).toEqual([
+        fileId,
+      ]);
+      await fetchFile(cast.limeira, fileId).expect(200);
+      await fetchFile(cast.finance, fileId).expect(200);
+      await fetchFile(cast.manager, fileId).expect(404);
+      await fetchFile(cast.other.master, fileId).expect(404);
+    });
+
+    it('takes files only from a client master or finance person, with no project or proposal', async () => {
+      const attachment = {
+        purpose: 'request_attachment',
+        name: 'terreno.pdf',
+      };
+      await upload(cast.limeira, attachment).expect(403);
+      await upload(cast.manager, attachment).expect(403);
+      await upload(cast.finance, {
+        ...attachment,
+        proposalId: await issue(),
+      }).expect(422);
+      await upload(cast.finance, { ...attachment, name: 'a.html' }).expect(422);
+    });
+
+    it('refuses the request when a file is not the sender’s own or was used before', async () => {
+      const fileId = await send(cast.finance, 'matricula.pdf');
+      const notMine = await cast.master.agent
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(422);
+      expect(errorRules(notMine)).toContain('unknown_file');
+
+      await cast.finance
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(201);
+      const again = await cast.finance
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(422);
+      expect(errorRules(again)).toContain('already_linked');
+    });
+  });
+
   describe('models and sheets of a project', () => {
     const share = (
       project: StartedProject,
@@ -379,14 +454,42 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
           .expect(201);
       }
       await approve(project, 'executive');
-      const released = await cast.limeiraStaff.agent
-        .post(`${base}/ARQ/publish-a2`)
-        .send({ onlyStampChanged: true })
-        .expect(200);
+      const release = (
+        sheets?: { code: string; fileId: string }[],
+      ): ReturnType<typeof cast.limeira.post> =>
+        cast.limeiraStaff.agent
+          .post(`${base}/ARQ/publish-a2`)
+          .send({ onlyStampChanged: true, sheets });
+      const stamped = await sheet(
+        `${project.id}-LIM-XX-01-DR-ARQ-0001_C01.pdf`,
+      );
+      const stillAnalysis = await sheet(
+        `${project.id}-LIM-XX-01-DR-ARQ-0001_P02.pdf`,
+      );
+
+      // The stamped PDF of every approved sheet, and of nothing else (RN-APR-07).
+      expect(errorRules(await release().expect(422))).toContain('same_sheets');
+      await release([{ code: 'ARQ-02', fileId: stamped }]).expect(422);
+      await release([
+        { code: 'ARQ-01', fileId: stamped },
+        { code: 'ARQ-02', fileId: stillAnalysis },
+      ]).expect(422);
+      expect(
+        errorRules(
+          await release([{ code: 'ARQ-01', fileId: stillAnalysis }]).expect(
+            422,
+          ),
+        ),
+      ).toContain('invalid_name');
+
+      const released = await release([
+        { code: 'ARQ-01', fileId: stamped },
+      ]).expect(200);
       const a2 = list(bodyOf(released).sets)
         .map(record)
         .find((item) => item.state === 'A2');
-      expect(record(list(a2?.sheets)[0]).fileId).toBe(good);
+      expect(record(list(a2?.sheets)[0]).fileId).toBe(stamped);
+      await fetchFile(cast.staff.agent, stamped).expect(200);
     });
   });
 });

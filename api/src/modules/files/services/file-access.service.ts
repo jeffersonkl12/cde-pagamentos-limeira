@@ -81,6 +81,9 @@ export class FileAccessService {
     if (file.proposal_id !== null) {
       return can(actor, 'proposal.view', { clientId: file.client_id });
     }
+    if (file.link_type === 'proposal_request') {
+      return can(actor, 'proposalRequest.view', { clientId: file.client_id });
+    }
     return false;
   }
 }

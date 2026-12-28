@@ -4001,6 +4001,14 @@
           "answers": {
             "type": "object",
             "additionalProperties": true
+          },
+          "fileIds": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
@@ -4046,6 +4054,12 @@
           },
           "responseDueOn": {
             "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestAttachmentResponse"
+            }
           }
         },
         "required": [
@@ -4056,7 +4070,8 @@
           "answers",
           "proposalId",
           "outOfScope",
-          "responseDueOn"
+          "responseDueOn",
+          "files"
         ]
       },
       "OutOfScopeDto": {
@@ -5694,11 +5709,35 @@
           "sheets"
         ]
       },
+      "StampedSheetDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,59}$"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "fileId"
+        ]
+      },
       "PublishA2Dto": {
         "type": "object",
         "properties": {
           "onlyStampChanged": {
             "type": "boolean"
+          },
+          "sheets": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StampedSheetDto"
+            }
           }
         },
         "required": [
@@ -6485,6 +6524,25 @@
         },
         "required": [
           "unread"
+        ]
+      },
+      "RequestAttachmentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size"
         ]
       }
     }

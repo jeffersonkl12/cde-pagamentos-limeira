@@ -63,6 +63,16 @@ export function parseSheetFileName(name: string): SheetFileName | null {
   return { projectId, discipline, revision };
 }
 
+/**
+ * The revision of a set of sheets as written in its file names (spec RN-APR-07):
+ * P01, P02… while the client analyses it; released for the works, C plus the
+ * number of the approved P. A released set is stored as the revision after it.
+ */
+export function sheetRevisionCode(rev: number, released: boolean): string {
+  const number = String(released ? rev - 1 : rev).padStart(2, '0');
+  return `${released ? 'C' : 'P'}${number}`;
+}
+
 export function isDiscipline(
   value: string,
   allowed: readonly Discipline[],

@@ -4,9 +4,8 @@ import { authRoutes } from '@router/auth.routes'
 import { teamRoutes } from '@router/team.routes'
 import {
   canManageClients,
-  canManagePeople,
-  canSeeClients,
   canSeePayments,
+  canSeePeople,
   canSeeProposals,
   isTeam,
 } from '@services/permission.service'
@@ -18,9 +17,9 @@ import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vu
 const accessRules: Record<RouteAccess, (actor: Actor) => boolean> = {
   proposals: canSeeProposals,
   payments: canSeePayments,
-  people: canManagePeople,
-  clients: (actor) => canSeeClients(actor) || canManageClients(actor),
-  'team-people': (actor) => isTeam(actor) && canManagePeople(actor),
+  people: canSeePeople,
+  clients: canManageClients,
+  'team-people': (actor) => isTeam(actor) && canSeePeople(actor),
   'client-side': (actor) => !isTeam(actor),
   'team-side': isTeam,
 }
@@ -43,7 +42,9 @@ export const router = createRouter({
       meta: { public: true, title: 'Página não encontrada' },
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Changing stage or tab inside a project keeps the reader where they are.
+  scrollBehavior: (to, from) =>
+    to.params.projectId && to.params.projectId === from.params.projectId ? false : { top: 0 },
 })
 
 router.beforeEach(async (to) => {

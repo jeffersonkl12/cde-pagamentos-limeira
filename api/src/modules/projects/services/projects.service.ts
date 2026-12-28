@@ -44,6 +44,13 @@ const MAX_WEEKS = 104;
 /** Serializes the choice of project codes. */
 const PROJECT_CODE_LOCK = 7_301_001;
 
+interface Author {
+  readonly userId: string | null;
+  readonly designerId: string | null;
+  readonly name: string;
+  readonly registration: string | null;
+}
+
 function invalid(field: string, rule: string): DomainError {
   return new DomainError('validation_failed', {
     details: { fields: [{ field, rules: [rule] }] },
@@ -278,6 +285,76 @@ export class ProjectsService {
       });
       return this.view.build(manager, actor, access.project);
     });
+  }
+
+  /** The Limeira master names the author who signs a discipline of the project (spec RF-PRJ-04). */
+  changeResponsible(
+    actor: Actor,
+    id: string,
+    discipline: string,
+    authorId: string,
+  ): Promise<ProjectResponse> {
+    return this.transactions.run(async (manager) => {
+      const access = await this.access.lock(manager, actor, id);
+      this.access.require(actor, 'coordination.limeira.change', access);
+      this.access.requireActive(access.project);
+      const author = await this.requireAuthor(manager, authorId);
+      // The CTE makes the driver return plain rows: a bare UPDATE ... RETURNING comes back as [rows, count].
+      const changed: { discipline: string }[] = await manager.query(
+        `WITH changed AS (
+           UPDATE project_responsibles
+              SET user_id = $3, designer_id = $4, name = $5, registration = $6
+            WHERE project_id = $1 AND discipline = $2 RETURNING discipline)
+         SELECT discipline FROM changed`,
+        [
+          id,
+          discipline,
+          author.userId,
+          author.designerId,
+          author.name,
+          author.registration,
+        ],
+      );
+      // The plan of the project does not include this discipline.
+      if (changed.length === 0) {
+        throw new DomainError('not_found');
+      }
+      await this.projectLog.record(
+        manager,
+        id,
+        actor,
+        'permission',
+        `Author of ${discipline} changed to ${author.name}`,
+      );
+      await this.audit.record(manager, {
+        type: 'project.responsible_changed',
+        summary: 'Discipline author changed',
+        entity: 'project',
+        entityId: id,
+        clientId: access.project.clientId,
+        details: { discipline, authorId },
+      });
+      return this.view.build(manager, actor, access.project);
+    });
+  }
+
+  /** Who may sign documents: an active master or staff person, or an active designer (spec RN-CAD-05). */
+  private async requireAuthor(
+    manager: EntityManager,
+    authorId: string,
+  ): Promise<Author> {
+    const rows: Author[] = await manager.query(
+      `SELECT id AS "userId", NULL AS "designerId", name, professional_registration AS registration
+         FROM users WHERE id = $1 AND side = 'limeira' AND active AND role IN ('master', 'staff')
+       UNION ALL
+       SELECT NULL, id, name, registration FROM designers WHERE id = $1 AND active`,
+      [authorId],
+    );
+    const author = rows[0];
+    if (author === undefined) {
+      throw invalid('authorId', 'cannot_sign');
+    }
+    return author;
   }
 
   /**

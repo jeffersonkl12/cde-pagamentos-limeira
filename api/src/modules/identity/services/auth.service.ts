@@ -377,9 +377,9 @@ export class AuthService {
   private async meOf(user: UserEntity): Promise<MeResponse> {
     let client: MeClient | null = null;
     if (user.clientId !== null) {
-      const rows: { id: string; trade_name: string }[] =
+      const rows: { id: string; trade_name: string; email_domain: string }[] =
         await this.dataSource.query(
-          `SELECT id, trade_name FROM clients WHERE id = $1`,
+          `SELECT id, trade_name, email_domain FROM clients WHERE id = $1`,
           [user.clientId],
         );
       const row = rows[0];
@@ -389,6 +389,7 @@ export class AuthService {
           : Object.assign(new MeClient(), {
               id: row.id,
               tradeName: row.trade_name,
+              emailDomain: row.email_domain,
             });
     }
     return MeResponse.from(user, client, await this.mfa.status(user));

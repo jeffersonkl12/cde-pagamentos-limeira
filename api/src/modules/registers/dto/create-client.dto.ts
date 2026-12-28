@@ -1,7 +1,14 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import type { TransformFnParams } from 'class-transformer';
-import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { SafeText } from '@common';
+import {
+  IsObject,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { EmailField, SafeText } from '@common';
 import { IsCnpj } from './is-cnpj.decorator';
 
 const DOMAIN_PATTERN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -12,6 +19,19 @@ export function lowerCaseTrimmed(params: TransformFnParams): unknown {
   return typeof raw === 'string'
     ? raw.trim().toLowerCase().replace(/^@/, '')
     : raw;
+}
+
+export class ClientMasterDto {
+  @SafeText(120)
+  name!: string;
+
+  /** Must belong to the e-mail domain of the company (spec RN-CAD-03). */
+  @EmailField()
+  email!: string;
+
+  @IsOptional()
+  @SafeText(30)
+  phone?: string;
 }
 
 export class CreateClientDto {
@@ -34,4 +54,11 @@ export class CreateClientDto {
   @MaxLength(DOMAIN_MAX_LENGTH)
   @Matches(DOMAIN_PATTERN)
   emailDomain!: string;
+
+  /** The first master of the company, registered and invited in the same transaction. */
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ClientMasterDto)
+  master?: ClientMasterDto;
 }

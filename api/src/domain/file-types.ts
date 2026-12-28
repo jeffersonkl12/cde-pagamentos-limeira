@@ -13,6 +13,7 @@ export const FILE_PURPOSES = [
   'proposal_html',
   'thumbnail',
   'bcf',
+  'request_attachment',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
@@ -83,6 +84,11 @@ const KINDS: Readonly<Record<string, FileKind>> = {
     inline: true,
   },
   zip: { mime: 'application/zip', matches: ZIP, inline: false },
+  kmz: {
+    mime: 'application/vnd.google-earth.kmz',
+    matches: ZIP,
+    inline: false,
+  },
   bcf: { mime: 'application/octet-stream', matches: ZIP, inline: false },
   bcfzip: { mime: 'application/octet-stream', matches: ZIP, inline: false },
   docx: {
@@ -128,26 +134,31 @@ const KINDS: Readonly<Record<string, FileKind>> = {
   },
 };
 
+/** Office files, images and drawings: what a project document or a request brings. */
+const DOCUMENT_EXTENSIONS = [
+  'pdf',
+  'doc',
+  'docx',
+  'xls',
+  'xlsx',
+  'csv',
+  'txt',
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'zip',
+  'dwg',
+  'dxf',
+  'ifc',
+];
+
 const ALLOWED: Readonly<Record<FilePurpose, readonly string[]>> = {
   model: ['ifc'],
   sheet: ['pdf', 'dwg', 'dxf'],
-  document: [
-    'pdf',
-    'doc',
-    'docx',
-    'xls',
-    'xlsx',
-    'csv',
-    'txt',
-    'png',
-    'jpg',
-    'jpeg',
-    'webp',
-    'zip',
-    'dwg',
-    'dxf',
-    'ifc',
-  ],
+  document: DOCUMENT_EXTENSIONS,
+  // A client may send where the land is, as Google Earth keeps it.
+  request_attachment: [...DOCUMENT_EXTENSIONS, 'kmz'],
   receipt: ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
   contract: ['pdf'],
   proposal_html: ['html', 'htm'],

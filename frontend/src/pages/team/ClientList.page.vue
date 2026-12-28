@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import PageHeader from '@components/common/PageHeader.component.vue'
-import ClientGrid from '@sections/client/ClientGrid.section.vue'
+import ClientBoard from '@sections/client/ClientBoard.section.vue'
 </script>
 
 <template>
-  <PageHeader title="Clientes" subtitle="As empresas atendidas pela Limeira." />
-  <ClientGrid />
+  <ClientBoard />
 </template>

@@ -6,6 +6,7 @@ import {
   PersonSummary,
   PhaseResponse,
   ProjectResponse,
+  ResponsibleResponse,
   StageResponse,
 } from '../dto/project-response.dto';
 import type { ProjectEntity } from '../entities/project.entity';
@@ -90,11 +91,10 @@ export class ProjectViewService {
     response.coordLimeira = limeira;
     response.coordClient =
       coordId === undefined ? null : await this.person(manager, coordId);
+    // Who sees the people of the company also sees what each one does here.
     if (
-      can(actor, 'coordination.client.change', {
-        clientId: project.clientId,
-      }) ||
-      actor.side === 'limeira'
+      actor.side === 'limeira' ||
+      can(actor, 'clientUser.view', { clientId: project.clientId })
     ) {
       const rows: { user_id: string; name: string; role: string }[] =
         await manager.query(
@@ -109,6 +109,9 @@ export class ProjectViewService {
         item.role = row.role;
         return item;
       });
+    }
+    if (actor.side === 'limeira') {
+      response.responsibles = await this.responsibles(manager, project.id);
     }
     response.cancelled = project.cancelled;
     response.archived = project.archived;
@@ -134,6 +137,18 @@ export class ProjectViewService {
     response.createdAt = project.createdAt.toISOString();
     response.version = project.version;
     return response;
+  }
+
+  private responsibles(
+    manager: EntityManager,
+    projectId: string,
+  ): Promise<ResponsibleResponse[]> {
+    return manager.query(
+      `SELECT discipline, COALESCE(user_id, designer_id) AS "authorId", name, registration
+         FROM project_responsibles WHERE project_id = $1
+         ORDER BY array_position(ARRAY['ARQ','EST','HID','ELE'], discipline)`,
+      [projectId],
+    );
   }
 
   private async person(

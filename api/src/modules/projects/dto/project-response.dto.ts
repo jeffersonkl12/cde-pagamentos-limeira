@@ -35,6 +35,14 @@ export class AssignmentResponse {
   role!: string;
 }
 
+export class ResponsibleResponse {
+  discipline!: string;
+  /** A person with an account or a designer. */
+  authorId!: string;
+  name!: string;
+  registration!: string | null;
+}
+
 export class ProjectResponse {
   id!: string;
   clientId!: string;
@@ -52,6 +60,8 @@ export class ProjectResponse {
   coordClient!: PersonSummary | null;
   /** Everyone assigned on the client side; only people who may manage them see the list. */
   assignments?: AssignmentResponse[];
+  /** The author of each discipline; only Limeira sees the list, the client reads names on documents. */
+  responsibles?: ResponsibleResponse[];
   cancelled!: ProjectCancellation | null;
   archived!: ProjectArchive | null;
   fullDeliveryAt!: string | null;

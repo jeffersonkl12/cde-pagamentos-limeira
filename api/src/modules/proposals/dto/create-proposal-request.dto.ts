@@ -5,9 +5,11 @@ import {
   IsArray,
   IsIn,
   IsObject,
+  IsOptional,
+  IsUUID,
 } from 'class-validator';
 import type { JsonValue } from '@common';
-import { DISCIPLINES } from '@domain';
+import { DISCIPLINES, RULES } from '@domain';
 import type { Discipline } from '@domain';
 
 export class CreateProposalRequestDto {
@@ -22,4 +24,11 @@ export class CreateProposalRequestDto {
   /** The questionnaire answers, kept as sent. Never changes afterwards. */
   @IsObject()
   answers!: { [key: string]: JsonValue };
+
+  /** Files sent before, with the purpose `request_attachment`, by the same person. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(RULES.requestAttachmentLimit)
+  @IsUUID('all', { each: true })
+  fileIds?: string[];
 }

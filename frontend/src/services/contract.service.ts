@@ -1,11 +1,10 @@
 import { ApiError } from '@services/error.service'
-import { clone, day, wait } from '@services/mocks/clock.mock'
-import { appendLog, db } from '@services/mocks/db.mock'
+import { clone, wait } from '@services/mocks/clock.mock'
+import { db } from '@services/mocks/db.mock'
 import { requireMockUser } from '@services/mocks/session.mock'
-import { canApproveProposal, canPay, canSeeProposals, isTeam } from '@services/permission.service'
-import type { Project, ProjectStage } from '@typings/project.types'
+import { canPay, canSeeProposals, isTeam } from '@services/permission.service'
 import type { Contract, Installment } from '@typings/proposal.types'
-import { addBusinessDays, addDays, todayIso } from '@utils/date.utils'
+import { addBusinessDays, todayIso } from '@utils/date.utils'
 
 function requireContract(proposalId: string): Contract {
   const actor = requireMockUser()
@@ -54,81 +53,6 @@ export async function fetchContract(proposalId: string): Promise<Contract | null
   if (!proposal || !canSeeProposals(actor)) return null
   const contract = db.contracts[proposalId]
   return contract ? clone(contract) : null
-}
-
-/** `POST /proposals/{id}/contract/send` (and `/resend` after a change request). */
-export async function sendContract(proposalId: string): Promise<void> {
-  await wait(400)
-  const actor = requireMockUser()
-  const contract = requireContract(proposalId)
-  const proposal = db.proposals.find((item) => item.id === proposalId)
-  const masters = db.users.filter(
-    (item) => item.clientId === proposal?.clientId && item.role === 'master' && item.active,
-  )
-  contract.currentVersion = contract.sentAt ? contract.currentVersion + 1 : 1
-  contract.sentAt = todayIso()
-  contract.signatureDueOn = addBusinessDays(todayIso(), 3)
-  contract.changeRequest = null
-  contract.stage = 'signature'
-  contract.turn = 'client'
-  contract.signatories = [
-    ...masters.map((person, index) => ({
-      id: `sg-c${index}`,
-      name: person.name,
-      email: person.email,
-      side: 'client' as const,
-      signedAt: null,
-      valid: true,
-    })),
-    {
-      id: 'sg-l',
-      name: actor.name,
-      email: actor.name,
-      side: 'limeira' as const,
-      signedAt: todayIso(),
-      valid: true,
-    },
-  ]
-}
-
-/** `POST /proposals/{id}/contract/request-change` (client master). */
-export async function requestContractChange(proposalId: string, text: string): Promise<void> {
-  await wait()
-  if (!canApproveProposal(requireMockUser()))
-    throw new ApiError('forbidden', 'Só o Master da empresa pode pedir mudanças no contrato.')
-  if (!text.trim()) throw new ApiError('text_required', 'Descreva o que deve mudar no contrato.')
-  const contract = requireContract(proposalId)
-  contract.changeRequest = { text: text.trim(), requestedAt: todayIso() }
-  contract.turn = 'limeira'
-}
-
-/** The e-signature provider is simulated: confirms the signature of the person who is signed in. */
-export async function signContract(proposalId: string): Promise<void> {
-  await wait(600)
-  const actor = requireMockUser()
-  const contract = requireContract(proposalId)
-  const signatory = contract.signatories.find(
-    (item) => item.side === 'client' && item.name === actor.name && !item.signedAt,
-  )
-  if (!signatory)
-    throw new ApiError('not_a_signatory', 'Você não é signatário pendente deste contrato.')
-  signatory.signedAt = todayIso()
-  if (contract.signatories.every((item) => item.signedAt)) {
-    contract.signedAt = todayIso()
-    contract.stage = 'payment'
-    contract.turn = 'client'
-    const first = contract.installments[0]
-    if (first) release(first, proposalId)
-  }
-}
-
-/** `POST /proposals/{id}/contracting/cancel`. */
-export async function cancelContracting(proposalId: string): Promise<void> {
-  await wait()
-  const contract = requireContract(proposalId)
-  contract.stage = 'cancelled'
-  const proposal = db.proposals.find((item) => item.id === proposalId)
-  if (proposal) proposal.contractingCancelled = true
 }
 
 // ---------- Installments ----------
@@ -188,72 +112,4 @@ export async function markInstallmentPaid(proposalId: string, n: number): Promis
   installment.paidAt = todayIso()
   installment.method = 'pix'
   refreshStage(contract)
-}
-
-// ---------- Project start ----------
-
-function newStages(): ProjectStage[] {
-  const durations = [25, 40, 40, 55, 12]
-  let cursor = 0
-  return (['preliminary', 'conceptual', 'basic', 'executive', 'delivery'] as const).map(
-    (phase, index) => {
-      const startOn = day(cursor)
-      cursor += durations[index] ?? 20
-      const endOn = day(cursor - 1)
-      cursor += 3
-      return { phase, startOn, endOn, realStartOn: index === 0 ? startOn : null, realEndOn: null }
-    },
-  )
-}
-
-/** `POST /proposals/{id}/start-project` (Limeira): creates the project from a paid and signed contract. */
-export async function startProject(proposalId: string): Promise<Project> {
-  await wait(500)
-  const actor = requireMockUser()
-  const contract = requireContract(proposalId)
-  const proposal = db.proposals.find((item) => item.id === proposalId)
-  if (!proposal || contract.stage !== 'start') {
-    throw new ApiError(
-      'contract_not_ready',
-      'O contrato precisa estar assinado e com a primeira parcela paga.',
-    )
-  }
-  const master = db.users.find(
-    (item) => item.clientId === proposal.clientId && item.role === 'master',
-  )
-  const project: Project = {
-    id: String(2621 + db.projects.length),
-    clientId: proposal.clientId,
-    clientName: db.clients.find((item) => item.id === proposal.clientId)?.tradeName ?? '',
-    proposalId,
-    worksite: proposal.worksite,
-    location: proposal.location,
-    plan: proposal.plan ?? proposal.defaultPlan,
-    areaM2: proposal.areaM2,
-    startOn: day(0),
-    valueCents: proposal.valueCents,
-    coordLimeira: { id: actor.id, name: actor.name },
-    coordClient: master ? { id: master.id, name: master.name } : null,
-    assignments: master ? [{ userId: master.id, role: 'coord' }] : [],
-    responsibles: {
-      ARQ: 'Arq. Marina Lopes',
-      EST: 'Eng. Pedro Leonardo',
-      HID: 'Eng. Rafael Souza',
-      ELE: 'Eng. Carla Nunes',
-    },
-    cancelled: false,
-    archived: false,
-    stages: newStages(),
-    phases: [],
-    thumbnailUrl: null,
-  }
-  db.projects.push(project)
-  proposal.projectId = project.id
-  contract.stage = 'started'
-  appendLog(project.id, 'start', 'Início do projeto.', actor.name)
-  return clone(project)
-}
-
-export function plannedEnd(project: Project): string {
-  return project.stages.at(-1)?.endOn ?? addDays(todayIso(), 120)
 }

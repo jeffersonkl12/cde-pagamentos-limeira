@@ -13,16 +13,18 @@ function trim(params: TransformFnParams): unknown {
 }
 
 /**
- * A trimmed, non-empty, bounded text with no markup characters. Use for every
- * free-text field that the front may render (names, titles, cities).
+ * A trimmed, bounded text with no markup characters. Use for every free-text
+ * field that the front may render (names, titles, cities). Empty is refused,
+ * except with `minLength` 0, for a value an edit may clear.
  */
 export function SafeText(
   maxLength: number = DEFAULT_MAX_LENGTH,
+  minLength = 1,
 ): PropertyDecorator {
   return applyDecorators(
     Transform(trim),
     IsString(),
-    MinLength(1),
+    MinLength(minLength),
     MaxLength(maxLength),
     Matches(SAFE_TEXT_PATTERN, {
       message: 'must not contain quotes, < > or backticks',

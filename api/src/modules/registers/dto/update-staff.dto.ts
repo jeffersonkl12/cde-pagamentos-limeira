@@ -12,7 +12,8 @@ export class UpdateStaffDto {
   @IsOptional() @IsBoolean() canAddPeople?: boolean;
   @IsOptional() @IsBoolean() active?: boolean;
   @IsOptional() @SafeText(PHONE_MAX_LENGTH) phone?: string;
+  /** An empty text clears it. */
   @IsOptional()
-  @SafeText(REGISTRATION_MAX_LENGTH)
+  @SafeText(REGISTRATION_MAX_LENGTH, 0)
   professionalRegistration?: string;
 }

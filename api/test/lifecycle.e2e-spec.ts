@@ -281,7 +281,6 @@ describe('Project lifecycle, from request to archive (T-E2E)', () => {
       name: sheetName,
       content: pdf('sheet'),
     });
-    finalFiles.push(sheet);
     const sets = `${project()}/executive/sets`;
     await cast.limeiraStaff.agent
       .post(sets)
@@ -313,10 +312,22 @@ describe('Project lifecycle, from request to archive (T-E2E)', () => {
       'charged',
     ]);
 
+    const stamped = await sendFile({
+      purpose: 'sheet',
+      name: `${projectId}-LIM-XX-01-DR-ARQ-0001_C01.pdf`,
+      content: pdf('stamped sheet'),
+    });
+    finalFiles.push(stamped);
     for (const discipline of DISCIPLINES) {
       await cast.limeiraStaff.agent
         .post(`${project()}/executive/sets/${discipline}/publish-a2`)
-        .send({ onlyStampChanged: true })
+        .send({
+          onlyStampChanged: true,
+          sheets:
+            discipline === 'ARQ'
+              ? [{ code: 'ARQ-01', fileId: stamped }]
+              : undefined,
+        })
         .expect(200);
     }
     const view = await cast.master.agent.get(project()).expect(200);

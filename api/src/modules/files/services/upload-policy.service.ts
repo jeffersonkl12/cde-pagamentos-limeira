@@ -41,8 +41,9 @@ const PROPOSAL_ACTION: Partial<Record<FilePurpose, Action>> = {
 /**
  * Who may send which kind of file, and to what (spec RN-DOC-02). Limeira sends
  * models and sheets as coordinator; either coordinator sends project documents;
- * the client master or finance sends receipts. Nobody sends to a cancelled or
- * archived project. Whatever the person cannot see is "not found".
+ * the client master or finance sends receipts and the files of a proposal
+ * request. Nobody sends to a cancelled or archived project. Whatever the person
+ * cannot see is "not found".
  */
 @Injectable()
 export class UploadPolicy {
@@ -57,6 +58,9 @@ export class UploadPolicy {
     projectId: string | undefined,
     proposalId: string | undefined,
   ): Promise<UploadScope> {
+    if (purpose === 'request_attachment') {
+      return this.forRequest(actor, projectId, proposalId);
+    }
     const projectAction = PROJECT_ACTION[purpose];
     if (projectAction !== undefined) {
       return this.forProject(
@@ -125,9 +129,31 @@ export class UploadPolicy {
     return { clientId, projectId: null, proposalId, sheetRules: null };
   }
 
-  private invalid(field: string): DomainError {
+  /** A file of a proposal request still to be sent: it belongs to the company alone. */
+  private forRequest(
+    actor: Actor,
+    projectId: string | undefined,
+    proposalId: string | undefined,
+  ): UploadScope {
+    if (projectId !== undefined) {
+      throw this.invalid('projectId', 'not_allowed_for_this_purpose');
+    }
+    if (proposalId !== undefined) {
+      throw this.invalid('proposalId', 'not_allowed_for_this_purpose');
+    }
+    const clientId = actor.clientId;
+    if (clientId === null || !can(actor, 'proposalRequest.submit')) {
+      throw new DomainError('forbidden');
+    }
+    return { clientId, projectId: null, proposalId: null, sheetRules: null };
+  }
+
+  private invalid(
+    field: string,
+    rule = 'required_for_this_purpose',
+  ): DomainError {
     return new DomainError('validation_failed', {
-      details: { fields: [{ field, rules: ['required_for_this_purpose'] }] },
+      details: { fields: [{ field, rules: [rule] }] },
     });
   }
 }

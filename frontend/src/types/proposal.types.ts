@@ -63,11 +63,6 @@ export interface ProposalRequest {
   responseDueOn: string
 }
 
-export interface ProposalRequestInput {
-  answers: ProposalRequestAnswers
-  disciplines: Discipline[]
-}
-
 export interface Signatory {
   id: string
   name: string
@@ -113,21 +108,4 @@ export interface Contract {
   fileName: string
   signatories: Signatory[]
   installments: Installment[]
-}
-
-export interface ProposalAdjustmentInput {
-  notes: string
-}
-
-export interface ProposalApprovalInput {
-  plan: Plan
-  notes: string
-}
-
-export interface ProposalIssueInput {
-  requestId: string
-  areaM2: number
-  validityDays: number
-  pricePerM2Cents: PricePerM2Cents
-  defaultPlan: Plan
 }

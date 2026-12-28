@@ -8,9 +8,11 @@ export const ACTIONS = [
   'self.access',
   // Registers
   'client.manage',
+  'staff.view',
   'staff.register',
   'staff.manage',
   'designer.manage',
+  'clientUser.view',
   'clientUser.register',
   'clientUser.manage',
   'user.invite',

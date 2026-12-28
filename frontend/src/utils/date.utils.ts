@@ -59,6 +59,11 @@ export function formatMonthYear(iso: string): string {
   return parseIsoDate(iso).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' })
 }
 
+/** "março de 2024". */
+export function formatMonthLongYear(iso: string): string {
+  return parseIsoDate(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+}
+
 export function formatDateTime(isoDateTime: string): string {
   return new Date(isoDateTime).toLocaleString('pt-BR', {
     day: '2-digit',

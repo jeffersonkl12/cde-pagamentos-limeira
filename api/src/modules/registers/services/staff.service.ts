@@ -151,8 +151,10 @@ export class StaffService {
       user.active = active;
       user.canAddPeople = canAddPeople;
       user.phone = changes.phone ?? user.phone;
-      user.professionalRegistration =
-        changes.professionalRegistration ?? user.professionalRegistration;
+      if (changes.professionalRegistration !== undefined) {
+        user.professionalRegistration =
+          changes.professionalRegistration || null;
+      }
       if (!active) {
         user.invitationHash = null;
         user.invitationExpiresAt = null;

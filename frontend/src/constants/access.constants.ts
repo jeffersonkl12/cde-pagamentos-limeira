@@ -20,7 +20,7 @@ export const ROLE_LABEL: Record<Side, Partial<Record<UserRole, string>>> = {
     finance: 'Financeiro',
     staff: 'Equipe de projeto',
   },
-  limeira: { master: 'Master', manager: 'Gerente', staff: 'Coordenador' },
+  limeira: { master: 'Master', manager: 'Gerente', staff: 'Coordenador da Limeira' },
 }
 
 export const ROLE_DESCRIPTION: Record<Side, Partial<Record<UserRole, string>>> = {
@@ -37,7 +37,23 @@ export const ROLE_DESCRIPTION: Record<Side, Partial<Record<UserRole, string>>> =
   },
 }
 
+/** What each profile allows, as said while choosing one. */
+export const ROLE_CHOICE_DESCRIPTION: Record<Side, Partial<Record<UserRole, string>>> = {
+  client: {
+    master: 'Vê tudo, inclusive valores. Gerencia acessos e indica o coordenador de cada projeto',
+    manager:
+      'Acompanha todos os projetos, inclusive os novos. Não comenta, não aprova e não vê valores',
+    finance: 'Propostas e marcos de pagamento',
+    staff: 'Só os projetos liberados abaixo',
+  },
+  limeira: {
+    master: 'Tudo: projetos, propostas, valores, clientes e equipe',
+    manager: 'Acompanha todos os projetos; não coordena',
+    staff: 'Coordena os projetos atribuídos: é o contato do cliente',
+  },
+}
+
 export const PROJECT_ROLE_LABEL: Record<ProjectRole, string> = {
-  coord: 'Coordenador do projeto',
-  ver: 'Só acompanha',
+  coord: 'Coordenador',
+  ver: 'Visualização',
 }

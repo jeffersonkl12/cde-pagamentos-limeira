@@ -19,6 +19,10 @@ describe('file types (spec RN-DOC-01, SEG-11)', () => {
     expect(isAllowedExtension('contract', 'c.pdf')).toBe(true);
     expect(isAllowedExtension('proposal_html', 'p.html')).toBe(true);
     expect(isAllowedExtension('document', 'noextension')).toBe(false);
+    expect(isAllowedExtension('request_attachment', 'site.jpg')).toBe(true);
+    expect(isAllowedExtension('request_attachment', 'page.html')).toBe(false);
+    expect(isAllowedExtension('request_attachment', 'land.kmz')).toBe(true);
+    expect(isAllowedExtension('document', 'land.kmz')).toBe(false);
   });
 
   it('checks the first bytes against the extension', () => {

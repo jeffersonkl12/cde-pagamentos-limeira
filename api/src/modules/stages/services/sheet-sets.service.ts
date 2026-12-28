@@ -10,6 +10,7 @@ import {
   RULES,
   addBusinessDays,
   parseSheetFileName,
+  sheetRevisionCode,
 } from '@domain';
 import { FilesService } from '@files';
 import {
@@ -19,10 +20,20 @@ import {
   ProjectLogService,
   ProjectNotifierService,
 } from '@projects';
-import { CreateSheetSetDto } from '../dto/stage-requests.dto';
+import {
+  CreateSheetSetDto,
+  PublishA2Dto,
+  StampedSheetDto,
+} from '../dto/stage-requests.dto';
 import { PhaseDetailResponse } from '../dto/stage-response.dto';
 import { PhasesService } from './phases.service';
 import { StagesQueryService } from './stages-query.service';
+
+interface ApprovedSheet {
+  readonly code: string;
+  readonly title: string;
+  readonly file_id: string | null;
+}
 
 /** Sets of sheets of the executive stage: S3 for analysis, then A2 for the works (spec RN-APR-07). */
 @Injectable()
@@ -99,7 +110,11 @@ export class SheetSetsService {
             linkType: 'sheet',
             linkId: `${setId}/${sheet.code}`,
           });
-          this.requireStandardName(linked.name, input.discipline, rev);
+          this.requireStandardName(
+            linked.name,
+            input.discipline,
+            sheetRevisionCode(rev, false),
+          );
         }
       }
       await manager.query(
@@ -139,15 +154,18 @@ export class SheetSetsService {
     });
   }
 
-  /** Publishes A2 after the executive stage is approved: the same sheets, with the declaration that only the stamp changed (spec RN-APR-07). */
+  /**
+   * Publishes A2 after the executive stage is approved: the same sheets, each
+   * with its stamped PDF, and the declaration that only the stamp changed (spec RN-APR-07).
+   */
   publishA2(
     actor: Actor,
     projectId: string,
     discipline: string,
-    onlyStampChanged: boolean,
+    input: PublishA2Dto,
   ): Promise<PhaseDetailResponse> {
     return this.transactions.run(async (manager) => {
-      if (!onlyStampChanged) {
+      if (!input.onlyStampChanged) {
         throw new DomainError('validation_failed', {
           details: {
             fields: [
@@ -177,6 +195,11 @@ export class SheetSetsService {
       if (approved === undefined || approved.state !== 'S3') {
         throw new DomainError('conflict', { rule: 'RN-APR-07' });
       }
+      const sheets: ApprovedSheet[] = await manager.query(
+        `SELECT code, title, file_id FROM sheets WHERE set_id = $1 ORDER BY code`,
+        [approved.id],
+      );
+      const stamped = this.stampedFiles(sheets, input.sheets);
       const declaration = {
         by: actor.id,
         at: this.clock.now().toISOString(),
@@ -203,10 +226,27 @@ export class SheetSetsService {
           actor.id,
         ],
       );
-      await manager.query(
-        `INSERT INTO sheets (set_id, code, title, file_id) SELECT $1, code, title, file_id FROM sheets WHERE set_id = $2`,
-        [created[0]?.id, approved.id],
-      );
+      const setId = created[0]?.id;
+      for (const sheet of sheets) {
+        const fileId = stamped.get(sheet.code) ?? null;
+        await manager.query(
+          `INSERT INTO sheets (set_id, code, title, file_id) VALUES ($1, $2, $3, $4)`,
+          [setId, sheet.code, sheet.title, fileId],
+        );
+        if (fileId !== null) {
+          const linked = await this.files.attach(manager, actor, fileId, {
+            purpose: 'sheet',
+            projectId,
+            linkType: 'sheet',
+            linkId: `${setId}/${sheet.code}`,
+          });
+          this.requireStandardName(
+            linked.name,
+            target,
+            sheetRevisionCode(approved.rev + 1, true),
+          );
+        }
+      }
       await this.projectLog.record(
         manager,
         projectId,
@@ -230,17 +270,40 @@ export class SheetSetsService {
     });
   }
 
+  /**
+   * The stamped PDF of each approved sheet, by code: all of them and nothing
+   * else (spec RN-APR-07). A set that never had files has none to replace.
+   */
+  private stampedFiles(
+    approved: readonly ApprovedSheet[],
+    sent: readonly StampedSheetDto[] | undefined,
+  ): ReadonlyMap<string, string> {
+    if (sent === undefined && approved.every((sheet) => !sheet.file_id)) {
+      return new Map();
+    }
+    const files = new Map(sent?.map((sheet) => [sheet.code, sheet.fileId]));
+    const sameSheets =
+      sent?.length === approved.length &&
+      approved.every((sheet) => files.has(sheet.code));
+    if (!sameSheets) {
+      throw new DomainError('validation_failed', {
+        details: { fields: [{ field: 'sheets', rules: ['same_sheets'] }] },
+      });
+    }
+    return files;
+  }
+
   /** The file name says discipline and revision; they must be the ones of the set (spec RN-DOC-05). */
   private requireStandardName(
     name: string,
     discipline: string,
-    rev: number,
+    revision: string,
   ): void {
     const parsed = parseSheetFileName(name);
     if (
       parsed === null ||
       parsed.discipline !== discipline ||
-      parsed.revision !== `P${String(rev).padStart(2, '0')}`
+      parsed.revision !== revision
     ) {
       throw new DomainError('validation_failed', {
         details: { fields: [{ field: 'sheets', rules: ['invalid_name'] }] },

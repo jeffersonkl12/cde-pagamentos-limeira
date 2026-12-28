@@ -11,7 +11,7 @@ const { graceDeadline } = useMfaStatus()
 <template>
   <section
     v-if="graceDeadline"
-    class="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/8 p-4 sm:flex-row sm:items-center sm:justify-between"
+    class="flex flex-col gap-3 rounded-sm border border-warning/40 bg-warning/8 p-4 sm:flex-row sm:items-center sm:justify-between"
   >
     <div class="flex items-start gap-3">
       <ShieldAlertIcon class="mt-0.5 size-5 shrink-0 text-warning" />

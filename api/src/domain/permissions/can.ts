@@ -74,6 +74,13 @@ export function can(
     case 'health.deep':
       return isLimeiraMaster(actor);
 
+    // The team and the designers; the manager reads them, only the master changes (S-86).
+    case 'staff.view':
+      return (
+        isLimeiraMaster(actor) ||
+        (actor.side === 'limeira' && actor.role === 'manager')
+      );
+
     case 'staff.manage':
       return isLimeiraMaster(actor);
 
@@ -83,6 +90,14 @@ export function can(
         (actor.side === 'limeira' &&
           actor.role === 'manager' &&
           actor.canAddPeople)
+      );
+
+    // The manager follows the company read-only, its people included (S-86).
+    case 'clientUser.view':
+      return (
+        isLimeiraMaster(actor) ||
+        (sameClient(actor, target) &&
+          (actor.role === 'master' || actor.role === 'manager'))
       );
 
     case 'clientUser.register':

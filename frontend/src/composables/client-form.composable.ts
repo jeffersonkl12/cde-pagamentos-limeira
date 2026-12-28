@@ -1,73 +1,115 @@
-import { useAction } from '@composables/action.composable'
-import { createClient, isValidCnpj, lookupCnpj } from '@services/client.service'
-import { useForm } from 'vee-validate'
-import { useRouter } from 'vue-router'
+import { useResource } from '@composables/resource.composable'
+import { createClient, fetchClients } from '@services/client.service'
+import {
+  domainOfEmail,
+  newClientProblem,
+  normalizeDomain,
+  refusedProblem,
+  trimPerson,
+} from '@services/client-rules.service'
+import { getErrorMessage, getRefusedFields } from '@services/error.service'
+import type { FormProblem, NewClientValues } from '@typings/client-form.types'
+import type { ApiClient } from '@typings/register.types'
+import { isValidCnpj, maskCnpj, normalizeCnpj } from '@utils/cnpj.utils'
+import { computed, reactive, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
-interface ClientValues {
-  cnpj: string
-  legalName: string
+export interface RegisteredClient {
   tradeName: string
-  city: string
+  legalName: string
   emailDomain: string
+  masterName: string
+  masterEmail: string
 }
 
-const required = (message: string) => (value: unknown) =>
-  (typeof value === 'string' && value.trim().length > 0) || message
+const noClients: ApiClient[] = []
 
-/** The "new client" form, with the CNPJ lookup that fills in the company data. */
+const emptyValues = (): NewClientValues => ({
+  cnpj: '',
+  legalName: '',
+  tradeName: '',
+  city: '',
+  emailDomain: '',
+  master: { name: '', email: '', phone: '' },
+})
+
+/** The "new client" form: the company and its first master, registered in one go. */
 export function useClientForm() {
-  const router = useRouter()
-  const { defineField, handleSubmit, errors, setValues, values } = useForm<ClientValues>({
-    initialValues: { cnpj: '', legalName: '', tradeName: '', city: '', emailDomain: '' },
-    validationSchema: {
-      cnpj: (value: unknown) =>
-        (typeof value === 'string' && isValidCnpj(value)) || 'Digite um CNPJ com 14 números.',
-      legalName: required('Informe a razão social.'),
-      tradeName: required('Informe o nome fantasia.'),
-      city: required('Informe a cidade.'),
-      emailDomain: (value: unknown) =>
-        (typeof value === 'string' && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(value.trim())) ||
-        'Use só o domínio, como empresa.com.br.',
-    },
+  const { data: clients } = useResource(fetchClients, noClients)
+
+  const values = reactive(emptyValues())
+  const problem = ref<FormProblem | null>(null)
+  const registered = ref<RegisteredClient | null>(null)
+  const isSaving = ref(false)
+  /** Until the person types the domain, it follows the master's e-mail. */
+  const isDomainTouched = ref(false)
+
+  const cnpjState = computed<'empty' | 'invalid' | 'valid'>(() => {
+    if (normalizeCnpj(values.cnpj).length < 14) return 'empty'
+    return isValidCnpj(values.cnpj) ? 'valid' : 'invalid'
   })
-  const [cnpj] = defineField('cnpj')
-  const [legalName] = defineField('legalName')
-  const [tradeName] = defineField('tradeName')
-  const [city] = defineField('city')
-  const [emailDomain] = defineField('emailDomain')
 
-  const lookup = useAction(
-    async () => {
-      const found = await lookupCnpj(values.cnpj)
-      setValues(found)
+  watch(
+    () => values.cnpj,
+    (typed) => {
+      values.cnpj = maskCnpj(typed)
     },
-    { success: 'Dados encontrados. Confira antes de salvar.', toastError: false },
   )
-
-  const save = useAction(
-    async (input: ClientValues) => {
-      const client = await createClient({
-        ...input,
-        emailDomain: input.emailDomain.trim().toLowerCase(),
-      })
-      await router.push(`/clientes/${client.id}`)
+  watch(
+    () => values.master.email,
+    (email) => {
+      const domain = domainOfEmail(email)
+      if (!isDomainTouched.value && domain) values.emailDomain = domain
     },
-    { success: 'Cliente cadastrado.', toastError: false },
   )
-  const submit = handleSubmit((input) => save.run(input))
+  watch(values, () => {
+    problem.value = null
+  })
 
-  return {
-    cnpj,
-    legalName,
-    tradeName,
-    city,
-    emailDomain,
-    errors,
-    submit,
-    lookup: lookup.run,
-    isLooking: lookup.isPending,
-    lookupError: lookup.errorMessage,
-    isSaving: save.isPending,
-    saveError: save.errorMessage,
+  function typeDomain(domain: string): void {
+    isDomainTouched.value = true
+    values.emailDomain = domain
   }
+
+  async function submit(): Promise<void> {
+    problem.value = newClientProblem(values, clients.value)
+    if (problem.value) return
+    const master = trimPerson(values.master)
+    const emailDomain = normalizeDomain(values.emailDomain)
+    isSaving.value = true
+    try {
+      const client = await createClient({
+        cnpj: normalizeCnpj(values.cnpj),
+        legalName: values.legalName.trim(),
+        tradeName: values.tradeName.trim(),
+        city: values.city.trim(),
+        emailDomain,
+        master,
+      })
+      registered.value = {
+        tradeName: client.tradeName,
+        legalName: client.legalName,
+        emailDomain: client.emailDomain,
+        masterName: master.name,
+        masterEmail: master.email,
+      }
+      toast.success(`${client.tradeName} cadastrada. O convite vai para ${master.email}.`)
+    } catch (error) {
+      problem.value = refusedProblem(getRefusedFields(error)) ?? {
+        field: null,
+        message: getErrorMessage(error),
+      }
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  function startAnother(): void {
+    Object.assign(values, emptyValues())
+    isDomainTouched.value = false
+    registered.value = null
+    problem.value = null
+  }
+
+  return { values, cnpjState, problem, registered, isSaving, typeDomain, submit, startAnother }
 }

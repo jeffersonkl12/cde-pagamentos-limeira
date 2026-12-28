@@ -1,11 +1,12 @@
 import {
+  canAddPeople,
   canApproveProposal,
   canDecide,
+  canEditPeople,
   canManageClients,
-  canManagePeople,
   canPay,
-  canSeeClients,
   canSeePayments,
+  canSeePeople,
   canSeeProposals,
   canSeeValues,
   canWriteNotes,
@@ -43,9 +44,10 @@ export function usePermissions() {
     canSeePayments: rule(canSeePayments),
     canApproveProposal: rule(canApproveProposal),
     canPay: rule(canPay),
-    canManagePeople: rule(canManagePeople),
+    canSeePeople: rule(canSeePeople),
+    canAddPeople: rule(canAddPeople),
+    canEditPeople: rule(canEditPeople),
     canManageClients: rule(canManageClients),
-    canSeeClients: rule(canSeeClients),
     forProject,
   }
 }

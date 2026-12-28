@@ -6,51 +6,59 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------- Theme tokens ----------
-   Brand (from the client's site): ibis orange #F45720, poppy wine #BD332D, charcoal #27272A.
-   `primary` is the wine (buttons, "your turn"); `brand` is the orange (highlights, current step, focus). */
+   Values from the client's prototype (see ../docs/MOCKUP-MAP.md).
+   `primary` is the wine (main action); `brand` is the orange (focus, current item, highlights). */
 
 :root {
   color-scheme: light;
   --radius: 0.375rem;
-  --background: oklch(0.964 0.001 286.4);
-  --foreground: oklch(0.274 0.005 286);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.274 0.005 286);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.274 0.005 286);
-  --primary: oklch(0.532 0.176 27.4);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.935 0.004 286.3);
-  --secondary-foreground: oklch(0.274 0.005 286);
-  --muted: oklch(0.935 0.004 286.3);
-  --muted-foreground: oklch(0.47 0.004 286.3);
-  --accent: oklch(0.935 0.004 286.3);
-  --accent-foreground: oklch(0.274 0.005 286);
-  --destructive: oklch(0.5 0.182 29.5);
-  --border: oklch(0.89 0.002 286);
-  --input: oklch(0.87 0 90);
-  --ring: oklch(0.662 0.202 37.7);
-  --brand: oklch(0.662 0.202 37.7);
-  --brand-foreground: oklch(1 0 0);
+  --radius-panel: 0.125rem;
+  --background: #f3f3f4;
+  --foreground: #27272a;
+  --card: #ffffff;
+  --card-foreground: #27272a;
+  --popover: #ffffff;
+  --popover-foreground: #27272a;
+  --primary: #bd332d;
+  --primary-foreground: #ffffff;
+  --secondary: #e9e9ec;
+  --secondary-foreground: #27272a;
+  --muted: #e9e9ec;
+  --muted-foreground: #525254;
+  --faint: #6e6e70;
+  --accent: #f3f3f4;
+  --accent-foreground: #27272a;
+  --destructive: #bd332d;
+  --border: #d4d4d4;
+  --input: #d4d4d4;
+  --ring: #f45720;
+  --brand: #f45720;
+  --brand-strong: #d74d1c;
+  --brand-foreground: #ffffff;
+  --chip: #e4e4e7;
+  --highlight: #fef0ea;
+  --turn: #fff4f0;
+  --turn-hover: #fde7de;
+  --turn-border: #f2d0c4;
   --success: oklch(0.529 0.106 154.4);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.555 0.146 49);
   --warning-foreground: oklch(1 0 0);
   --info: oklch(0.462 0.071 255.5);
   --info-foreground: oklch(1 0 0);
-  --chart-1: oklch(0.662 0.202 37.7);
-  --chart-2: oklch(0.532 0.176 27.4);
-  --chart-3: oklch(0.274 0.005 286);
-  --chart-4: oklch(0.65 0.004 286);
+  --chart-1: #f45720;
+  --chart-2: #bd332d;
+  --chart-3: #27272a;
+  --chart-4: #6e6e70;
   --chart-5: oklch(0.529 0.106 154.4);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.274 0.005 286);
-  --sidebar-primary: oklch(0.532 0.176 27.4);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.662 0.202 37.7 / 10%);
-  --sidebar-accent-foreground: oklch(0.532 0.176 27.4);
-  --sidebar-border: oklch(0.89 0.002 286);
-  --sidebar-ring: oklch(0.662 0.202 37.7);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #27272a;
+  --sidebar-primary: #bd332d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f3f4;
+  --sidebar-accent-foreground: #27272a;
+  --sidebar-border: #d4d4d4;
+  --sidebar-ring: #f45720;
 }
 
 .dark {
@@ -74,7 +82,14 @@
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.662 0.202 37.7);
   --brand: oklch(0.7 0.19 38);
+  --brand-strong: oklch(0.64 0.19 38);
   --brand-foreground: oklch(0.21 0.006 285.9);
+  --faint: oklch(0.65 0.003 286);
+  --chip: oklch(0.4 0.007 286);
+  --highlight: oklch(0.662 0.202 37.7 / 16%);
+  --turn: oklch(0.662 0.202 37.7 / 12%);
+  --turn-hover: oklch(0.662 0.202 37.7 / 20%);
+  --turn-border: oklch(0.662 0.202 37.7 / 30%);
   --success: oklch(0.68 0.13 154);
   --success-foreground: oklch(0.21 0.006 285.9);
   --warning: oklch(0.75 0.14 70);
@@ -94,17 +109,6 @@
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.662 0.202 37.7);
-}
-
-/* The Limeira team works in the same shell with a dark sidebar (the client's own area keeps a light one). */
-.theme-team {
-  --sidebar: oklch(0.274 0.005 286);
-  --sidebar-foreground: oklch(0.964 0.001 286.4);
-  --sidebar-primary: oklch(0.662 0.202 37.7);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(1 0 0 / 8%);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(1 0 0 / 12%);
 }
 
 @theme inline {
@@ -131,6 +135,13 @@
   --color-success: var(--success);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-faint: var(--faint);
+  --color-chip: var(--chip);
+  --color-highlight: var(--highlight);
+  --color-turn: var(--turn);
+  --color-turn-hover: var(--turn-hover);
+  --color-turn-border: var(--turn-border);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -149,29 +160,36 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Panels and images are almost square; buttons and fields are softly rounded. */
+  --radius-sm: var(--radius-panel);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-panel);
+  --radius-3xl: var(--radius-panel);
+  --radius-4xl: var(--radius-panel);
+  --shadow-float: 0 1rem 2.5rem rgb(39 39 42 / 18%);
+  --shadow-lift: 0 0.375rem 1.125rem rgb(39 39 42 / 10%);
 }
 
 /* ---------- Base ---------- */
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    /* Fluid root size: every rem value scales with it.
-       16px up to 1280px wide, 18px at 1920px, 20px from 2560px.
-       Never below 1rem (avoids iOS input zoom); keeping rem in calc() preserves browser zoom. */
-    font-size: clamp(1rem, calc(0.75rem + 0.3125vw), 1.25rem);
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      /* biome-ignore lint/complexity/noImportantStyles: has to beat the transition utilities. */
+      transition: none !important;
+    }
   }
 }
 
@@ -187,41 +205,115 @@
    No "text-" prefix: cn() would treat the name as a color and drop it. */
 
 @utility title-xl {
-  @apply font-heading text-4xl leading-tight font-bold tracking-tight md:text-5xl lg:text-6xl;
+  @apply font-heading font-bold;
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 @utility title-lg {
-  @apply font-heading text-3xl leading-tight font-bold tracking-tight md:text-4xl;
+  @apply font-heading font-bold;
+  font-size: clamp(1.625rem, 3.4vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 @utility title-md {
-  @apply font-heading text-2xl leading-tight font-semibold tracking-tight md:text-3xl;
+  @apply font-heading font-bold;
+  font-size: 1.625rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 @utility title-sm {
-  @apply font-heading text-xl leading-snug font-semibold md:text-2xl;
+  @apply font-heading font-bold;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
-
 @utility title-xs {
-  @apply font-heading text-lg leading-snug font-semibold;
+  @apply font-heading font-bold;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
 @utility subtitle-lg {
-  @apply text-lg leading-snug font-medium md:text-xl;
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 @utility subtitle-md {
-  @apply text-base leading-snug font-medium md:text-lg;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 @utility subtitle-sm {
-  @apply text-sm leading-normal font-medium md:text-base;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 @utility body-lg {
-  @apply text-lg leading-relaxed;
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 @utility body-md {
-  @apply text-base leading-relaxed;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 @utility body-sm {
-  @apply text-sm leading-normal;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* A row that scrolls sideways without showing its scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+@utility body-xs {
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 @utility caption {
-  @apply text-xs leading-normal;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* Label of a button (15px in the prototype). */
+@utility button-text {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
+/* Heading of a dark panel, and the question of a step. */
+@utility title-hero {
+  @apply font-heading font-bold;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+@utility title-step {
+  @apply font-heading font-bold;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+/* Spaced upper-case line above a heading. */
+@utility kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Small upper-case tag (status and profile chips). */
+@utility chip-text {
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Spaced upper-case label: profile, step, tag of the team environment. */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
