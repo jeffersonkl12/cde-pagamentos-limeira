@@ -279,6 +279,27 @@
   line-height: 1.25rem;
 }
 
+/* Heading of a dark panel, and the question of a step. */
+@utility title-hero {
+  @apply font-heading font-bold;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+@utility title-step {
+  @apply font-heading font-bold;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+/* Spaced upper-case line above a heading. */
+@utility kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 /* Small upper-case tag (status and profile chips). */
 @utility chip-text {
   font-size: 0.625rem;

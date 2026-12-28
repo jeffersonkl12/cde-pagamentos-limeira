@@ -114,6 +114,7 @@ Proposal reader (iframe) · IFC reader (iframe, "Abrir em janela própria") · n
 - **Gap G3:** attachments have no field in the request. Files sent to `POST /files` and referenced only inside `answers` are not linked to it, so visibility (RN-VIS-08) is wrong for other people of the company.
 - **Gap G4:** the neighbourhood reference table (`MERCADO`, L3204-3229) is sample data with no endpoint. Show it only if Limeira maintains real data.
 - **Gap G5:** the embedded Google Maps iframe is blocked by the portal CSP (`nginx.conf`); needs a `frame-src` decision.
+- **Status:** rebuilt in the portal; what differs from the prototype is in S-85 (`SUPOSICOES.md`).
 
 ### 6.2 Request cards and out of scope (L3904-3952)
 - Card "Pedido em análise · a proposta chega até {date}" (CLI) / "Entrega pendente: preparar a proposta · prazo: …" (LIM), buttons "Ver pedido", "Fora do escopo", "Preparar proposta"/"Continuar proposta". Deadline = 2 business days.

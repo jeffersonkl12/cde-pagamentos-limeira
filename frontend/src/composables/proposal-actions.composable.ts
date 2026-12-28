@@ -5,7 +5,7 @@ import {
   OUT_OF_SCOPE_MIN_LENGTH,
   outOfScopeReply,
 } from '@constants/proposal.constants'
-import { buildRequestDetails, readAnswers } from '@services/proposal-card.service'
+import { buildRequestDetails } from '@services/proposal-card.service'
 import {
   declineRequest,
   issueProposal,
@@ -14,6 +14,7 @@ import {
   setDoNotPester,
   suggestedArea,
 } from '@services/proposal-view.service'
+import { readAnswers, requestName } from '@services/request-answers.service'
 import type { ProposalBundle, ProposalPricing } from '@typings/proposal-view.types'
 import { formatDate } from '@utils/date.utils'
 import { computed, type Ref, ref } from 'vue'
@@ -45,7 +46,7 @@ export function useProposalActions(bundle: Ref<ProposalBundle>, reload: () => Pr
       return `Preparar revisão: ${proposal(current.proposalId)?.worksite ?? ''}`
     }
     const answers = readAnswers(request(current.requestId)?.answers ?? {})
-    return `Preparar proposta: ${answers.name || answers.kind || current.requestId}`
+    return `Preparar proposta: ${requestName(answers)}`
   })
 
   function prepare(requestId: string): void {
@@ -189,7 +190,9 @@ export function useProposalActions(bundle: Ref<ProposalBundle>, reload: () => Pr
     scopeId,
     scopeReply: computed(() => {
       const answers = readAnswers(request(scopeId.value)?.answers ?? {})
-      return outOfScopeReply(answers.name || answers.kind || 'o seu empreendimento')
+      return outOfScopeReply(
+        answers.name || answers.kind ? requestName(answers) : 'o seu empreendimento',
+      )
     }),
     scopeError: computed(() => scopeError.value || decline.errorMessage.value),
     isDeclining: decline.isPending,

@@ -15,6 +15,7 @@ import { TypographyText, TypographyTitle } from '@components/ui/typography'
 import { useProposalActions } from '@composables/proposal-actions.composable'
 import { useProposalBoard } from '@composables/proposal-board.composable'
 import { useProposalDecision } from '@composables/proposal-decision.composable'
+import { useRequestDraft } from '@composables/request-draft.composable'
 import { PROPOSAL_SEGMENT } from '@constants/proposal.constants'
 import type { ProposalActionKey, ProposalCardView } from '@typings/proposal-view.types'
 import { watch } from 'vue'
@@ -42,6 +43,17 @@ const decision = useProposalDecision(board.bundle, viewer, reload)
 const actions = useProposalActions(board.bundle, reload)
 const { reader, plan, notes, notesError } = decision
 const { pricing, changes, renewDays, renewMessage } = actions
+const { hasDraft, startFrom } = useRequestDraft()
+
+/** A new request that starts from what the expired proposal already says. */
+function askAgain(proposalId: string): void {
+  const found = board.bundle.value.proposals.find((item) => item.id === proposalId)
+  if (found) {
+    const { id, worksite, location, expiresOn } = found
+    startFrom({ id, worksite, location, expiredOn: expiresOn })
+  }
+  router.push({ name: 'proposal-new' })
+}
 
 watch(
   () => props.openId,
@@ -71,7 +83,7 @@ const handlers: Record<ProposalActionKey, (id: string) => void> = {
   decide: decision.openDecision,
   revise: actions.revise,
   renew: actions.openRenewal,
-  askAgain: () => router.push({ name: 'proposal-new' }),
+  askAgain,
   openProject,
   // A link: the card opens it by itself.
   contract: () => undefined,
@@ -113,7 +125,9 @@ function decide(): void {
             </TabsList>
           </Tabs>
           <Button v-if="!viewer.isTeam" as-child size="sm">
-            <RouterLink :to="{ name: 'proposal-new' }">Pedir nova proposta</RouterLink>
+            <RouterLink :to="{ name: 'proposal-new' }">
+              {{ hasDraft ? 'Continuar pedido de proposta' : 'Pedir nova proposta' }}
+            </RouterLink>
           </Button>
         </div>
       </div>

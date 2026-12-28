@@ -18,6 +18,9 @@ export const buttonVariants = cva(
         link: "border-transparent text-primary underline-offset-4 hover:underline",
         // Situation filter: a pill that stays dark while selected.
         chip: "rounded-full border-border bg-card font-normal text-foreground hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-card",
+        // A choice drawn as a card: orange frame and tint while selected.
+        tile:
+          "border-border bg-card font-normal text-foreground hover:border-foreground aria-pressed:border-brand aria-pressed:bg-highlight aria-pressed:inset-ring aria-pressed:inset-ring-brand aria-pressed:[&_svg]:text-brand",
         // Strip at the foot of a card: what waits for the viewer, or for someone else.
         strip:
           "w-full justify-start rounded-none border-x-0 border-b-0 border-t-turn-border bg-turn text-left font-normal whitespace-normal text-foreground hover:bg-turn-hover",
@@ -42,6 +45,8 @@ export const buttonVariants = cva(
         "icon-lg": "size-12",
         "chip": "body-xs min-h-8.5 gap-1.5 px-3 py-1",
         "strip": "body-xs gap-2 px-3.5 py-2.5",
+        "choice": "body-sm min-h-10.5 px-4 py-2 aria-pressed:font-bold",
+        "tile": "h-full min-h-24 flex-col items-start justify-start gap-1.5 p-3 text-left whitespace-normal sm:min-h-26 sm:p-4 [&_svg:not([class*='size-'])]:size-8",
         "nav": "caption min-h-12 gap-1 px-1 py-2.5 sm:button-text sm:gap-2 sm:px-4.5",
       },
     },

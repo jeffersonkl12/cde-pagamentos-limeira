@@ -1,6 +1,14 @@
-import { DISCIPLINE_LABEL, PLAN, type Plan } from '@constants/phase.constants'
+import { PLAN, type Plan } from '@constants/phase.constants'
 import { PLAN_INCLUDES, PROPOSAL_SEGMENT } from '@constants/proposal.constants'
 import { CONTRACT_STAGE, PROPOSAL_STATUS } from '@constants/status.constants'
+import {
+  mapsHref,
+  placeOf,
+  readAnswers,
+  requestName,
+  requestSentence,
+  summaryRows,
+} from '@services/request-answers.service'
 import type {
   ApiContract,
   ApiProposal,
@@ -36,48 +44,6 @@ export function isAwaitingContracting(proposal: ApiProposal): boolean {
   )
 }
 
-// ---------- The answers of a request ----------
-
-function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function positiveNumber(value: unknown): number | null {
-  return typeof value === 'number' && value > 0 ? value : null
-}
-
-function textList(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : []
-}
-
-/** The api keeps the answers as free JSON, so every field is checked before it is shown. */
-export function readAnswers(answers: Record<string, unknown>) {
-  return {
-    name: text(answers.name),
-    kind: text(answers.kind),
-    parking: text(answers.parking),
-    floors: positiveNumber(answers.floors),
-    standard: text(answers.standard),
-    items: textList(answers.items),
-    installations: textList(answers.installations),
-    landOwnership: text(answers.landOwnership),
-    address: text(answers.address),
-    landAreaM2: positiveNumber(answers.landAreaM2),
-    existingBuilding: text(answers.existingBuilding),
-    demolition: text(answers.demolition),
-    timing: text(answers.timing),
-    notes: text(answers.notes),
-    files: textList(answers.files),
-  }
-}
-
-const requestName = (request: ApiProposalRequest): string => {
-  const { name, kind } = readAnswers(request.answers)
-  return name || kind || 'Pedido de proposta'
-}
-
 // ---------- Shared wording ----------
 
 const deadline = (isoDate: string): string =>
@@ -93,13 +59,14 @@ const joined = (parts: (string | null | undefined)[]): string => parts.filter(Bo
 // ---------- Request cards ----------
 
 function requestFacts(request: ApiProposalRequest, clientName: string | undefined): string {
-  const { kind, floors, landAreaM2, address } = readAnswers(request.answers)
+  const answers = readAnswers(request.answers)
+  const { kind, floors, landAreaM2 } = answers
   return joined([
     clientName,
     kind,
     floors === null ? null : countLabel(floors, 'pavimento', 'pavimentos'),
     landAreaM2 === null ? null : `terreno de ${formatArea(landAreaM2)}`,
-    address,
+    placeOf(answers),
   ])
 }
 
@@ -109,7 +76,7 @@ function requestCard(
   viewer: ProposalViewer,
 ): ProposalCardView {
   const clientName = bundle.clients[request.clientId]
-  const title = requestName(request)
+  const title = requestName(readAnswers(request.answers))
   const facts = requestFacts(request, clientName)
   const isDeclined = request.outOfScope !== null
   const due = formatDate(request.responseDueOn)
@@ -501,9 +468,6 @@ export function buildProposalDecision(
 
 // ---------- Request details ----------
 
-const LAND_LABEL: Record<string, string> = { own: 'Já temos o terreno', search: 'Ainda procurando' }
-const YES_NO_LABEL: Record<string, string> = { yes: 'Sim', no: 'Não' }
-
 export function buildRequestDetails(
   bundle: ProposalBundle,
   requestId: string,
@@ -511,32 +475,25 @@ export function buildRequestDetails(
   const request = bundle.requests.find((item) => item.id === requestId)
   if (!request) return null
   const answers = readAnswers(request.answers)
+  const extras = [
+    { label: 'Observações', value: answers.notes },
+    { label: 'Arquivos citados', value: answers.files.join(', ') },
+  ]
   const rows = [
-    ['Tipo de obra', answers.kind],
-    ['Estacionamento', answers.parking],
-    ['Pavimentos', answers.floors?.toString()],
-    ['Padrão', answers.standard],
-    ['Itens', answers.items.join(', ')],
-    ['Instalações', answers.installations.join(', ')],
-    ['Terreno', LAND_LABEL[answers.landOwnership]],
-    ['Endereço', answers.address],
-    ['Área do terreno', answers.landAreaM2 === null ? '' : formatArea(answers.landAreaM2)],
-    ['Construção existente', YES_NO_LABEL[answers.existingBuilding]],
-    ['Demolição', answers.demolition],
-    ['Quando começar', answers.timing],
-    ['Projetos', request.disciplines.map((item) => DISCIPLINE_LABEL[item]).join(', ')],
-    ['Observações', answers.notes],
-    ['Arquivos citados', answers.files.join(', ')],
+    ...summaryRows(answers, request.disciplines, request.files.length),
+    ...extras.map((row) => ({ ...row, step: 5 })),
   ]
   return {
     id: request.id,
-    title: `${requestName(request)} — ${request.id}`,
+    title: `${requestName(answers)} — ${request.id}`,
     subtitle: joined([
       bundle.clients[request.clientId],
       `enviado em ${formatDate(request.createdAt)}`,
       `resposta até ${formatDate(request.responseDueOn)}`,
     ]),
-    rows: rows.flatMap(([label, value]) => (label && value ? [{ label, value }] : [])),
+    sentence: answers.kind ? requestSentence(answers, request.disciplines) : '',
+    rows: rows.filter((row) => row.value),
+    mapsHref: mapsHref(answers.mapsLink),
     files: request.files.map((file) => ({ ...file, href: fileUrl(file.id, true) })),
     reply: request.outOfScope?.message ?? null,
   }

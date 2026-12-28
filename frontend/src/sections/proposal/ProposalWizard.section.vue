@@ -1,388 +1,204 @@
 <script setup lang="ts">
-import OptionToggle from '@components/proposal/OptionToggle.component.vue'
-import RequestSummary from '@components/proposal/RequestSummary.component.vue'
-import WizardProgress from '@components/proposal/WizardProgress.component.vue'
+import RequestKindStep from '@components/request/RequestKindStep.component.vue'
+import RequestLandStep from '@components/request/RequestLandStep.component.vue'
+import RequestOverview from '@components/request/RequestOverview.component.vue'
+import RequestPlaceStep from '@components/request/RequestPlaceStep.component.vue'
+import RequestProgramStep from '@components/request/RequestProgramStep.component.vue'
+import RequestProgress from '@components/request/RequestProgress.component.vue'
+import RequestScopeStep from '@components/request/RequestScopeStep.component.vue'
+import RequestSent from '@components/request/RequestSent.component.vue'
+import RequestSidebar from '@components/request/RequestSidebar.component.vue'
+import RequestTimingStep from '@components/request/RequestTimingStep.component.vue'
 import { Alert, AlertDescription } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from '@components/ui/field'
-import { Input } from '@components/ui/input'
-import { NativeSelect, NativeSelectOption } from '@components/ui/native-select'
-import { RadioGroup, RadioGroupItem } from '@components/ui/radio-group'
 import { Spinner } from '@components/ui/spinner'
-import { Textarea } from '@components/ui/textarea'
-import { TypographyText } from '@components/ui/typography'
+import { TypographyTitle } from '@components/ui/typography'
 import { useProposalRequest } from '@composables/proposal-request.composable'
-import type { Discipline } from '@constants/phase.constants'
-import {
-  DEMOLITION_OPTIONS,
-  DISCIPLINE_CHOICES,
-  INSTALLATION_ITEMS,
-  LEISURE_ITEMS,
-  PARKING_OPTIONS,
-  REQUEST_STEPS,
-  STANDARD_OPTIONS,
-  TIMING_OPTIONS,
-  WORK_KINDS,
-} from '@constants/request.constants'
-import { ArrowLeftIcon, ArrowRightIcon, PaperclipIcon, XIcon } from '@lucide/vue'
-import { computed } from 'vue'
+import { REQUEST_STEPS } from '@constants/request.constants'
+import { ChevronLeftIcon } from '@lucide/vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
 
+const request = useProposalRequest()
 const {
-  form,
-  errors,
+  answers,
+  disciplines,
+  originId,
+  step,
   stepIndex,
   isLastStep,
-  next,
-  back,
-  goTo,
-  toggle,
-  openFilePicker,
-  removeFile,
+  canContinue,
+  problem,
+  kind,
+  items,
+  hasLand,
+  places,
+  fileNames,
   fileProblem,
-  submit,
+  rows,
+  reviewRows,
+  sentence,
+  mapsHref,
+  sender,
+  sent,
   isPending,
   errorMessage,
-} = useProposalRequest()
+} = request
 
-const currentStep = computed(() => REQUEST_STEPS[stepIndex.value])
+const card = useTemplateRef<HTMLElement>('card')
+const questionId = 'req-question'
 
-const landArea = computed({
-  get: () => form.landAreaM2 ?? '',
-  set: (value: string | number) => {
-    form.landAreaM2 = value === '' ? null : Number(value)
-  },
+// The next question starts at the top, and is read out.
+watch([stepIndex, () => sent.value !== null], async () => {
+  await nextTick()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  card.value?.focus({ preventScroll: true })
 })
-
-function setDiscipline(value: Discipline, on: boolean): void {
-  form.disciplines = on
-    ? [...form.disciplines, value]
-    : form.disciplines.filter((item) => item !== value)
-}
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-    <WizardProgress :current-index="stepIndex" @select="goTo" />
+  <nav
+    aria-label="Localização"
+    class="sticky top-0 z-10 flex items-center gap-2.5 border-b bg-background py-2.5"
+  >
+    <Button
+      type="button"
+      variant="outline"
+      class="min-h-10 gap-1.5 border-foreground pr-3.5 pl-2 body-sm hover:bg-foreground hover:text-card"
+      @click="request.leave()"
+    >
+      <ChevronLeftIcon />
+      Propostas
+    </Button>
+    <span aria-hidden="true" class="body-lg text-faint">›</span>
+    <span class="truncate body-sm font-bold">Nova proposta</span>
+  </nav>
 
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <template v-if="currentStep?.key === 'work'">Conte sobre a obra</template>
-          <template v-else-if="currentStep?.key === 'land'">Como é o terreno?</template>
-          <template v-else-if="currentStep?.key === 'scope'">Quais projetos você precisa?</template>
-          <template v-else-if="currentStep?.key === 'timing'">Quando pretende começar?</template>
-          <template v-else>Confira antes de enviar</template>
-        </CardTitle>
-        <CardDescription>
-          <template v-if="currentStep?.key === 'review'"
-            >Está tudo certo? Você pode voltar e corrigir qualquer passo.</template
-          >
-          <template v-else
-            >Passo {{ stepIndex + 1 }} de {{ REQUEST_STEPS.length }}. Não precisa ter todos os
-            detalhes: a Limeira esclarece o resto com você.</template
-          >
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="flex flex-col gap-6">
-        <Alert v-if="errorMessage" variant="destructive">
+  <RequestSent v-if="sent" v-bind="sent" @leave="request.leave()" />
+
+  <template v-else>
+    <header
+      class="flex flex-col gap-5.5 rounded-sm bg-foreground px-4.5 pt-5.5 pb-4.5 text-card sm:px-8 sm:pt-7.5 sm:pb-6"
+    >
+      <div>
+        <p class="kicker text-brand">
+          Nova proposta<template v-if="originId"> · a partir da {{ originId }}</template>
+        </p>
+        <TypographyTitle as="h1" size="hero" class="mt-1 mb-2">
+          Conte o que vocês têm em mente
+        </TypographyTitle>
+        <p class="max-w-160 button-text text-card/80">
+          Leva cerca de 3 minutos. Sem formulário longo: só o que a Limeira precisa para preparar a
+          proposta.
+        </p>
+      </div>
+      <RequestProgress :current="stepIndex" />
+    </header>
+
+    <div class="grid items-start gap-5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
+      <section
+        ref="card"
+        tabindex="-1"
+        :aria-labelledby="questionId"
+        class="min-w-0 rounded-sm border bg-card px-4 py-5 outline-none sm:px-8 sm:py-7"
+      >
+        <p class="kicker text-primary">Passo {{ stepIndex + 1 }} de {{ REQUEST_STEPS.length }}</p>
+        <TypographyTitle :id="questionId" size="step" class="mt-1.5 mb-1">
+          {{ step.title }}
+        </TypographyTitle>
+        <p class="mb-5.5 text-muted-foreground">{{ step.subtitle }}</p>
+
+        <Alert v-if="errorMessage" variant="destructive" class="mb-4">
           <AlertDescription>{{ errorMessage }}</AlertDescription>
         </Alert>
 
-        <FieldGroup v-if="currentStep?.key === 'work'">
-          <Field :data-invalid="Boolean(errors.name)">
-            <FieldLabel for="req-name">Nome da obra</FieldLabel>
-            <Input
-              id="req-name"
-              v-model="form.name"
-              placeholder="Ex.: Residencial Vista Verde"
-              :aria-invalid="Boolean(errors.name)"
-            />
-            <FieldError :errors="[errors.name]" />
-          </Field>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <Field :data-invalid="Boolean(errors.kind)">
-              <FieldLabel for="req-kind">Tipo de obra</FieldLabel>
-              <NativeSelect id="req-kind" v-model="form.kind" class="w-full">
-                <NativeSelectOption value="">Escolha…</NativeSelectOption>
-                <NativeSelectOption v-for="option in WORK_KINDS" :key="option" :value="option">{{
-                  option
-                }}</NativeSelectOption>
-              </NativeSelect>
-              <FieldError :errors="[errors.kind]" />
-            </Field>
-            <Field :data-invalid="Boolean(errors.parking)">
-              <FieldLabel for="req-parking">Onde ficam as vagas?</FieldLabel>
-              <NativeSelect id="req-parking" v-model="form.parking" class="w-full">
-                <NativeSelectOption value="">Escolha…</NativeSelectOption>
-                <NativeSelectOption
-                  v-for="option in PARKING_OPTIONS"
-                  :key="option"
-                  :value="option"
-                  >{{
-                    option
-                  }}</NativeSelectOption
-                >
-              </NativeSelect>
-              <FieldError :errors="[errors.parking]" />
-            </Field>
-          </div>
-          <Field :data-invalid="Boolean(errors.floors)">
-            <FieldLabel for="req-floors">Quantos pavimentos?</FieldLabel>
-            <Input
-              id="req-floors"
-              v-model.number="form.floors"
-              type="number"
-              min="1"
-              class="sm:max-w-40"
-              :aria-invalid="Boolean(errors.floors)"
-            />
-            <FieldDescription>Conte térreo, andares e subsolos.</FieldDescription>
-            <FieldError :errors="[errors.floors]" />
-          </Field>
-          <FieldSet>
-            <FieldLabel>Padrão do acabamento</FieldLabel>
-            <RadioGroup v-model="form.standard" class="grid gap-3 sm:grid-cols-3">
-              <label
-                v-for="option in STANDARD_OPTIONS"
-                :key="option.value"
-                :for="`req-standard-${option.value}`"
-                class="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-3 transition-colors hover:border-ring"
-                :class="form.standard === option.value && 'border-brand bg-brand/8'"
-              >
-                <RadioGroupItem
-                  :id="`req-standard-${option.value}`"
-                  :value="option.value"
-                  class="mt-0.5"
-                />
-                <span class="flex flex-col gap-0.5">
-                  <TypographyText as="span" class="font-semibold">{{
-                    option.value
-                  }}</TypographyText>
-                  <TypographyText as="span" size="sm" tone="muted">{{
-                    option.hint
-                  }}</TypographyText>
-                </span>
-              </label>
-            </RadioGroup>
-            <FieldError :errors="[errors.standard]" />
-          </FieldSet>
-          <FieldSet>
-            <FieldLabel>Áreas de lazer (opcional)</FieldLabel>
-            <div class="grid gap-2 sm:grid-cols-3">
-              <OptionToggle
-                v-for="item in LEISURE_ITEMS"
-                :id="`req-leisure-${item}`"
-                :key="item"
-                :label="item"
-                :checked="form.items.includes(item)"
-                @change="(on) => (form.items = toggle(form.items, item, on))"
-              />
-            </div>
-          </FieldSet>
-          <FieldSet>
-            <FieldLabel>Instalações especiais (opcional)</FieldLabel>
-            <div class="grid gap-2 sm:grid-cols-3">
-              <OptionToggle
-                v-for="item in INSTALLATION_ITEMS"
-                :id="`req-install-${item}`"
-                :key="item"
-                :label="item"
-                :checked="form.installations.includes(item)"
-                @change="(on) => (form.installations = toggle(form.installations, item, on))"
-              />
-            </div>
-          </FieldSet>
-        </FieldGroup>
+        <form
+          class="flex flex-col gap-2.5"
+          novalidate
+          @submit.prevent="request.goTo(stepIndex + 1)"
+        >
+          <RequestKindStep
+            v-if="step.key === 'kind'"
+            :answers="answers"
+            :labelledby="questionId"
+            @change="request.update"
+          />
+          <RequestPlaceStep
+            v-else-if="step.key === 'place'"
+            :answers="answers"
+            :places="places"
+            :has-land="hasLand"
+            @change="request.update"
+            @search-map="request.searchMap()"
+          />
+          <RequestProgramStep
+            v-else-if="step.key === 'program'"
+            :answers="answers"
+            :kind="kind"
+            :items="items"
+            @change="request.update"
+          />
+          <RequestLandStep
+            v-else-if="step.key === 'land'"
+            :answers="answers"
+            :has-land="hasLand"
+            @change="request.update"
+          />
+          <RequestScopeStep
+            v-else-if="step.key === 'scope'"
+            :answers="answers"
+            :disciplines="disciplines"
+            @change="request.update"
+            @disciplines="request.setDisciplines"
+          />
+          <RequestTimingStep
+            v-else-if="step.key === 'timing'"
+            :answers="answers"
+            :file-names="fileNames"
+            :file-problem="fileProblem"
+            @change="request.update"
+            @attach="request.openFilePicker()"
+            @remove="request.removeFile"
+          />
+          <RequestOverview
+            v-else
+            :sentence="sentence"
+            :rows="reviewRows"
+            :maps-href="mapsHref"
+            editable
+            @edit="request.goTo"
+          />
+        </form>
 
-        <FieldGroup v-else-if="currentStep?.key === 'land'">
-          <FieldSet>
-            <FieldLabel>Situação do terreno</FieldLabel>
-            <RadioGroup v-model="form.landOwnership" class="grid gap-3 sm:grid-cols-2">
-              <label
-                for="req-land-own"
-                class="flex cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 hover:border-ring"
-                :class="form.landOwnership === 'own' && 'border-brand bg-brand/8'"
-              >
-                <RadioGroupItem id="req-land-own" value="own" />
-                <TypographyText as="span" class="font-semibold">Já tenho o terreno</TypographyText>
-              </label>
-              <label
-                for="req-land-search"
-                class="flex cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 hover:border-ring"
-                :class="form.landOwnership === 'search' && 'border-brand bg-brand/8'"
-              >
-                <RadioGroupItem id="req-land-search" value="search" />
-                <TypographyText as="span" class="font-semibold"
-                  >Ainda estou procurando</TypographyText
-                >
-              </label>
-            </RadioGroup>
-          </FieldSet>
-          <Field :data-invalid="Boolean(errors.address)">
-            <FieldLabel for="req-address">{{
-              form.landOwnership === 'own' ? 'Endereço do terreno' : 'Região de interesse'
-            }}</FieldLabel>
-            <Input
-              id="req-address"
-              v-model="form.address"
-              placeholder="Rua, número, bairro e cidade"
-              :aria-invalid="Boolean(errors.address)"
-            />
-            <FieldError :errors="[errors.address]" />
-          </Field>
-          <Field :data-invalid="Boolean(errors.landAreaM2)">
-            <FieldLabel for="req-area">Área do terreno em m² (opcional)</FieldLabel>
-            <Input
-              id="req-area"
-              v-model="landArea"
-              type="number"
-              min="0"
-              class="sm:max-w-48"
-              :aria-invalid="Boolean(errors.landAreaM2)"
-            />
-            <FieldError :errors="[errors.landAreaM2]" />
-          </Field>
-          <FieldSet>
-            <FieldLabel>Já existe construção no terreno?</FieldLabel>
-            <RadioGroup v-model="form.existingBuilding" class="grid gap-3 sm:grid-cols-2">
-              <label
-                for="req-existing-no"
-                class="flex cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 hover:border-ring"
-                :class="form.existingBuilding === 'no' && 'border-brand bg-brand/8'"
-              >
-                <RadioGroupItem id="req-existing-no" value="no" />
-                <TypographyText as="span" class="font-semibold"
-                  >Não, é terreno vazio</TypographyText
-                >
-              </label>
-              <label
-                for="req-existing-yes"
-                class="flex cursor-pointer items-center gap-3 rounded-lg border bg-background p-3 hover:border-ring"
-                :class="form.existingBuilding === 'yes' && 'border-brand bg-brand/8'"
-              >
-                <RadioGroupItem id="req-existing-yes" value="yes" />
-                <TypographyText as="span" class="font-semibold"
-                  >Sim, já tem construção</TypographyText
-                >
-              </label>
-            </RadioGroup>
-          </FieldSet>
-          <Field v-if="form.existingBuilding === 'yes'">
-            <FieldLabel for="req-demolition">Haverá demolição?</FieldLabel>
-            <NativeSelect id="req-demolition" v-model="form.demolition" class="w-full sm:max-w-64">
-              <NativeSelectOption
-                v-for="option in DEMOLITION_OPTIONS"
-                :key="option"
-                :value="option"
-                >{{
-                  option
-                }}</NativeSelectOption
-              >
-            </NativeSelect>
-          </Field>
-        </FieldGroup>
-
-        <FieldGroup v-else-if="currentStep?.key === 'scope'">
-          <FieldSet>
-            <FieldLabel>Projetos que você quer contratar</FieldLabel>
-            <div class="grid gap-2 sm:grid-cols-2">
-              <OptionToggle
-                v-for="item in DISCIPLINE_CHOICES"
-                :id="`req-discipline-${item.value}`"
-                :key="item.value"
-                :label="item.label"
-                :hint="item.hint"
-                :checked="form.disciplines.includes(item.value)"
-                :disabled="item.locked"
-                @change="(on) => setDiscipline(item.value, on)"
-              />
-            </div>
-            <FieldError :errors="[errors.disciplines]" />
-          </FieldSet>
-          <Field>
-            <FieldLabel>Arquivos de apoio (opcional)</FieldLabel>
-            <FieldDescription>
-              Fotos do terreno, matrícula, estudos anteriores… PDF, imagem, Office, DWG, IFC ou ZIP.
-            </FieldDescription>
-            <Button type="button" variant="outline" class="w-fit" @click="openFilePicker()">
-              <PaperclipIcon />
-              Anexar arquivos
-            </Button>
-            <FieldError :errors="[fileProblem]" />
-            <ul v-if="form.files.length > 0" class="flex flex-col divide-y rounded-lg border">
-              <li
-                v-for="file in form.files"
-                :key="file"
-                class="flex items-center justify-between gap-2 p-2 pl-3"
-              >
-                <TypographyText as="span" size="sm" class="min-w-0 truncate">{{
-                  file
-                }}</TypographyText>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  :aria-label="`Remover ${file}`"
-                  @click="removeFile(file)"
-                  ><XIcon /></Button
-                >
-              </li>
-            </ul>
-          </Field>
-        </FieldGroup>
-
-        <FieldGroup v-else-if="currentStep?.key === 'timing'">
-          <Field :data-invalid="Boolean(errors.timing)">
-            <FieldLabel for="req-timing">Quando pretende começar?</FieldLabel>
-            <NativeSelect id="req-timing" v-model="form.timing" class="w-full sm:max-w-96">
-              <NativeSelectOption value="">Escolha…</NativeSelectOption>
-              <NativeSelectOption v-for="option in TIMING_OPTIONS" :key="option" :value="option">{{
-                option
-              }}</NativeSelectOption>
-            </NativeSelect>
-            <FieldError :errors="[errors.timing]" />
-          </Field>
-          <Field>
-            <FieldLabel for="req-notes">Algo mais que devemos saber? (opcional)</FieldLabel>
-            <Textarea
-              id="req-notes"
-              v-model="form.notes"
-              rows="4"
-              placeholder="Restrições, prazos de financiamento, referências…"
-            />
-          </Field>
-        </FieldGroup>
-
-        <RequestSummary v-else v-bind="form" />
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="mt-6.5 flex justify-between gap-3 border-t pt-4.5">
           <Button
+            v-if="stepIndex > 0"
             type="button"
             variant="outline"
-            :disabled="stepIndex === 0 || isPending"
-            @click="back"
+            :disabled="isPending"
+            @click="request.goTo(stepIndex - 1)"
           >
-            <ArrowLeftIcon />
             Voltar
           </Button>
-          <Button v-if="!isLastStep" type="button" @click="next">
-            Continuar
-            <ArrowRightIcon />
-          </Button>
-          <Button v-else type="button" :disabled="isPending" @click="submit()">
+          <span v-else />
+          <Button v-if="isLastStep" type="button" :disabled="isPending" @click="request.submit()">
             <Spinner v-if="isPending" />
             Enviar pedido
           </Button>
+          <Button
+            v-else
+            type="button"
+            :aria-disabled="!canContinue"
+            @click="request.goTo(stepIndex + 1)"
+          >
+            Continuar
+          </Button>
         </div>
-      </CardContent>
-    </Card>
-  </div>
+        <p v-if="problem" role="alert" class="mt-2 body-xs font-bold text-primary">{{ problem }}</p>
+      </section>
+
+      <div class="hidden self-stretch min-[56.25rem]:block">
+        <RequestSidebar :rows="rows" :sender="sender" />
+      </div>
+    </div>
+  </template>
 </template>

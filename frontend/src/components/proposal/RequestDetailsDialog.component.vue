@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RequestOverview from '@components/request/RequestOverview.component.vue'
 import { Button } from '@components/ui/button'
 import {
   Dialog,
@@ -17,18 +18,17 @@ const emit = defineEmits<{ close: []; prepare: [id: string]; outOfScope: [id: st
 
 <template>
   <Dialog :open="details !== null" @update:open="emit('close')">
-    <DialogContent v-if="details" class="max-h-[90dvh] overflow-y-auto">
+    <DialogContent v-if="details" class="max-h-[90dvh] overflow-y-auto sm:max-w-155">
       <DialogHeader class="px-6">
         <DialogTitle>{{ details.title }}</DialogTitle>
         <DialogDescription>{{ details.subtitle }}</DialogDescription>
       </DialogHeader>
 
-      <dl class="flex flex-col divide-y">
-        <div v-for="row in details.rows" :key="row.label" class="flex flex-col gap-0.5 py-2">
-          <dt class="caption text-muted-foreground">{{ row.label }}</dt>
-          <dd class="body-sm">{{ row.value }}</dd>
-        </div>
-      </dl>
+      <RequestOverview
+        :sentence="details.sentence"
+        :rows="details.rows"
+        :maps-href="details.mapsHref"
+      />
 
       <div v-if="details.files.length > 0" class="flex flex-col items-start gap-1">
         <p class="caption text-muted-foreground">Anexos</p>

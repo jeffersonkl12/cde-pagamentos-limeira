@@ -1,5 +1,6 @@
 import type { Discipline, Plan } from '@constants/phase.constants'
 import type { ContractStage, ProposalStatus } from '@constants/status.constants'
+import type { RequestSummaryRow } from '@typings/request.types'
 
 /** `ProposalResponse` of the api. */
 export interface ApiProposal {
@@ -174,7 +175,9 @@ export interface RequestDetails {
   id: string
   title: string
   subtitle: string
-  rows: { label: string; value: string }[]
+  sentence: string
+  rows: RequestSummaryRow[]
+  mapsHref: string
   files: { id: string; name: string; href: string }[]
   reply: string | null
 }

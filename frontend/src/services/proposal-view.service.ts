@@ -11,7 +11,10 @@ import type {
 } from '@typings/proposal-view.types'
 import { uploadFile } from './file-upload.service'
 import { fetchAllPages } from './pagination.service'
-import { isAwaitingContracting, readAnswers } from './proposal-card.service'
+import { isAwaitingContracting } from './proposal-card.service'
+import { placeOf, readAnswers, requestName } from './request-answers.service'
+
+const KNOWN_PLACES_SHOWN = 4
 
 async function get<T>(path: string): Promise<T> {
   const { data } = await http.get<T>(path)
@@ -84,12 +87,29 @@ export async function createProposalRequest(
   disciplines: Discipline[],
   answers: object,
   files: File[],
-): Promise<void> {
+): Promise<ApiProposalRequest> {
   const fileIds: string[] = []
   for (const file of files) {
     fileIds.push(await uploadFile({ purpose: 'request_attachment' }, file))
   }
-  await http.post('/proposal-requests', { disciplines, answers, fileIds })
+  const { data } = await http.post<ApiProposalRequest>('/proposal-requests', {
+    disciplines,
+    answers,
+    fileIds,
+  })
+  return data
+}
+
+/** A few places where this client already builds with Limeira, to pick from. */
+export async function fetchKnownPlaces(): Promise<string[]> {
+  const results = await Promise.allSettled([
+    fetchAllPages<{ location: string }>('/projects'),
+    fetchAllPages<{ location: string }>('/proposals'),
+  ])
+  const places = results.flatMap((result) =>
+    result.status === 'fulfilled' ? result.value.map((item) => item.location) : [],
+  )
+  return [...new Set(places.filter(Boolean))].slice(0, KNOWN_PLACES_SHOWN)
 }
 
 export function fetchRules(): Promise<ApiRules> {
@@ -123,8 +143,8 @@ export async function issueProposal(
     ...pricingBody(pricing),
     clientId: request.clientId,
     requestId: request.id,
-    worksite: answers.name || answers.kind || request.id,
-    location: answers.address || 'A definir',
+    worksite: requestName(answers),
+    location: placeOf(answers) || 'A definir',
   })
 }
 
