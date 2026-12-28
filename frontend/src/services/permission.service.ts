@@ -59,7 +59,7 @@ export function canSeeValues(actor: Actor): boolean {
 }
 
 export function canSeeProposals(actor: Actor): boolean {
-  if (isTeam(actor)) return actor.role !== USER_ROLE.staff
+  if (isTeam(actor)) return actor.role === USER_ROLE.master
   return actor.role === USER_ROLE.master || actor.role === USER_ROLE.finance
 }
 

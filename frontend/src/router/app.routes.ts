@@ -61,8 +61,9 @@ export const appRoutes: RouteRecordRaw[] = [
       {
         path: 'propostas/:proposalId',
         name: 'proposal',
-        component: () => import('@pages/proposal/ProposalDetail.page.vue'),
-        meta: { title: 'Proposta', access: ['proposals'] },
+        // The same screen as the list, with this proposal open in the reader.
+        component: () => import('@pages/proposal/ProposalList.page.vue'),
+        meta: { title: 'Proposta', board: true, access: ['proposals'] },
         props: true,
       },
       {

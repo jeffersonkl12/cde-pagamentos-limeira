@@ -84,17 +84,6 @@ export const CONTRACT_STAGE = {
 } as const
 export type ContractStage = (typeof CONTRACT_STAGE)[keyof typeof CONTRACT_STAGE]
 
-/** Steps of a proposal, from the request to the project start. */
-export const PROPOSAL_STEPS = [
-  { key: 'request', label: 'Pedido' },
-  { key: 'proposal', label: 'Proposta' },
-  { key: 'approval', label: 'Aprovação' },
-  { key: 'contract', label: 'Contrato' },
-  { key: 'payment', label: 'Pagamento' },
-  { key: 'start', label: 'Início' },
-] as const
-export type ProposalStepKey = (typeof PROPOSAL_STEPS)[number]['key']
-
 // ---------- Payments ----------
 
 export const INSTALLMENT_STATUS = {

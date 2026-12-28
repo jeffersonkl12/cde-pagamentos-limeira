@@ -17,8 +17,10 @@ const props = withDefaults(
     error?: string | null
     /** When false the text may be empty. */
     required?: boolean
+    /** A suggested text the person edits before confirming. */
+    initialText?: string
   }>(),
-  { pending: false, destructive: false, error: null, required: true },
+  { pending: false, destructive: false, error: null, required: true, initialText: '' },
 )
 
 const open = defineModel<boolean>('open', { required: true })
@@ -28,7 +30,7 @@ const text = ref('')
 const canConfirm = computed(() => !props.required || text.value.trim().length > 0)
 
 watch(open, (isOpen) => {
-  if (isOpen) text.value = ''
+  if (isOpen) text.value = props.initialText
 })
 </script>
 

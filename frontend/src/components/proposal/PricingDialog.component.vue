@@ -13,6 +13,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@components/ui/field'
 import { Input } from '@components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select'
 import { Spinner } from '@components/ui/spinner'
+import { Textarea } from '@components/ui/textarea'
 import { PLAN, type Plan } from '@constants/phase.constants'
 
 defineProps<{
@@ -22,7 +23,11 @@ defineProps<{
   errors: Partial<Record<'areaM2' | 'lite' | 'full' | 'ultra', string>>
   pending: boolean
   error: string | null
+  /** A new version says what changed. */
+  askChanges?: boolean
+  changesError?: string
 }>()
+const changes = defineModel<string>('changes', { default: '' })
 const open = defineModel<boolean>('open', { required: true })
 const areaM2 = defineModel<number>('areaM2', { required: true })
 const validityDays = defineModel<number>('validityDays', { required: true })
@@ -108,6 +113,17 @@ const emit = defineEmits<{ confirm: [] }>()
                 plan
               }}</NativeSelectOption>
             </NativeSelect>
+          </Field>
+          <Field v-if="askChanges" :data-invalid="Boolean(changesError)">
+            <FieldLabel for="price-changes">O que mudou nesta versão (o cliente lê)</FieldLabel>
+            <Textarea
+              id="price-changes"
+              v-model="changes"
+              rows="3"
+              maxlength="2000"
+              :aria-invalid="Boolean(changesError)"
+            />
+            <FieldError :errors="[changesError]" />
           </Field>
         </FieldGroup>
         <DialogFooter>

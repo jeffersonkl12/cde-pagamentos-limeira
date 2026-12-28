@@ -1,7 +1,7 @@
 import { useAction } from '@composables/action.composable'
 import { DISCIPLINE, type Discipline } from '@constants/phase.constants'
 import { REQUEST_STEPS } from '@constants/request.constants'
-import { createProposalRequest } from '@services/proposal.service'
+import { createProposalRequest } from '@services/proposal-view.service'
 import { useFileDialog } from '@vueuse/core'
 import { useForm } from 'vee-validate'
 import { computed, reactive, ref, watch } from 'vue'
@@ -157,7 +157,7 @@ export function useProposalRequest() {
   const submitRequest = useAction(
     async () => {
       const { disciplines: chosen, ...answers } = values
-      await createProposalRequest({ answers, disciplines: chosen })
+      await createProposalRequest(chosen, answers)
       await router.push('/propostas')
     },
     { success: 'Pedido enviado! A Limeira responde em breve.', toastError: false },

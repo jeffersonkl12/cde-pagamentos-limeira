@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import PageHeader from '@components/common/PageHeader.component.vue'
-import ProposalOverview from '@sections/proposal/ProposalOverview.section.vue'
+import ProposalBoard from '@sections/proposal/ProposalBoard.section.vue'
+
+/** Set when the address points at one proposal. */
+defineProps<{ proposalId?: string }>()
 </script>
 
 <template>
-  <PageHeader
-    title="Propostas"
-    subtitle="Do pedido ao início do projeto: acompanhe cada passo da contratação."
-  />
-  <ProposalOverview />
+  <ProposalBoard :open-id="proposalId" />
 </template>
