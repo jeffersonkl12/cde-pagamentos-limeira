@@ -4,6 +4,7 @@ import {
   isDocumentCode,
   limeiraDocumentCode,
   parseSheetFileName,
+  sheetRevisionCode,
 } from './document-codes';
 
 describe('document codes (spec RN-DOC-05)', () => {
@@ -31,6 +32,11 @@ describe('document codes (spec RN-DOC-05)', () => {
       discipline: 'EST',
       revision: 'P02',
     });
+  });
+
+  it('names a set for analysis P and a released one C with the approved number', () => {
+    expect(sheetRevisionCode(2, false)).toBe('P02');
+    expect(sheetRevisionCode(3, true)).toBe('C02');
   });
 
   it('rejects names outside the standard', () => {

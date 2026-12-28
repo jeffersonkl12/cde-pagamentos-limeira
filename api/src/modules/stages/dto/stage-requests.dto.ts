@@ -1,3 +1,4 @@
+import { PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -87,10 +88,26 @@ export class CreateSheetSetDto {
   sheets!: SheetDto[];
 }
 
+/** The stamped PDF that stands for one approved sheet when it is released for the works. */
+export class StampedSheetDto extends PickType(SheetDto, ['code'] as const) {
+  /** Uploaded before with the purpose `sheet`; its name carries the revision `C0n` (RN-DOC-05). */
+  @IsUUID()
+  fileId!: string;
+}
+
 /** The mandatory declaration that only the stamp changes between S3 and A2. */
 export class PublishA2Dto {
   @Equals(true)
   onlyStampChanged!: boolean;
+
+  /** Exactly the sheets of the approved set. Required when that set has files. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_ITEMS)
+  @ValidateNested({ each: true })
+  @Type(() => StampedSheetDto)
+  sheets?: StampedSheetDto[];
 }
 
 /** The thumbnail of a revision: an image uploaded before with the purpose `thumbnail`. */

@@ -5694,11 +5694,35 @@
           "sheets"
         ]
       },
+      "StampedSheetDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,59}$"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "fileId"
+        ]
+      },
       "PublishA2Dto": {
         "type": "object",
         "properties": {
           "onlyStampChanged": {
             "type": "boolean"
+          },
+          "sheets": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StampedSheetDto"
+            }
           }
         },
         "required": [

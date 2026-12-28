@@ -41,7 +41,8 @@ interface Source {
   readonly key: string;
 }
 
-const REVISION_PATTERN = /^P(\d{2})$/;
+/** `P0n` is a set sent for analysis; `C0n` the one released for the works from P0n. */
+const REVISION_PATTERN = /^([PC])(\d{2})$/;
 const LINKED_ON = `to_char(f.linked_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')`;
 /** A file in quarantine or infected is never handed out, not even inside a zip (spec D-12). */
 const DELIVERABLE = `f.status = 'linked' AND f.scan_status IN ('not_required', 'clean') AND f.purpose <> 'thumbnail'`;
@@ -83,14 +84,21 @@ export class ProjectExportService {
     if (revisionMatch === null) {
       throw invalid('rev', 'invalid_revision');
     }
+    const [, letter, number] = revisionMatch;
+    const released = letter === 'C';
     const rows: StoredRow[] = await this.dataSource.query(
       `SELECT f.id, f.name, f.purpose, f.size, f.sha256, ${LINKED_ON} AS linked_on, f.storage_key
          FROM sheet_sets s
          JOIN sheets h ON h.set_id = s.id
          JOIN files f ON f.id = h.file_id
-        WHERE s.project_id = $1 AND s.discipline = $2 AND s.rev = $3 AND ${DELIVERABLE}
+        WHERE s.project_id = $1 AND s.discipline = $2 AND s.rev = $3 AND s.state = $4 AND ${DELIVERABLE}
         ORDER BY h.code`,
-      [projectId, discipline, Number(revisionMatch[1])],
+      [
+        projectId,
+        discipline,
+        Number(number) + (released ? 1 : 0),
+        released ? 'A2' : 'S3',
+      ],
     );
     if (rows.length === 0) {
       throw new DomainError('not_found');

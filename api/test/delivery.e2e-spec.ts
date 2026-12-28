@@ -20,7 +20,10 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 interface Delivered {
   readonly project: StartedProject;
-  readonly sheetFile: string;
+  /** The stamped PDF released for the works: the sheet file that counts as final. */
+  readonly releasedFile: string;
+  readonly releasedName: string;
+  /** The PDF the client analysed. */
   readonly sheetName: string;
   readonly manualFile: string;
   readonly ifcFile: string;
@@ -149,7 +152,20 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
     await cast.limeira
       .post(`/api/v1/proposals/${project.proposalId}/installments/3/mark-paid`)
       .expect(200);
-    for (const discipline of ['ARQ', 'EST', 'HID']) {
+    const releasedName = `${project.id}-LIM-XX-01-DR-ARQ-0001_C01.pdf`;
+    const releasedFile = await sendFile(project, {
+      purpose: 'sheet',
+      name: releasedName,
+      content: pdf('stamped sheet'),
+    });
+    await cast.limeiraStaff.agent
+      .post(`${sets}/ARQ/publish-a2`)
+      .send({
+        onlyStampChanged: true,
+        sheets: [{ code: 'ARQ-01', fileId: releasedFile }],
+      })
+      .expect(200);
+    for (const discipline of ['EST', 'HID']) {
       await cast.limeiraStaff.agent
         .post(`${sets}/${discipline}/publish-a2`)
         .send({ onlyStampChanged: true })
@@ -160,7 +176,14 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       name: 'manual.pdf',
       content: pdf('manual'),
     });
-    return { project, sheetFile, sheetName, manualFile, ifcFile };
+    return {
+      project,
+      releasedFile,
+      releasedName,
+      sheetName,
+      manualFile,
+      ifcFile,
+    };
   };
 
   /** The last A2 and the pending document: whichever comes last completes the delivery. */
@@ -261,6 +284,16 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       const entries = readZip(bytesOf(response));
       expect(entries.map((entry) => entry.path)).toEqual([delivered.sheetName]);
       expect(entries[0]?.content.toString('latin1')).toContain('%PDF-');
+      // The set released for the works is C plus the approved number.
+      const forWorks = await cast.master.agent
+        .get(`${url}?disc=ARQ&rev=C01`)
+        .buffer(true)
+        .responseType('blob')
+        .expect(200);
+      expect(readZip(bytesOf(forWorks)).map((entry) => entry.path)).toEqual([
+        delivered.releasedName,
+      ]);
+      await cast.master.agent.get(`${url}?disc=ARQ&rev=P02`).expect(404);
       await cast.master.agent.get(`${url}?disc=EST&rev=P01`).expect(404);
       await cast.master.agent.get(`${url}?disc=ARQ&rev=P09`).expect(404);
       await cast.master.agent.get(`${url}?disc=ARQ&rev=2`).expect(422);
@@ -287,6 +320,7 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       expect(paths).toEqual(
         [
           '01 Modelos/casa.ifc',
+          `02 Pranchas/${delivered.releasedName}`,
           `02 Pranchas/${delivered.sheetName}`,
           '03 Documentos/briefing.pdf',
           '03 Documentos/manual.pdf',
@@ -402,34 +436,36 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
     it('counts a download only when size and SHA-256 match what the server stored', async () => {
       const delivered = await almostDelivered();
       await complete(delivered);
-      const real = await facts(delivered.sheetFile);
+      const real = await facts(delivered.releasedFile);
 
-      await confirm(delivered.project, delivered.sheetFile, {
+      await confirm(delivered.project, delivered.releasedFile, {
         ...real,
         size: real.size + 1,
       }).expect(409);
-      await confirm(delivered.project, delivered.sheetFile, {
+      await confirm(delivered.project, delivered.releasedFile, {
         ...real,
         sha256: 'f'.repeat(64),
       }).expect(409);
-      await confirm(delivered.project, delivered.sheetFile, {
+      await confirm(delivered.project, delivered.releasedFile, {
         size: -1,
         sha256: 'x',
       }).expect(422);
       const other = await almostDelivered();
       await confirm(
         delivered.project,
-        other.sheetFile,
-        await facts(other.sheetFile),
+        other.releasedFile,
+        await facts(other.releasedFile),
       ).expect(404);
 
       const ok = await confirm(
         delivered.project,
-        delivered.sheetFile,
+        delivered.releasedFile,
         real,
       ).expect(200);
       expect(bodyOf(ok)).toEqual({ confirmed: true, archived: false });
-      await confirm(delivered.project, delivered.sheetFile, real).expect(200);
+      await confirm(delivered.project, delivered.releasedFile, real).expect(
+        200,
+      );
       const rows: { n: string }[] = await dataSource.query(
         `SELECT count(*) AS n FROM project_queries WHERE project_id = $1 AND kind = 'downloaded'`,
         [delivered.project.id],
@@ -437,7 +473,7 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       expect(Number(rows[0]?.n)).toBe(1);
       await cast.other.master
         .post(`${base(delivered.project)}/downloads`)
-        .send({ fileId: delivered.sheetFile, ...real })
+        .send({ fileId: delivered.releasedFile, ...real })
         .expect(404);
     });
 
@@ -447,8 +483,8 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       // Not complete yet: downloading does not archive.
       const early = await confirm(
         project,
-        delivered.sheetFile,
-        await facts(delivered.sheetFile),
+        delivered.releasedFile,
+        await facts(delivered.releasedFile),
       ).expect(200);
       expect(bodyOf(early).archived).toBe(false);
       await complete(delivered);
@@ -483,8 +519,8 @@ describe('Zip downloads, final delivery and archiving (e2e)', () => {
       await cast.master.agent.get(`${base(project)}/folder`).expect(200);
       await confirm(
         project,
-        delivered.sheetFile,
-        await facts(delivered.sheetFile),
+        delivered.releasedFile,
+        await facts(delivered.releasedFile),
       ).expect(200);
     });
 

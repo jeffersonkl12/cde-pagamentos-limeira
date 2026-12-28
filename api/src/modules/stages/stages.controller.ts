@@ -138,11 +138,6 @@ export class StagesController {
     @Param('discipline') discipline: string,
     @Body() declaration: PublishA2Dto,
   ): Promise<PhaseDetailResponse> {
-    return this.sets.publishA2(
-      actor,
-      id,
-      discipline,
-      declaration.onlyStampChanged,
-    );
+    return this.sets.publishA2(actor, id, discipline, declaration);
   }
 }

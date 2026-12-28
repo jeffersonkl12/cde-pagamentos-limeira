@@ -379,14 +379,42 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
           .expect(201);
       }
       await approve(project, 'executive');
-      const released = await cast.limeiraStaff.agent
-        .post(`${base}/ARQ/publish-a2`)
-        .send({ onlyStampChanged: true })
-        .expect(200);
+      const release = (
+        sheets?: { code: string; fileId: string }[],
+      ): ReturnType<typeof cast.limeira.post> =>
+        cast.limeiraStaff.agent
+          .post(`${base}/ARQ/publish-a2`)
+          .send({ onlyStampChanged: true, sheets });
+      const stamped = await sheet(
+        `${project.id}-LIM-XX-01-DR-ARQ-0001_C01.pdf`,
+      );
+      const stillAnalysis = await sheet(
+        `${project.id}-LIM-XX-01-DR-ARQ-0001_P02.pdf`,
+      );
+
+      // The stamped PDF of every approved sheet, and of nothing else (RN-APR-07).
+      expect(errorRules(await release().expect(422))).toContain('same_sheets');
+      await release([{ code: 'ARQ-02', fileId: stamped }]).expect(422);
+      await release([
+        { code: 'ARQ-01', fileId: stamped },
+        { code: 'ARQ-02', fileId: stillAnalysis },
+      ]).expect(422);
+      expect(
+        errorRules(
+          await release([{ code: 'ARQ-01', fileId: stillAnalysis }]).expect(
+            422,
+          ),
+        ),
+      ).toContain('invalid_name');
+
+      const released = await release([
+        { code: 'ARQ-01', fileId: stamped },
+      ]).expect(200);
       const a2 = list(bodyOf(released).sets)
         .map(record)
         .find((item) => item.state === 'A2');
-      expect(record(list(a2?.sheets)[0]).fileId).toBe(good);
+      expect(record(list(a2?.sheets)[0]).fileId).toBe(stamped);
+      await fetchFile(cast.staff.agent, stamped).expect(200);
     });
   });
 });
