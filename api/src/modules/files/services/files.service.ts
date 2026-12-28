@@ -6,7 +6,7 @@ import { Actor, FilePurpose } from '@domain';
 /** What a command expects of the file it links (spec RN-DOC-09). */
 export interface AttachTarget {
   readonly purpose: FilePurpose;
-  /** Exactly one of the two, the one the file was uploaded to. */
+  /** The one the file was uploaded to; neither for a file of a proposal request. */
   readonly projectId?: string;
   readonly proposalId?: string;
   readonly linkType: string;
@@ -81,7 +81,7 @@ export class FilesService {
     if (file.scan_status === 'infected') {
       throw refuse('infected');
     }
-    const version = await this.nextVersion(manager, file);
+    const version = await this.nextVersion(manager, file, target.linkId);
     await manager.query(
       `UPDATE files SET status = 'linked', link_type = $2, link_id = $3, label = $4, version = $5, linked_at = now()
         WHERE id = $1`,
@@ -112,17 +112,22 @@ export class FilesService {
     return linked;
   }
 
-  /** Same name in the same project or proposal: the next version, never an overwrite (spec RN-DOC-10). */
+  /** Same name in the same project, proposal or request: the next version, never an overwrite (spec RN-DOC-10). */
   private async nextVersion(
     manager: EntityManager,
     file: PendingRow,
+    linkId: string,
   ): Promise<number> {
-    const scopeColumn = file.project_id === null ? 'proposal_id' : 'project_id';
-    const scopeId = file.project_id ?? file.proposal_id;
+    const [column, value] =
+      file.project_id !== null
+        ? ['project_id', file.project_id]
+        : file.proposal_id !== null
+          ? ['proposal_id', file.proposal_id]
+          : ['link_id', linkId];
     const rows: { next: number }[] = await manager.query(
       `SELECT coalesce(max(version), 0) + 1 AS next FROM files
-        WHERE status = 'linked' AND name = $1 AND ${scopeColumn} = $2`,
-      [file.name, scopeId],
+        WHERE status = 'linked' AND name = $1 AND ${column} = $2`,
+      [file.name, value],
     );
     return rows[0]?.next ?? 1;
   }

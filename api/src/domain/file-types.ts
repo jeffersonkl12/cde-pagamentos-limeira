@@ -13,6 +13,7 @@ export const FILE_PURPOSES = [
   'proposal_html',
   'thumbnail',
   'bcf',
+  'request_attachment',
 ] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
@@ -128,26 +129,30 @@ const KINDS: Readonly<Record<string, FileKind>> = {
   },
 };
 
+/** Office files, images and drawings: what a project document or a request brings. */
+const DOCUMENT_EXTENSIONS = [
+  'pdf',
+  'doc',
+  'docx',
+  'xls',
+  'xlsx',
+  'csv',
+  'txt',
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'zip',
+  'dwg',
+  'dxf',
+  'ifc',
+];
+
 const ALLOWED: Readonly<Record<FilePurpose, readonly string[]>> = {
   model: ['ifc'],
   sheet: ['pdf', 'dwg', 'dxf'],
-  document: [
-    'pdf',
-    'doc',
-    'docx',
-    'xls',
-    'xlsx',
-    'csv',
-    'txt',
-    'png',
-    'jpg',
-    'jpeg',
-    'webp',
-    'zip',
-    'dwg',
-    'dxf',
-    'ifc',
-  ],
+  document: DOCUMENT_EXTENSIONS,
+  request_attachment: DOCUMENT_EXTENSIONS,
   receipt: ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
   contract: ['pdf'],
   proposal_html: ['html', 'htm'],

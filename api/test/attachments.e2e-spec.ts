@@ -218,6 +218,81 @@ describe('Files linked to contracting, proposals, models and sheets (e2e)', () =
     });
   });
 
+  describe('files of a proposal request (RN-PRO-01)', () => {
+    const body = { disciplines: ['ARQ'], answers: { floors: 2 } };
+
+    const send = async (
+      agent: typeof cast.limeira,
+      name: string,
+    ): Promise<string> =>
+      text(
+        bodyOf(
+          await upload(agent, { purpose: 'request_attachment', name }).expect(
+            201,
+          ),
+        ).id,
+      );
+
+    it('links the files to the request, readable by who reads the request', async () => {
+      const fileId = await send(cast.master.agent, 'terreno.pdf');
+      // Not linked yet: only the sender and the Limeira master see it.
+      await fetchFile(cast.finance, fileId).expect(404);
+
+      const created = await cast.master.agent
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(201);
+      const id = text(bodyOf(created).id);
+      expect(list(bodyOf(created).files).map(record)).toEqual([
+        { id: fileId, name: 'terreno.pdf', size: pdf('terreno.pdf').length },
+      ]);
+
+      const read = await cast.limeira
+        .get(`/api/v1/proposal-requests/${id}`)
+        .expect(200);
+      expect(list(bodyOf(read).files).map((item) => record(item).id)).toEqual([
+        fileId,
+      ]);
+      await fetchFile(cast.limeira, fileId).expect(200);
+      await fetchFile(cast.finance, fileId).expect(200);
+      await fetchFile(cast.manager, fileId).expect(404);
+      await fetchFile(cast.other.master, fileId).expect(404);
+    });
+
+    it('takes files only from a client master or finance person, with no project or proposal', async () => {
+      const attachment = {
+        purpose: 'request_attachment',
+        name: 'terreno.pdf',
+      };
+      await upload(cast.limeira, attachment).expect(403);
+      await upload(cast.manager, attachment).expect(403);
+      await upload(cast.finance, {
+        ...attachment,
+        proposalId: await issue(),
+      }).expect(422);
+      await upload(cast.finance, { ...attachment, name: 'a.html' }).expect(422);
+    });
+
+    it('refuses the request when a file is not the sender’s own or was used before', async () => {
+      const fileId = await send(cast.finance, 'matricula.pdf');
+      const notMine = await cast.master.agent
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(422);
+      expect(errorRules(notMine)).toContain('unknown_file');
+
+      await cast.finance
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(201);
+      const again = await cast.finance
+        .post('/api/v1/proposal-requests')
+        .send({ ...body, fileIds: [fileId] })
+        .expect(422);
+      expect(errorRules(again)).toContain('already_linked');
+    });
+  });
+
   describe('models and sheets of a project', () => {
     const share = (
       project: StartedProject,

@@ -4001,6 +4001,14 @@
           "answers": {
             "type": "object",
             "additionalProperties": true
+          },
+          "fileIds": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
@@ -4046,6 +4054,12 @@
           },
           "responseDueOn": {
             "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestAttachmentResponse"
+            }
           }
         },
         "required": [
@@ -4056,7 +4070,8 @@
           "answers",
           "proposalId",
           "outOfScope",
-          "responseDueOn"
+          "responseDueOn",
+          "files"
         ]
       },
       "OutOfScopeDto": {
@@ -6509,6 +6524,25 @@
         },
         "required": [
           "unread"
+        ]
+      },
+      "RequestAttachmentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size"
         ]
       }
     }

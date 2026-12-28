@@ -40,6 +40,7 @@ The specification (`docs/spec/ESPECIFICACAO-TECNICA-BACKEND.md`) is written in p
 | pt-BR (spec) | Identifier | Meaning |
 | --- | --- | --- |
 | Pedido (de proposta) | `proposal_request` | Client's request for a proposal |
+| Anexo do pedido | `request_attachment` | A file sent with a proposal request |
 | Proposta | `proposal` | Commercial proposal |
 | Obra | `worksite` | The construction the proposal and project are about |
 | Plano | `plan` | `Lite`, `Full` or `Ultra`; sets price per m² and disciplines |

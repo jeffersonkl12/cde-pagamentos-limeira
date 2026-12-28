@@ -8,6 +8,7 @@ import { Files1797000000006 } from './migrations/1797000000006-files.migration';
 import { Notifications1797000000007 } from './migrations/1797000000007-notifications.migration';
 import { Mfa1797000000009 } from './migrations/1797000000009-mfa.migration';
 import { Ifc1797000000008 } from './migrations/1797000000008-ifc.migration';
+import { RequestAttachments1797000000010 } from './migrations/1797000000010-request-attachments.migration';
 
 /**
  * Every migration, in order. Listed explicitly (no file globs) so the same
@@ -24,4 +25,5 @@ export const MIGRATIONS: (new () => MigrationInterface)[] = [
   Notifications1797000000007,
   Ifc1797000000008,
   Mfa1797000000009,
+  RequestAttachments1797000000010,
 ];

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { AuditService } from '@audit';
 import { DomainError, Page, PageQuery, decodeCursor, toPage } from '@common';
 import { TransactionService, nextBusinessId } from '@database';
@@ -12,9 +12,13 @@ import {
   reaches,
   toBusinessDate,
 } from '@domain';
+import { FilesService } from '@files';
 import { OutboxService } from '@infra';
 import { CreateProposalRequestDto } from '../dto/create-proposal-request.dto';
-import { ProposalRequestResponse } from '../dto/proposal-request-response.dto';
+import {
+  ProposalRequestResponse,
+  RequestAttachmentResponse,
+} from '../dto/proposal-request-response.dto';
 import { ProposalRequestEntity } from '../entities/proposal-request.entity';
 import { commercialRecipients } from './client-recipients';
 
@@ -28,6 +32,7 @@ export class ProposalRequestsService {
     private readonly transactions: TransactionService,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly files: FilesService,
     private readonly clock: Clock,
   ) {}
 
@@ -52,6 +57,11 @@ export class ProposalRequestsService {
         outOfScope: null,
       });
       await manager.save(request);
+      await this.files.attachAll(manager, actor, input.fileIds ?? [], {
+        purpose: 'request_attachment',
+        linkType: 'proposal_request',
+        linkId: request.id,
+      });
       await this.audit.record(manager, {
         type: 'proposal_request.created',
         summary: 'Proposal requested',
@@ -62,7 +72,7 @@ export class ProposalRequestsService {
       const saved = await manager
         .getRepository(ProposalRequestEntity)
         .findOneByOrFail({ id: request.id });
-      return this.present(saved);
+      return this.presentOne(manager, saved);
     });
   }
 
@@ -91,7 +101,14 @@ export class ProposalRequestsService {
       sortKey: row.createdAt.toISOString(),
       id: row.id,
     }));
-    return { ...page, items: page.items.map((row) => this.present(row)) };
+    const files = await this.attachmentsOf(
+      this.requests.manager,
+      page.items.map((row) => row.id),
+    );
+    return {
+      ...page,
+      items: page.items.map((row) => this.present(row, files.get(row.id))),
+    };
   }
 
   async get(actor: Actor, id: string): Promise<ProposalRequestResponse> {
@@ -99,7 +116,7 @@ export class ProposalRequestsService {
     if (request === null || !reaches(actor, request.clientId)) {
       throw new DomainError('not_found');
     }
-    return this.present(request);
+    return this.presentOne(this.requests.manager, request);
   }
 
   /** Limeira answers "out of scope" instead of with a proposal; the client is e-mailed (spec RN-PRO-02). */
@@ -142,15 +159,52 @@ export class ProposalRequestsService {
         entityId: request.id,
         clientId: request.clientId,
       });
-      return this.present(request);
+      return this.presentOne(manager, request);
     });
   }
 
-  private present(request: ProposalRequestEntity): ProposalRequestResponse {
+  /** The files of each request, in the order they were sent. */
+  private async attachmentsOf(
+    manager: EntityManager,
+    requestIds: readonly string[],
+  ): Promise<Map<string, RequestAttachmentResponse[]>> {
+    const rows: {
+      id: string;
+      name: string;
+      size: string;
+      link_id: string;
+    }[] = await manager.query(
+      `SELECT id, name, size, link_id FROM files
+        WHERE status = 'linked' AND link_type = 'proposal_request' AND link_id = ANY($1)
+        ORDER BY uploaded_at, id`,
+      [requestIds],
+    );
+    const byRequest = new Map<string, RequestAttachmentResponse[]>();
+    for (const row of rows) {
+      const files = byRequest.get(row.link_id) ?? [];
+      files.push({ id: row.id, name: row.name, size: Number(row.size) });
+      byRequest.set(row.link_id, files);
+    }
+    return byRequest;
+  }
+
+  private async presentOne(
+    manager: EntityManager,
+    request: ProposalRequestEntity,
+  ): Promise<ProposalRequestResponse> {
+    const files = await this.attachmentsOf(manager, [request.id]);
+    return this.present(request, files.get(request.id));
+  }
+
+  private present(
+    request: ProposalRequestEntity,
+    files: RequestAttachmentResponse[] = [],
+  ): ProposalRequestResponse {
     const sentOn = toBusinessDate(request.createdAt);
     return ProposalRequestResponse.from(
       request,
       addBusinessDays(sentOn, RULES.requestResponseBusinessDays),
+      files,
     );
   }
 }
