@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BackTrail from '@components/common/BackTrail.component.vue'
+import HeroPanel from '@components/common/HeroPanel.component.vue'
 import RequestKindStep from '@components/request/RequestKindStep.component.vue'
 import RequestLandStep from '@components/request/RequestLandStep.component.vue'
 import RequestOverview from '@components/request/RequestOverview.component.vue'
@@ -15,7 +17,6 @@ import { Spinner } from '@components/ui/spinner'
 import { TypographyTitle } from '@components/ui/typography'
 import { useProposalRequest } from '@composables/proposal-request.composable'
 import { REQUEST_STEPS } from '@constants/request.constants'
-import { ChevronLeftIcon } from '@lucide/vue'
 import { nextTick, useTemplateRef, watch } from 'vue'
 
 const request = useProposalRequest()
@@ -56,43 +57,21 @@ watch([stepIndex, () => sent.value !== null], async () => {
 </script>
 
 <template>
-  <nav
-    aria-label="Localização"
-    class="sticky top-0 z-10 flex items-center gap-2.5 border-b bg-background py-2.5"
-  >
-    <Button
-      type="button"
-      variant="outline"
-      class="min-h-10 gap-1.5 border-foreground pr-3.5 pl-2 body-sm hover:bg-foreground hover:text-card"
-      @click="request.leave()"
-    >
-      <ChevronLeftIcon />
-      Propostas
-    </Button>
-    <span aria-hidden="true" class="body-lg text-faint">›</span>
-    <span class="truncate body-sm font-bold">Nova proposta</span>
-  </nav>
+  <BackTrail parent="Propostas" current="Nova proposta" @back="request.leave()" />
 
   <RequestSent v-if="sent" v-bind="sent" @leave="request.leave()" />
 
   <template v-else>
-    <header
-      class="flex flex-col gap-5.5 rounded-sm bg-foreground px-4.5 pt-5.5 pb-4.5 text-card sm:px-8 sm:pt-7.5 sm:pb-6"
+    <HeroPanel
+      :kicker="originId ? `Nova proposta · a partir da ${originId}` : 'Nova proposta'"
+      title="Conte o que vocês têm em mente"
     >
-      <div>
-        <p class="kicker text-brand">
-          Nova proposta<template v-if="originId"> · a partir da {{ originId }}</template>
-        </p>
-        <TypographyTitle as="h1" size="hero" class="mt-1 mb-2">
-          Conte o que vocês têm em mente
-        </TypographyTitle>
-        <p class="max-w-160 button-text text-card/80">
-          Leva cerca de 3 minutos. Sem formulário longo: só o que a Limeira precisa para preparar a
-          proposta.
-        </p>
-      </div>
+      <template #text>
+        Leva cerca de 3 minutos. Sem formulário longo: só o que a Limeira precisa para preparar a
+        proposta.
+      </template>
       <RequestProgress :current="stepIndex" />
-    </header>
+    </HeroPanel>
 
     <div class="grid items-start gap-5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
       <section

@@ -69,10 +69,3 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim())
 }
-
-/** "12345678000199" → "12.345.678/0001-99" (shows what was typed when it is not 14 digits). */
-export function formatCnpj(value: string): string {
-  const digits = value.replace(/\D/g, '')
-  if (digits.length !== 14) return value
-  return digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
-}

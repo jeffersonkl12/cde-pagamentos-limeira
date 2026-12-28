@@ -51,6 +51,10 @@ export const appRoutes: RouteRecordRaw[] = [
         name: 'proposals',
         component: () => import('@pages/proposal/ProposalList.page.vue'),
         meta: { title: 'Propostas', board: true, access: ['proposals'] },
+        // "?pedido=" opens the details of a request.
+        props: (route) => ({
+          requestId: typeof route.query.pedido === 'string' ? route.query.pedido : undefined,
+        }),
       },
       {
         path: 'propostas/nova',

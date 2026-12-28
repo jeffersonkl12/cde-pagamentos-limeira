@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import QuestionLabel from '@components/common/QuestionLabel.component.vue'
 import AreaInput from '@components/request/AreaInput.component.vue'
 import ChoiceChips from '@components/request/ChoiceChips.component.vue'
 import ChoiceTiles from '@components/request/ChoiceTiles.component.vue'
-import QuestionLabel from '@components/request/QuestionLabel.component.vue'
 import { Label } from '@components/ui/label'
 import {
   BUILDING_KINDS,

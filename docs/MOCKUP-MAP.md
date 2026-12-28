@@ -287,27 +287,27 @@ Flow: approved → contract sent → signed → first installment paid → proje
 | --- | --- | --- | --- |
 | G1 | No aggregated pendings; `pendings` omits publications and contract items | bell, counters, cards | API |
 | G2 | Interactive proposal template v3.4 is embedded in the mockup; strict CSP forbids its inline scripts | proposal reader, preparation | Decision + front/API |
-| G3 | Request attachments are not linked to the request | new request | API |
+| G3 | Request attachments are not linked to the request | new request | done (`fileIds`, S-84) |
 | G4 | Neighbourhood market table is sample data | new request | Decision |
 | G5 | Google Maps preview blocked by CSP | new request | Decision (CSP) |
 | G6 | "Responder sem alterar" has no route | contracting | API |
 | G7 | The client cannot sign (`confirm` is Limeira-only) | contracting | Decision + API |
 | G8 | Resend requires a reason; signers are not chosen | contracting | Decision |
 | G9 | Pix/boleto empty without a payment provider | first installment | Decision |
-| G10 | Creating a client does not create its master | client registration | API |
+| G10 | Done: `POST /clients` takes the first master | client registration | - |
 | G11 | CNPJ lookup from the browser blocked by CSP | client registration | API or CSP decision |
 | G12 | "Solicitar ajustes" cannot send notes; spec and mockup disagree | approval | Decision + API |
 | G13 | "Everything viewed/downloaded" is not checked, and viewing is not recorded (reader, sheet, images) | approval, project log | Decision + API |
-| G14 | No author per discipline | executive upload, team, person card | API |
+| G14 | Done in the api and on the team screen; the executive upload and the person card still to use it | executive upload, person card | Front |
 | G15 | No routes for facade and floor-layout images | conceptual stage | API |
 | G16 | No route for quantities table/CSV | basic stage | API |
 | G17 | Boards need one `/schedule` call per project; client indicators and search run over full lists, while the api paginates | board | API (optional) |
 | G18 | No profile photo | profile, avatars | API |
 | G19 | Phone is saved without SMS confirmation | profile | Decision + API |
 | G20 | No storage for the photo of a note view | note list, before × after | API |
-| G21 | A manager who coordinates: the mockup refuses the change, the api moves the projects to the master | team | Decision |
-| G22 | The mockup lets a project stay without coordinator ("Sem acesso"); the api only allows replacing | people | Decision |
-| G23 | The mockup keeps at least one client master; no such check seen in `people.service.ts` (not tested) | client edit, people | Verify, then API |
+| G21 | A manager who coordinates: the portal refuses the change, as the mockup; the api alone would move the projects to the master | team | - |
+| G22 | The mockup lets a project stay without coordinator ("Sem acesso"); the portal keeps the api rule and only replaces (S-87) | people | Client |
+| G23 | "At least one client master" is checked by the portal only | client edit, people | API (optional) |
 | G24 | The front has no PDF library: viewer needs `pdfjs-dist`, annotated PDF needs `pdf-lib` | sheets | Decision (new packages) |
 
 ## 13. Front rules that affect an exact copy
@@ -317,3 +317,55 @@ Flow: approved → contract sent → signed → first installment paid → proje
 | Tailwind and tokens only, no `<style>`, no `px` | plain CSS | translate the CSS into tokens and utilities, in `rem` |
 | shadcn base components, typography components | native elements | restyle the base components and typography variants to the mockup |
 | Strict CSP, no external hosts | Maps, BrasilAPI, inline template | see G2, G5, G11 |
+
+## 14. Status per screen (compared side by side on 2026-12-28)
+
+Both environments, prototype next to the portal running on a stand-in api with invented data, at 1280 wide.
+"Sample data" = the screen reads `services/mocks/`, so it shows invented records even against the real api.
+
+### Matches the prototype
+| Screen | What is left |
+| --- | --- |
+| Login | - |
+| Clients list, new client, edit client and master | S-87 |
+| People (client) | S-87 |
+| Team (LIM "Pessoas") | S-87 |
+| Projects list | - |
+| Proposals list (cards, tabs, filters) | contracting actions (below) |
+| New proposal request | S-85 |
+| Request view ("Ver pedido") | checked against the prototype source, not side by side |
+| Approve / request adjustments dialog | checked against the prototype source, not side by side |
+| Schedule tab | - |
+| IFC reader | the portal side was built earlier; not re-checked here |
+
+### Partial
+| Screen | Missing or different |
+| --- | --- |
+| Shell (top bar, menu) | menu has "Pagamentos" and "Início" instead of "Acompanhamento" (client) and "Painel completo"; no client selector, no profile name next to the bell (LIM), no counters on the tabs; greeting summary differs |
+| Inside a project | no "‹ Painel" breadcrumb and section anchors; no avatars or person card; "Aguardando você" rows are poorer; approval checklist, facades and floor layouts (G15) and BCF import/export are absent |
+| Proposal reader | a short summary instead of the interactive proposal (G2) |
+| Contract | "Ver contrato" opens the PDF; no summary dialog |
+
+### Different screen
+| Screen | Data | Prototype |
+| --- | --- | --- |
+| Follow-up ("Acompanhamento") | sample | grouped bars, S-curve, payment milestones, contracting table |
+| Notifications | sample | "Sua vez" tasks and updates; the portal also has a page the prototype lacks |
+| My profile | api | a dialog with photo, not a page |
+| Prepare proposal | api | a full page with the client's request beside it, not a small dialog |
+
+### Not built
+- "Painel completo".
+- Contracting actions: send, resend, sign, ask a change, cancel, first payment, start project.
+- Sheet viewer with comments and the annotated PDF (section 10).
+- Person card (section 9.4).
+- Interactive proposal and its preview (G2).
+
+### In the portal but not in the prototype
+"Início", "Pagamentos" (the prototype shows milestones inside "Acompanhamento"), the notices page, and the second
+factor, password and recovery screens (section 2).
+
+### Not compared yet
+Upload, new note and out-of-scope dialogs; replanning on Limeira's side; final delivery and archive; installments 2
+and 3; the team's view inside a project (the stand-in data does not match the prototype's); phone width, except in
+the new request.

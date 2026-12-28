@@ -21,8 +21,8 @@ import type { ProposalActionKey, ProposalCardView } from '@typings/proposal-view
 import { watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
-/** The proposal an address points at, which opens in the reader. */
-const props = defineProps<{ openId?: string }>()
+/** What an address points at: a proposal opens in the reader, a request shows its details. */
+const props = defineProps<{ openId?: string; openRequestId?: string }>()
 const router = useRouter()
 
 const board = useProposalBoard()
@@ -66,6 +66,19 @@ watch(
 function closeReader(): void {
   decision.closeReader()
   if (props.openId) router.replace({ name: 'proposals' })
+}
+
+watch(
+  () => props.openRequestId,
+  (id) => {
+    if (id) actions.openDetails(id)
+  },
+  { immediate: true },
+)
+
+function closeDetails(): void {
+  actions.closeDetails()
+  if (props.openRequestId) router.replace({ name: 'proposals' })
 }
 
 function selectSegment(value: string | number): void {
@@ -181,7 +194,7 @@ function decide(): void {
   <RequestDetailsDialog
     :details="actions.details.value"
     :can-answer="viewer.isTeam"
-    @close="actions.closeDetails"
+    @close="closeDetails"
     @prepare="actions.prepare"
     @out-of-scope="actions.outOfScope"
   />

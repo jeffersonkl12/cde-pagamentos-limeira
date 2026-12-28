@@ -208,9 +208,19 @@ async function fetchBoardProject(
   const decides = viewer.isTeam || project.coordClient?.id === viewer.id
   const deadlines = mine.flatMap((item) => (item.dueOn ? [item.dueOn] : [])).sort()
 
+  const deliveries = viewer.isTeam ? pendings.limeira : []
+
   return {
     id: project.id,
+    clientId: project.clientId,
     worksite: project.worksite,
+    location: project.location,
+    coordClientName: project.coordClient?.name ?? null,
+    valueCents: project.valueCents ?? null,
+    isArchived: project.archived !== null,
+    isPaused,
+    deliveryCount: deliveries.length,
+    deliveryText: deliveries.length > 0 ? describe(deliveries, DELIVERY_WORDS) : null,
     stageTitle,
     statusLine: statusLine(project, stageTitle),
     hasModel: revision !== undefined,

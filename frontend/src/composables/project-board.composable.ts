@@ -5,6 +5,7 @@ import { fetchBoardProjects } from '@services/project-board.service'
 import type { BoardProject, BoardTag } from '@typings/project-board.types'
 import { countLabel, matchesAllWords } from '@utils/format.utils'
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const TEAM_FILTERS: [BoardTag, string][] = [
   ['deliveries', 'Com entregas pendentes'],
@@ -46,7 +47,9 @@ export function useProjectBoard() {
     noProjects,
   )
 
-  const query = ref('')
+  // Another screen may arrive here already searching, such as "Ver projetos deste cliente".
+  const route = useRoute()
+  const query = ref(typeof route.query.busca === 'string' ? route.query.busca : '')
   const stage = ref('')
   const selected = ref<BoardTag[]>([])
 

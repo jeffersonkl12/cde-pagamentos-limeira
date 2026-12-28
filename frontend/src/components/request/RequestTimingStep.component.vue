@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import QuestionLabel from '@components/common/QuestionLabel.component.vue'
 import ChoiceChips from '@components/request/ChoiceChips.component.vue'
-import QuestionLabel from '@components/request/QuestionLabel.component.vue'
 import { Button } from '@components/ui/button'
 import { FieldError } from '@components/ui/field'
 import { Textarea } from '@components/ui/textarea'

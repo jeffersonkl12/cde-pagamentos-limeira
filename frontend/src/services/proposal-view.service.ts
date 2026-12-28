@@ -24,13 +24,13 @@ async function get<T>(path: string): Promise<T> {
 const proposalPath = (id: string): string => `/proposals/${encodeURIComponent(id)}`
 const requestPath = (id: string): string => `/proposal-requests/${encodeURIComponent(id)}`
 
-/** Everything the proposals area shows. Only Limeira may list the clients. */
-export async function fetchProposalBundle(isTeam: boolean): Promise<ProposalBundle> {
+/** Everything the proposals area shows. Only Limeira may list the clients, to name them. */
+export async function fetchProposalBundle(withClientNames: boolean): Promise<ProposalBundle> {
   const [proposals, requests, rules, clients] = await Promise.all([
     fetchAllPages<ApiProposal>('/proposals'),
     fetchAllPages<ApiProposalRequest>('/proposal-requests'),
     fetchRules(),
-    isTeam ? fetchAllPages<{ id: string; tradeName: string }>('/clients') : [],
+    withClientNames ? fetchAllPages<{ id: string; tradeName: string }>('/clients') : [],
   ])
   const contracting = await Promise.all(
     proposals

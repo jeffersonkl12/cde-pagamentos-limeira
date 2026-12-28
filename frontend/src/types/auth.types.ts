@@ -27,7 +27,7 @@ export interface Me {
   professionalRegistration: string
   canAddPeople: boolean
   notificationPreferences: NotificationPreferences
-  client: { id: string; tradeName: string } | null
+  client: { id: string; tradeName: string; emailDomain: string } | null
   mfa: MfaStatus
 }
 

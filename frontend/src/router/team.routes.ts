@@ -19,10 +19,10 @@ export const teamRoutes: RouteRecordRaw[] = [
         meta: { title: 'Novo cliente', access: ['clients'] },
       },
       {
-        path: 'clientes/:clientId',
-        name: 'client',
-        component: () => import('@pages/team/ClientDetail.page.vue'),
-        meta: { title: 'Cliente', access: ['clients'] },
+        path: 'clientes/:clientId/editar',
+        name: 'client-edit',
+        component: () => import('@pages/team/ClientEdit.page.vue'),
+        meta: { title: 'Editar cliente', access: ['clients'] },
         props: true,
       },
       {
@@ -35,7 +35,7 @@ export const teamRoutes: RouteRecordRaw[] = [
         path: 'equipe',
         name: 'team',
         component: () => import('@pages/team/TeamMembers.page.vue'),
-        meta: { title: 'Equipe', board: true, access: ['team-people'] },
+        meta: { title: 'Pessoas', board: true, access: ['team-people'] },
       },
     ],
   },

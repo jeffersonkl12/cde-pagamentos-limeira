@@ -19,14 +19,14 @@ export function useNavigation() {
     const list: (NavigationItem | false)[] = [
       { label: 'Projetos', to: '/projetos' },
       permissions.canSeeProposals.value && { label: 'Propostas', to: '/propostas' },
-      permissions.canSeeClients.value && { label: 'Clientes', to: '/clientes' },
+      permissions.canManageClients.value && { label: 'Clientes', to: '/clientes' },
       permissions.isTeam.value && {
         label: 'Acompanhamento',
         shortLabel: 'Acomp.',
         to: '/acompanhamento',
       },
       permissions.canSeePayments.value && { label: 'Pagamentos', to: '/pagamentos' },
-      permissions.canManagePeople.value && {
+      permissions.canSeePeople.value && {
         label: 'Pessoas',
         to: permissions.isTeam.value ? '/equipe' : '/pessoas',
       },

@@ -1,4 +1,4 @@
-import type { ProjectRole, Side, UserRole } from '@constants/access.constants'
+import type { Side, UserRole } from '@constants/access.constants'
 
 export interface Client {
   id: string
@@ -9,14 +9,6 @@ export interface Client {
   emailDomain: string
   since: string
   active: boolean
-}
-
-export interface ClientInput {
-  cnpj: string
-  legalName: string
-  tradeName: string
-  city: string
-  emailDomain: string
 }
 
 /** A person with an account (`UserResponse`). */
@@ -33,20 +25,6 @@ export interface Person {
   professionalRegistration: string
   hasPassword: boolean
   invitationPending: boolean
-}
-
-export interface PersonInput {
-  name: string
-  email: string
-  phone: string
-  role: UserRole
-  canAddPeople?: boolean
-  professionalRegistration?: string
-}
-
-/** A person plus the projects they can open (derived from the project assignments). */
-export interface PersonWithAccess extends Person {
-  projectRoles: Record<string, ProjectRole>
 }
 
 /** A Limeira architect or engineer who signs documents and has no account. */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import QuestionLabel from '@components/common/QuestionLabel.component.vue'
 import ChoiceChips from '@components/request/ChoiceChips.component.vue'
-import QuestionLabel from '@components/request/QuestionLabel.component.vue'
 import type { Discipline } from '@constants/phase.constants'
 import { DISCIPLINE_CHOICES, GOAL_OPTIONS } from '@constants/request.constants'
 import type { RequestAnswers } from '@typings/request.types'

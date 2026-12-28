@@ -12,6 +12,7 @@ import type {
 } from '@typings/proposal-view.types'
 import { countLabel, matchesAllWords } from '@utils/format.utils'
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const emptyBundle: ProposalBundle = {
   proposals: [],
@@ -40,7 +41,9 @@ export function useProposalBoard() {
   const cards = computed(() => buildProposalCards(bundle.value, viewer.value))
 
   const segment = ref<ProposalSegment>(PROPOSAL_SEGMENT.open)
-  const query = ref('')
+  // Another screen may arrive here already searching, such as "Ver projetos deste cliente".
+  const route = useRoute()
+  const query = ref(typeof route.query.busca === 'string' ? route.query.busca : '')
   const selected = ref<ProposalTag[]>([])
 
   const inSegment = computed(() => cards.value.filter((card) => card.segment === segment.value))

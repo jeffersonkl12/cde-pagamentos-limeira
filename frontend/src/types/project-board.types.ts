@@ -9,9 +9,20 @@ export interface ApiProject {
   plan: Plan
   coordLimeira: { id: string; name: string }
   coordClient: { id: string; name: string } | null
+  /** The people of the company in the project: sent only to who may see them. */
+  assignments?: { userId: string; name: string; role: 'coord' | 'ver' }[]
+  /** The author of each discipline: sent only to the Limeira side. */
+  responsibles?: {
+    discipline: string
+    authorId: string
+    name: string
+    registration: string | null
+  }[]
   cancelled: object | null
   archived: object | null
   fullDeliveryAt: string | null
+  /** Sent only to who may see amounts. */
+  valueCents?: number | null
 }
 
 /** `GET /projects/{id}/schedule` (typed by hand: the OpenAPI leaves it empty). */
@@ -72,7 +83,16 @@ export interface BoardAction {
 
 export interface BoardProject {
   id: string
+  clientId: string
   worksite: string
+  location: string
+  coordClientName: string | null
+  valueCents: number | null
+  isArchived: boolean
+  isPaused: boolean
+  /** How many things Limeira owes on this project, and which. */
+  deliveryCount: number
+  deliveryText: string | null
   stageTitle: string
   statusLine: string
   hasModel: boolean

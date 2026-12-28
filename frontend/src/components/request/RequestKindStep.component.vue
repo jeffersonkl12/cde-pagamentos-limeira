@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import QuestionLabel from '@components/common/QuestionLabel.component.vue'
 import ChoiceTiles from '@components/request/ChoiceTiles.component.vue'
-import QuestionLabel from '@components/request/QuestionLabel.component.vue'
 import { Input } from '@components/ui/input'
 import { WORK_KINDS } from '@constants/request.constants'
 import type { RequestAnswers } from '@typings/request.types'
