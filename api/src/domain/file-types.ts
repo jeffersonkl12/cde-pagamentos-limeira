@@ -84,6 +84,11 @@ const KINDS: Readonly<Record<string, FileKind>> = {
     inline: true,
   },
   zip: { mime: 'application/zip', matches: ZIP, inline: false },
+  kmz: {
+    mime: 'application/vnd.google-earth.kmz',
+    matches: ZIP,
+    inline: false,
+  },
   bcf: { mime: 'application/octet-stream', matches: ZIP, inline: false },
   bcfzip: { mime: 'application/octet-stream', matches: ZIP, inline: false },
   docx: {
@@ -152,7 +157,8 @@ const ALLOWED: Readonly<Record<FilePurpose, readonly string[]>> = {
   model: ['ifc'],
   sheet: ['pdf', 'dwg', 'dxf'],
   document: DOCUMENT_EXTENSIONS,
-  request_attachment: DOCUMENT_EXTENSIONS,
+  // A client may send where the land is, as Google Earth keeps it.
+  request_attachment: [...DOCUMENT_EXTENSIONS, 'kmz'],
   receipt: ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
   contract: ['pdf'],
   proposal_html: ['html', 'htm'],
